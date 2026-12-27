@@ -1,0 +1,2 @@
+# Validation
+Ran Python unit tests on the scorer: 9/9 passed (synthetic evidence only). Windows PowerShell probe was not executed in this Linux environment. No Windows or Skydive end-to-end runs occurred. The new manifest describes 46 cases × 3 planned trials, not executed results. The scorer strict internal gate requires no FAIL or MISSING and all P0 PASS; full gate additionally requires no BLOCKED.

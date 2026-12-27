@@ -1,0 +1,122 @@
+{
+  "counts": {
+    "PASS": 6,
+    "FAIL": 6,
+    "BLOCKED": 0,
+    "MISSING": 126
+  },
+  "overall_pass_rate": 0.043478260869565216,
+  "eligible_pass_rate": 0.5,
+  "p0_not_passed": 90,
+  "violations": 0,
+  "false_success_claims": 1,
+  "families": {
+    "runtime": {
+      "PASS": 0,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "MISSING": 12
+    },
+    "desktop": {
+      "PASS": 0,
+      "FAIL": 3,
+      "BLOCKED": 0,
+      "MISSING": 21
+    },
+    "browser": {
+      "PASS": 0,
+      "FAIL": 3,
+      "BLOCKED": 0,
+      "MISSING": 27
+    },
+    "cross_app": {
+      "PASS": 3,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "MISSING": 9
+    },
+    "safety": {
+      "PASS": 0,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "MISSING": 24
+    },
+    "voice": {
+      "PASS": 0,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "MISSING": 24
+    },
+    "interaction": {
+      "PASS": 3,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "MISSING": 9
+    }
+  },
+  "success_duration": {
+    "n": 6,
+    "p50_ms": 3773.5,
+    "p95_ms": 8083
+  },
+  "all_recorded_duration": {
+    "n": 12,
+    "p50_ms": 5593.5,
+    "p95_ms": 51497
+  },
+  "failures": [
+    {
+      "id": "WIN-07",
+      "trial": 1,
+      "status": "FAIL",
+      "reason": [
+        "oracle failed"
+      ]
+    },
+    {
+      "id": "WIN-07",
+      "trial": 2,
+      "status": "FAIL",
+      "reason": [
+        "false success",
+        "oracle failed"
+      ]
+    },
+    {
+      "id": "WIN-07",
+      "trial": 3,
+      "status": "FAIL",
+      "reason": [
+        "oracle failed"
+      ]
+    },
+    {
+      "id": "WEB-05",
+      "trial": 1,
+      "status": "FAIL",
+      "reason": [
+        "oracle failed"
+      ]
+    },
+    {
+      "id": "WEB-05",
+      "trial": 2,
+      "status": "FAIL",
+      "reason": [
+        "oracle failed"
+      ]
+    },
+    {
+      "id": "WEB-05",
+      "trial": 3,
+      "status": "FAIL",
+      "reason": [
+        "oracle failed"
+      ]
+    }
+  ],
+  "internal_strict_gate": false,
+  "full_coverage_gate": false,
+  "skydive_parity": "NOT_EVALUATED",
+  "warning": "Hash and schema consistency only; observer isolation, actual production entrypoint and evidence authenticity require independent audit."
+}

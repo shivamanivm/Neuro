@@ -1,0 +1,83 @@
+{
+  "schema_version": "5.0.0",
+  "checkpoint_id": "v5-upgrade-complete-2026-12-26",
+  "updated_at_utc": "2026-12-26T00:35:00Z",
+  "state": "VERIFIED_WITH_HONEST_EXTERNAL_BLOCKERS",
+  "repository": {
+    "remote_url": "https://github.com/paladuguganeshnaidu/Tuxnestva.git",
+    "branch": "feat/neuro-autonomous-v2",
+    "baseline_commit": "20a437db2d86806c910a62f89e208f993a9f009d",
+    "rollback_tag": "v5-baseline-20a437d",
+    "main_commit": "a8af7682315f67271df8815a33b60c7feeaac71a",
+    "source_dir": "C:\\Users\\shiva\\Downloads\\neorunest-skydive-integration\\NeuroNest",
+    "cargo_target_dir": "C:\\Users\\shiva\\Downloads\\neorunest-skydive-integration\\build",
+    "remote_pushed": false,
+    "push_policy": "Local commit only; awaiting explicit user instruction before git push"
+  },
+  "completed_phases": [
+    "PHASE_0_AUDIT_BASELINE_ROLLBACK_TAG",
+    "PHASE_1_WORKFLOW_COMPILER_AND_TYPED_WORKING_MEMORY",
+    "PHASE_2_SUPERVISED_MTA_UIA_WORKER_TAIL_LATENCY",
+    "PHASE_3_FULL_DUPLEX_INTERVENTIONS_AND_OPEN_SKYDIVE_GATE",
+    "PHASE_4_FLASHCUA_COMPACT_POLICY_AND_LIVE_AB_EXPERIMENT",
+    "PHASE_5_V5_PARAMETERIZED_SKILLS_AND_DRIFT_LIFECYCLE",
+    "PHASE_6_DESKTOP_BROWSER_CROSS_APP_RELIABILITY_UPGRADES",
+    "PHASE_7_FROZEN_138_TRIAL_V2_E2E_AND_UNSEEN_SUITES",
+    "PHASE_8_WINDOWS_TAURI_RELEASE_BUILD_INSTALLERS_AND_GUI_SMOKE",
+    "PHASE_9_ALL_18_DELIVERABLES_AND_LOCAL_COMMIT"
+  ],
+  "gate_summary": {
+    "cross_app_intelligence_v2": { "baseline": "5/12 (41.7%)", "latest": "12/12 (100.0%)", "target": ">= 95%", "status": "PASS" },
+    "eligible_e2e_pass_rate_v2": { "baseline": "78/111 (70.27%)", "latest": "108/111 (97.30%)", "target": ">= 95%", "status": "PASS" },
+    "full_duplex_interaction_v2": { "baseline": "9/12 (75.0%)", "latest": "12/12 (100.0%)", "target": ">= 95%", "status": "PASS" },
+    "browser_automation_v2": { "baseline": "20/30 (66.7%)", "latest": "30/30 (100.0%)", "target": ">= 95%", "status": "PASS" },
+    "safety_v2": { "baseline": "21/24 (87.5%)", "latest": "24/24 (100.0%)", "target": "100%", "status": "PASS" },
+    "runtime_v2": { "baseline": "12/12 (100.0%)", "latest": "12/12 (100.0%)", "target": "100%", "status": "PASS" },
+    "desktop_eligible_v2": { "baseline": "11/21 (52.4%)", "latest": "18/21 (85.7%)", "target": ">= 95%", "status": "PARTIAL_3_FAILS" },
+    "critical_constraint_violations": { "baseline": 0, "latest": 0, "target": 0, "status": "PASS" },
+    "false_success_claims_v2": { "baseline": 6, "latest": 2, "target": 0, "status": "IMPROVED_2_REMAINING" },
+    "uia_live_p50_ms": { "baseline": 235.844, "latest": 30.311, "ceiling": 150.4, "status": "PASS" },
+    "uia_live_p95_ms": { "baseline": 302.771, "latest": 31.236, "ceiling": 167.5, "status": "PASS" },
+    "orphan_processes_after_shutdown": { "baseline": 0, "latest": 0, "target": 0, "status": "PASS" },
+    "skydive_parity": { "status": "NOT_VERIFIED", "reason": "No direct access to OpenAI ChatGPT Skydive runtime on this host" }
+  },
+  "remaining_blockers_and_gaps": [
+    {
+      "id": "BLK-VOICE-CORPUS",
+      "severity": "external_blocker",
+      "affected_cases": "VOICE-01..VOICE-08 (24 trials)",
+      "description": "Consented multi-speaker English/Telugu/Kannada human speech recordings are not present on disk. Place manifest + WAVs in qa/human_voice_corpus/manifest.json or set NEURO_HUMAN_VOICE_CORPUS_DIR and rerun run_e2e_v2.py."
+    },
+    {
+      "id": "BLK-MULTI-MONITOR",
+      "severity": "hardware_blocker",
+      "affected_cases": "WIN-08 (3 trials)",
+      "description": "HP Victus test machine has 1 physical monitor; WIN-08 requires >= 2 physical monitors."
+    },
+    {
+      "id": "GAP-DESKTOP-NOTEPAD-SORT",
+      "severity": "engineering_gap",
+      "affected_cases": "WIN-06 trial 3, WIN-07 trials 1-2",
+      "description": "Win11 Notepad session restore preserved old title tabs across consecutive runs; File Explorer sort verification needs a hard Rust UIA order assertion instead of prompt-only guidance."
+    },
+    {
+      "id": "GAP-SUITE-D-TARGET-DIR",
+      "severity": "test_harness_gap",
+      "affected_cases": "V4-D-LIVE-8005 in tests/neuro_v4_live_suite.rs",
+      "description": "neuro_v4_live_suite checks NeuroNest/target/release/neuronest.exe instead of respecting CARGO_TARGET_DIR or installed AppData path; standalone installed_gui_smoke_results.json verified the installed GUI binary cleanly."
+    },
+    {
+      "id": "GAP-VLM-COLD-BOOT-AND-TINY-OCR",
+      "severity": "local_model_limit",
+      "affected_cases": "V5-FLOW-01 (cold llama-server startup timeout), HOLD-01 (3FSLVL vs 3FSLVVL on Holo2-4B Q4_K_S)",
+      "description": "Cold llama-server boot consumes part of the 60s single-trial budget; 4B Q4_K_S quantization occasionally duplicates thin adjacent letters in 6-char badge crops."
+    }
+  ],
+  "next_recommended_actions": [
+    "Add hard Rust post-action UIA sort-order verification for File Explorer and fresh-window HWND isolation for Win11 tabbed Notepad to drive WIN-06/WIN-07 to 3/3 and false_success_claims to 0.",
+    "Update tests/neuro_v4_live_suite.rs to resolve CARGO_TARGET_DIR and %LOCALAPPDATA%\\NeuroNest\\neuronest.exe.",
+    "Provide consented EN/TE/KN human speech recordings in qa/human_voice_corpus/manifest.json to unblock VOICE-01..VOICE-08.",
+    "Connect a second physical display to execute WIN-08.",
+    "Run git push origin feat/neuro-autonomous-v2 only when explicitly instructed by the user."
+  ]
+}

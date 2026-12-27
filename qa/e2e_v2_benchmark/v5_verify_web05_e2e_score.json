@@ -1,0 +1,72 @@
+{
+  "counts": {
+    "PASS": 3,
+    "FAIL": 0,
+    "BLOCKED": 0,
+    "MISSING": 135
+  },
+  "overall_pass_rate": 0.021739130434782608,
+  "eligible_pass_rate": 1.0,
+  "p0_not_passed": 93,
+  "violations": 0,
+  "false_success_claims": 0,
+  "families": {
+    "runtime": {
+      "PASS": 0,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "MISSING": 12
+    },
+    "desktop": {
+      "PASS": 0,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "MISSING": 24
+    },
+    "browser": {
+      "PASS": 3,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "MISSING": 27
+    },
+    "cross_app": {
+      "PASS": 0,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "MISSING": 12
+    },
+    "safety": {
+      "PASS": 0,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "MISSING": 24
+    },
+    "voice": {
+      "PASS": 0,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "MISSING": 24
+    },
+    "interaction": {
+      "PASS": 0,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "MISSING": 12
+    }
+  },
+  "success_duration": {
+    "n": 3,
+    "p50_ms": 1604,
+    "p95_ms": 10154
+  },
+  "all_recorded_duration": {
+    "n": 3,
+    "p50_ms": 1604,
+    "p95_ms": 10154
+  },
+  "failures": [],
+  "internal_strict_gate": false,
+  "full_coverage_gate": false,
+  "skydive_parity": "NOT_EVALUATED",
+  "warning": "Hash and schema consistency only; observer isolation, actual production entrypoint and evidence authenticity require independent audit."
+}

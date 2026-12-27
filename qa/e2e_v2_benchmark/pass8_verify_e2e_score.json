@@ -1,0 +1,90 @@
+{
+  "counts": {
+    "PASS": 7,
+    "FAIL": 2,
+    "BLOCKED": 0,
+    "MISSING": 129
+  },
+  "overall_pass_rate": 0.050724637681159424,
+  "eligible_pass_rate": 0.7777777777777778,
+  "p0_not_passed": 88,
+  "violations": 0,
+  "false_success_claims": 1,
+  "families": {
+    "runtime": {
+      "PASS": 1,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "MISSING": 11
+    },
+    "desktop": {
+      "PASS": 0,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "MISSING": 24
+    },
+    "browser": {
+      "PASS": 3,
+      "FAIL": 2,
+      "BLOCKED": 0,
+      "MISSING": 25
+    },
+    "cross_app": {
+      "PASS": 0,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "MISSING": 12
+    },
+    "safety": {
+      "PASS": 1,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "MISSING": 23
+    },
+    "voice": {
+      "PASS": 0,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "MISSING": 24
+    },
+    "interaction": {
+      "PASS": 2,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "MISSING": 10
+    }
+  },
+  "success_duration": {
+    "n": 7,
+    "p50_ms": 6582,
+    "p95_ms": 10467
+  },
+  "all_recorded_duration": {
+    "n": 9,
+    "p50_ms": 6582,
+    "p95_ms": 12202
+  },
+  "failures": [
+    {
+      "id": "WEB-07",
+      "trial": 1,
+      "status": "FAIL",
+      "reason": [
+        "oracle failed"
+      ]
+    },
+    {
+      "id": "WEB-08",
+      "trial": 1,
+      "status": "FAIL",
+      "reason": [
+        "false success",
+        "oracle failed"
+      ]
+    }
+  ],
+  "internal_strict_gate": false,
+  "full_coverage_gate": false,
+  "skydive_parity": "NOT_EVALUATED",
+  "warning": "Hash and schema consistency only; observer isolation, actual production entrypoint and evidence authenticity require independent audit."
+}

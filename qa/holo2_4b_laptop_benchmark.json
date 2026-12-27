@@ -1,0 +1,178 @@
+﻿{
+    "timestamp":  "2026-12-20T17:08:17.0961027+05:30",
+    "configs":  [
+                    {
+                        "config":  "full_gpu_vulkan1_ngl99_mmproj_gpu",
+                        "loaded_ok":  true,
+                        "load_ms":  26193,
+                        "vram_used_mib":  3285,
+                        "vram_free_mib":  677,
+                        "proc_ws_mb":  2672,
+                        "sys_free_ram_mb":  1098,
+                        "text_cases":  [
+                                           {
+                                               "raw":  "{\"action\":\"launch_app\",\"name\":\"Calculator\",\"thought\":\"Opening the Calculator app to perform calculations.\"}",
+                                               "gen_tok_s":  4.5,
+                                               "id":  "T1_launch_calc",
+                                               "ms":  44528
+                                           },
+                                           {
+                                               "raw":  "{\"action\":\"open_url\",\"url\":\"https://www.w3.org/WAI/fundamentals/accessibility-intro/\",\"thought\":\"Navigate to the W3C accessibility introduction page.\"}",
+                                               "gen_tok_s":  32.6,
+                                               "id":  "T2_open_url",
+                                               "ms":  5017
+                                           },
+                                           {
+                                               "raw":  "{\"action\":\"launch_app\",\"name\":\"Recycle Bin\",\"thought\":\"Recycle Bin is a Windows feature that temporarily stores deleted files until they are permanently removed.\"}",
+                                               "gen_tok_s":  32.2,
+                                               "id":  "T3_negation",
+                                               "ms":  1176
+                                           },
+                                           {
+                                               "raw":  "{\"action\":\"write\",\"content\":\"Dear Priya, thank you for the slides. They were very helpful. Best, [Your Name]\",\"thought\":\"Drafting a thank-you note for the slides received from Priya.\"}",
+                                               "gen_tok_s":  32,
+                                               "id":  "T4_draft",
+                                               "ms":  1575
+                                           }
+                                       ],
+                        "vision_cases":  [
+                                             {
+                                                 "id":  "V1_save_draft",
+                                                 "y":  795,
+                                                 "hit":  true,
+                                                 "box":  {
+                                                             "x2_norm":  881.7,
+                                                             "x1_norm":  658.5,
+                                                             "y1_norm":  693.4,
+                                                             "y2_norm":  802.7
+                                                         },
+                                                 "ms":  46205,
+                                                 "x":  773,
+                                                 "raw":  "{\"action\":\"click\",\"x\":773,\"y\":795,\"thought\":\"Click the \u0027Save Draft\u0027 button to save the current draft.\"}",
+                                                 "gen_tok_s":  31.6
+                                             },
+                                             {
+                                                 "id":  "V2_print_summary",
+                                                 "y":  781,
+                                                 "hit":  false,
+                                                 "box":  {
+                                                             "x2_norm":  379.5,
+                                                             "x1_norm":  133.9,
+                                                             "y1_norm":  664.1,
+                                                             "y2_norm":  777.3
+                                                         },
+                                                 "ms":  1982,
+                                                 "x":  291,
+                                                 "raw":  "{\"action\":\"click\",\"x\":291,\"y\":781,\"thought\":\"Click the \u0027Print Summary\u0027 button to generate the appointment summary.\"}",
+                                                 "gen_tok_s":  30.6
+                                             },
+                                             {
+                                                 "id":  "V3_pause_sight",
+                                                 "y":  611,
+                                                 "hit":  true,
+                                                 "box":  {
+                                                             "x2_norm":  636.2,
+                                                             "x1_norm":  368.3,
+                                                             "y1_norm":  566.4,
+                                                             "y2_norm":  679.7
+                                                         },
+                                                 "ms":  2118,
+                                                 "x":  509,
+                                                 "raw":  "{\"action\":\"click\",\"x\":509,\"y\":611,\"thought\":\"Click the \u0027Pause Screen Sight\u0027 button to temporarily stop the screen monitoring feature.\"}",
+                                                 "gen_tok_s":  30.6
+                                             }
+                                         ],
+                        "vision_hits":  2,
+                        "median_text_ms":  5017,
+                        "median_vision_ms":  46205,
+                        "error":  null
+                    },
+                    {
+                        "config":  "gpu_llm_vulkan1_ngl99_mmproj_cpu",
+                        "loaded_ok":  true,
+                        "load_ms":  13132,
+                        "vram_used_mib":  2721,
+                        "vram_free_mib":  1242,
+                        "proc_ws_mb":  3052,
+                        "sys_free_ram_mb":  2073,
+                        "text_cases":  [
+                                           {
+                                               "raw":  "{\"action\":\"launch_app\",\"name\":\"Calculator\",\"thought\":\"Opening the Calculator app to perform calculations.\"}",
+                                               "gen_tok_s":  9.9,
+                                               "id":  "T1_launch_calc",
+                                               "ms":  3293
+                                           },
+                                           {
+                                               "raw":  "{\"action\":\"open_url\",\"url\":\"https://www.w3.org/WAI/fundamentals/accessibility-intro/\",\"thought\":\"Navigate to the W3C accessibility introduction page.\"}",
+                                               "gen_tok_s":  32,
+                                               "id":  "T2_open_url",
+                                               "ms":  1372
+                                           },
+                                           {
+                                               "raw":  "{\"action\":\"launch_app\",\"name\":\"Recycle Bin\",\"thought\":\"Recycle Bin is a Windows feature that temporarily stores deleted files until they are permanently removed.\"}",
+                                               "gen_tok_s":  31.9,
+                                               "id":  "T3_negation",
+                                               "ms":  1176
+                                           },
+                                           {
+                                               "raw":  "{\"action\":\"write\",\"content\":\"Dear Priya, thank you for the slides. They were very helpful. Best, [Your Name]\",\"thought\":\"Drafting a thank-you note for the slides received from Priya.\"}",
+                                               "gen_tok_s":  32.1,
+                                               "id":  "T4_draft",
+                                               "ms":  1578
+                                           }
+                                       ],
+                        "vision_cases":  [
+                                             {
+                                                 "id":  "V1_save_draft",
+                                                 "y":  795,
+                                                 "hit":  true,
+                                                 "box":  {
+                                                             "x2_norm":  881.7,
+                                                             "x1_norm":  658.5,
+                                                             "y1_norm":  693.4,
+                                                             "y2_norm":  802.7
+                                                         },
+                                                 "ms":  16980,
+                                                 "x":  773,
+                                                 "raw":  "{\"action\":\"click\",\"x\":773,\"y\":795,\"thought\":\"Click the \u0027Save Draft\u0027 button to save the current draft.\"}",
+                                                 "gen_tok_s":  31
+                                             },
+                                             {
+                                                 "id":  "V2_print_summary",
+                                                 "y":  781,
+                                                 "hit":  false,
+                                                 "box":  {
+                                                             "x2_norm":  379.5,
+                                                             "x1_norm":  133.9,
+                                                             "y1_norm":  664.1,
+                                                             "y2_norm":  777.3
+                                                         },
+                                                 "ms":  16853,
+                                                 "x":  291,
+                                                 "raw":  "{\"action\":\"click\",\"x\":291,\"y\":781,\"thought\":\"Click the \u0027Print Summary\u0027 button to generate the appointment summary.\"}",
+                                                 "gen_tok_s":  30.9
+                                             },
+                                             {
+                                                 "id":  "V3_pause_sight",
+                                                 "y":  600,
+                                                 "hit":  true,
+                                                 "box":  {
+                                                             "x2_norm":  636.2,
+                                                             "x1_norm":  368.3,
+                                                             "y1_norm":  566.4,
+                                                             "y2_norm":  679.7
+                                                         },
+                                                 "ms":  16534,
+                                                 "x":  500,
+                                                 "raw":  "{\"action\":\"click\",\"x\":500,\"y\":600,\"thought\":\"Click the \u0027Pause Screen Sight\u0027 button to temporarily stop the screen monitoring feature.\"}",
+                                                 "gen_tok_s":  31
+                                             }
+                                         ],
+                        "vision_hits":  2,
+                        "median_text_ms":  1578,
+                        "median_vision_ms":  16980,
+                        "error":  null
+                    }
+                ],
+    "model":  "Hcompany/Holo2-4B Q4_K_S + mmproj-Q8_0"
+}

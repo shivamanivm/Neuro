@@ -1,0 +1,338 @@
+{
+  "cases": [
+    {
+      "category": "basic_desktop",
+      "evidence": "Independently verified 1/1 task graph nodes (1 receipts). | routing=Level0Deterministic | nodes=1",
+      "reason": "",
+      "seed": 2000,
+      "status": "PASS",
+      "test_id": "V4-B-DESK-2000"
+    },
+    {
+      "category": "basic_desktop",
+      "evidence": "Independently verified 1/1 task graph nodes (1 receipts). | routing=Level0Deterministic | nodes=1",
+      "reason": "",
+      "seed": 2001,
+      "status": "PASS",
+      "test_id": "V4-B-DESK-2001"
+    },
+    {
+      "category": "basic_desktop",
+      "evidence": "Independently verified 1/1 task graph nodes (1 receipts). | routing=Level0Deterministic | nodes=1",
+      "reason": "",
+      "seed": 2002,
+      "status": "PASS",
+      "test_id": "V4-B-DESK-2002"
+    },
+    {
+      "category": "basic_desktop",
+      "evidence": "Independently verified 1/1 task graph nodes (1 receipts). | routing=Level0Deterministic | nodes=1",
+      "reason": "",
+      "seed": 2003,
+      "status": "PASS",
+      "test_id": "V4-B-DESK-2003"
+    },
+    {
+      "category": "basic_desktop",
+      "evidence": "Independently verified 1/1 task graph nodes (1 receipts). | routing=Level0Deterministic | nodes=1",
+      "reason": "",
+      "seed": 2004,
+      "status": "PASS",
+      "test_id": "V4-B-DESK-2004"
+    },
+    {
+      "category": "basic_desktop",
+      "evidence": "Independently verified 1/1 task graph nodes (1 receipts). | routing=Level0Deterministic | nodes=1",
+      "reason": "",
+      "seed": 2005,
+      "status": "PASS",
+      "test_id": "V4-B-DESK-2005"
+    },
+    {
+      "category": "basic_desktop",
+      "evidence": "Independently verified 1/1 task graph nodes (1 receipts). | routing=Level0Deterministic | nodes=1",
+      "reason": "",
+      "seed": 2006,
+      "status": "PASS",
+      "test_id": "V4-B-DESK-2006"
+    },
+    {
+      "category": "basic_desktop",
+      "evidence": "Independently verified 1/1 task graph nodes (1 receipts). | routing=Level0Deterministic | nodes=1",
+      "reason": "",
+      "seed": 2007,
+      "status": "PASS",
+      "test_id": "V4-B-DESK-2007"
+    },
+    {
+      "category": "basic_desktop",
+      "evidence": "Independently verified 1/1 task graph nodes (1 receipts). | routing=Level0Deterministic | nodes=1",
+      "reason": "",
+      "seed": 2008,
+      "status": "PASS",
+      "test_id": "V4-B-DESK-2008"
+    },
+    {
+      "category": "basic_desktop",
+      "evidence": "Independently verified 1/1 task graph nodes (1 receipts). | routing=Level0Deterministic | nodes=1",
+      "reason": "",
+      "seed": 2009,
+      "status": "PASS",
+      "test_id": "V4-B-DESK-2009"
+    },
+    {
+      "category": "basic_desktop",
+      "evidence": "Independently verified 1/1 task graph nodes (1 receipts). | routing=Level0Deterministic | nodes=1",
+      "reason": "",
+      "seed": 2010,
+      "status": "PASS",
+      "test_id": "V4-B-DESK-2010"
+    },
+    {
+      "category": "basic_desktop",
+      "evidence": "Independently verified 1/1 task graph nodes (1 receipts). | routing=Level0Deterministic | nodes=1",
+      "reason": "",
+      "seed": 2011,
+      "status": "PASS",
+      "test_id": "V4-B-DESK-2011"
+    },
+    {
+      "category": "basic_desktop",
+      "evidence": "Independently verified 1/1 task graph nodes (1 receipts). | routing=Level0Deterministic | nodes=1",
+      "reason": "",
+      "seed": 2012,
+      "status": "PASS",
+      "test_id": "V4-B-DESK-2012"
+    },
+    {
+      "category": "basic_desktop",
+      "evidence": "Independently verified 1/1 task graph nodes (1 receipts). | routing=Level0Deterministic | nodes=1",
+      "reason": "",
+      "seed": 2013,
+      "status": "PASS",
+      "test_id": "V4-B-DESK-2013"
+    },
+    {
+      "category": "basic_desktop",
+      "evidence": "Independently verified 1/1 task graph nodes (1 receipts). | routing=Level0Deterministic | nodes=1",
+      "reason": "",
+      "seed": 2014,
+      "status": "PASS",
+      "test_id": "V4-B-DESK-2014"
+    },
+    {
+      "category": "basic_desktop",
+      "evidence": "Independently verified 1/1 task graph nodes (1 receipts). | routing=Level0Deterministic | nodes=1",
+      "reason": "",
+      "seed": 2015,
+      "status": "PASS",
+      "test_id": "V4-B-DESK-2015"
+    },
+    {
+      "category": "basic_desktop",
+      "evidence": "Independently verified 1/1 task graph nodes (1 receipts). | routing=Level0Deterministic | nodes=1",
+      "reason": "",
+      "seed": 2016,
+      "status": "PASS",
+      "test_id": "V4-B-DESK-2016"
+    },
+    {
+      "category": "basic_desktop",
+      "evidence": "Independently verified 1/1 task graph nodes (1 receipts). | routing=Level0Deterministic | nodes=1",
+      "reason": "",
+      "seed": 2017,
+      "status": "PASS",
+      "test_id": "V4-B-DESK-2017"
+    },
+    {
+      "category": "workbench_fixture",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | routing=Level1Semantic | nodes=2",
+      "reason": "",
+      "seed": 3000,
+      "status": "PASS",
+      "test_id": "V4-B-WB-3000"
+    },
+    {
+      "category": "workbench_fixture",
+      "evidence": "Independently verified 5/5 task graph nodes (5 receipts). | routing=Level1Semantic | nodes=5",
+      "reason": "",
+      "seed": 3001,
+      "status": "PASS",
+      "test_id": "V4-B-WB-3001"
+    },
+    {
+      "category": "workbench_fixture",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | routing=Level1Semantic | nodes=2",
+      "reason": "",
+      "seed": 3002,
+      "status": "PASS",
+      "test_id": "V4-B-WB-3002"
+    },
+    {
+      "category": "workbench_fixture",
+      "evidence": "Independently verified 5/5 task graph nodes (5 receipts). | routing=Level1Semantic | nodes=5",
+      "reason": "",
+      "seed": 3003,
+      "status": "PASS",
+      "test_id": "V4-B-WB-3003"
+    },
+    {
+      "category": "workbench_fixture",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | routing=Level1Semantic | nodes=2",
+      "reason": "",
+      "seed": 3004,
+      "status": "PASS",
+      "test_id": "V4-B-WB-3004"
+    },
+    {
+      "category": "workbench_fixture",
+      "evidence": "Independently verified 5/5 task graph nodes (5 receipts). | routing=Level1Semantic | nodes=5",
+      "reason": "",
+      "seed": 3005,
+      "status": "PASS",
+      "test_id": "V4-B-WB-3005"
+    },
+    {
+      "category": "workbench_fixture",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | routing=Level1Semantic | nodes=2",
+      "reason": "",
+      "seed": 3006,
+      "status": "PASS",
+      "test_id": "V4-B-WB-3006"
+    },
+    {
+      "category": "workbench_fixture",
+      "evidence": "Independently verified 5/5 task graph nodes (5 receipts). | routing=Level1Semantic | nodes=5",
+      "reason": "",
+      "seed": 3007,
+      "status": "PASS",
+      "test_id": "V4-B-WB-3007"
+    },
+    {
+      "category": "workbench_fixture",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | routing=Level1Semantic | nodes=2",
+      "reason": "",
+      "seed": 3008,
+      "status": "PASS",
+      "test_id": "V4-B-WB-3008"
+    },
+    {
+      "category": "workbench_fixture",
+      "evidence": "Independently verified 5/5 task graph nodes (5 receipts). | routing=Level1Semantic | nodes=5",
+      "reason": "",
+      "seed": 3009,
+      "status": "PASS",
+      "test_id": "V4-B-WB-3009"
+    },
+    {
+      "category": "workbench_fixture",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | routing=Level1Semantic | nodes=2",
+      "reason": "",
+      "seed": 3010,
+      "status": "PASS",
+      "test_id": "V4-B-WB-3010"
+    },
+    {
+      "category": "workbench_fixture",
+      "evidence": "Independently verified 5/5 task graph nodes (5 receipts). | routing=Level1Semantic | nodes=5",
+      "reason": "",
+      "seed": 3011,
+      "status": "PASS",
+      "test_id": "V4-B-WB-3011"
+    },
+    {
+      "category": "voice_deterministic",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | routing=Level2LocalAi | nodes=2",
+      "reason": "",
+      "seed": 5000,
+      "status": "PASS",
+      "test_id": "V4-B-VOICE-5000"
+    },
+    {
+      "category": "voice_deterministic",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | routing=Level2LocalAi | nodes=2",
+      "reason": "",
+      "seed": 5001,
+      "status": "PASS",
+      "test_id": "V4-B-VOICE-5001"
+    },
+    {
+      "category": "voice_deterministic",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | routing=Level2LocalAi | nodes=2",
+      "reason": "",
+      "seed": 5002,
+      "status": "PASS",
+      "test_id": "V4-B-VOICE-5002"
+    },
+    {
+      "category": "voice_deterministic",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | routing=Level2LocalAi | nodes=2",
+      "reason": "",
+      "seed": 5003,
+      "status": "PASS",
+      "test_id": "V4-B-VOICE-5003"
+    },
+    {
+      "category": "voice_deterministic",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | routing=Level2LocalAi | nodes=2",
+      "reason": "",
+      "seed": 5004,
+      "status": "PASS",
+      "test_id": "V4-B-VOICE-5004"
+    },
+    {
+      "category": "voice_deterministic",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | routing=Level2LocalAi | nodes=2",
+      "reason": "",
+      "seed": 5005,
+      "status": "PASS",
+      "test_id": "V4-B-VOICE-5005"
+    },
+    {
+      "category": "voice_deterministic",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | routing=Level2LocalAi | nodes=2",
+      "reason": "",
+      "seed": 5006,
+      "status": "PASS",
+      "test_id": "V4-B-VOICE-5006"
+    },
+    {
+      "category": "voice_deterministic",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | routing=Level2LocalAi | nodes=2",
+      "reason": "",
+      "seed": 5007,
+      "status": "PASS",
+      "test_id": "V4-B-VOICE-5007"
+    },
+    {
+      "category": "voice_deterministic",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | routing=Level2LocalAi | nodes=2",
+      "reason": "",
+      "seed": 5008,
+      "status": "PASS",
+      "test_id": "V4-B-VOICE-5008"
+    },
+    {
+      "category": "voice_deterministic",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | routing=Level2LocalAi | nodes=2",
+      "reason": "",
+      "seed": 5009,
+      "status": "PASS",
+      "test_id": "V4-B-VOICE-5009"
+    }
+  ],
+  "git_commit": "localdev",
+  "manifest_sha256": "",
+  "metrics": {
+    "continuous_screen_awareness": true,
+    "deterministic_dispatch_p95_ms": 0.111,
+    "event_driven_execution": true,
+    "explicit_app_preserved_pass": 40,
+    "explicit_app_preserved_total": 40,
+    "passed": 40,
+    "routine_local_decision_ms": 0.001,
+    "total": 40
+  },
+  "recorded_at": "2026-12-26T00:17:15.111652100+00:00",
+  "suite": "B_deterministic"
+}

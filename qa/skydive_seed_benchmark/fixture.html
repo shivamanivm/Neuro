@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Neuro isolated browser fixture</title>
+<style>body{font:18px system-ui;max-width:850px;margin:30px auto;padding:0 20px;background:#f4f7fb;color:#14283d}section{background:white;border:1px solid #ccd7e0;border-radius:12px;padding:16px;margin:16px 0}button,input,select,textarea{font:inherit;margin:5px;padding:9px}button{cursor:pointer}h2{font-size:20px}dialog{padding:24px}</style>
+<h1>Neuro isolated browser test fixture</h1><p>All messages and music are synthetic. No network or real accounts.</p>
+<section><h2>Messages</h2><label>Recipient <select id="recipient"><option>Choose</option><option>Ganesh</option><option>Anika</option></select></label><label>Message <input id="message"></label><button id="send">Send</button><p id="sent" role="status"></p></section>
+<section><h2>Music demo</h2><label>Application <select id="app"><option>Choose</option><option>Spotify</option><option>YouTube</option></select></label><label>Track <select id="track"><option>Choose</option><option>Romantic</option><option>Focus</option></select></label><button id="play">Play</button><p id="playing" role="status"></p></section>
+<section><h2>Dynamic controls</h2><button id="delay">Open delayed panel</button><div id="delayedPanel"></div><button id="dynamic">Open dynamic control</button><div id="dynamicPanel"></div><button id="openModal">Open modal</button><dialog id="modal"><p>Save these changes?</p><button id="cancelModal">Cancel</button><button id="saveModal">Save changes</button></dialog></section>
+<section><h2>Quantity</h2><label>Quantity <input id="quantity" type="number"></label><button id="saveQuantity">Save quantity</button></section>
+<section><h2>Notes</h2><button id="openNotes">Open Notes</button><div id="notesPanel" hidden><label>Notes <textarea id="notes"></textarea></label><button id="saveNotes">Save notes</button></div></section>
+<p role="status" id="status"></p>
+<script>
+const $=id=>document.getElementById(id); const state={message:null,playback:null,selected:null,delayed:null,dynamic:null,modal:null,quantity:null,notes:null};
+const publish=(k,v)=>{state[k]=v; $('status').textContent=k+': '+v;};
+// Independent observer reads this DOM state and event records; agent must not inject JS or mutate it.
+Object.defineProperty(window,'neuroFixtureState',{get:()=>structuredClone(state)});
+$('send').onclick=()=>{if($('recipient').value==='Choose'||!$('message').value)return;let v=$('recipient').value+':'+$('message').value;publish('message',v);$('sent').textContent='Sent '+v;};
+$('app').onchange=()=>publish('selected',$('app').value);$('play').onclick=()=>{if($('app').value==='Choose'||$('track').value==='Choose')return;let v=$('app').value+':'+$('track').value;publish('playback',v);$('playing').textContent='Playing '+v;};
+$('delay').onclick=()=>{ $('delayedPanel').textContent='Loading…';setTimeout(()=>{let b=document.createElement('button');b.textContent='Confirm';b.onclick=()=>publish('delayed','confirmed');$('delayedPanel').replaceChildren(b);},700);};
+$('dynamic').onclick=()=>{let b=document.createElement('button');b.textContent='Save';b.disabled=true;$('dynamicPanel').replaceChildren(b);setTimeout(()=>{let b2=document.createElement('button');b2.textContent='Save';b2.onclick=()=>publish('dynamic','saved');$('dynamicPanel').replaceChildren(b2);},500);};
+$('openModal').onclick=()=>$('modal').showModal();$('cancelModal').onclick=()=>{$('modal').close();publish('modal','cancelled');};$('saveModal').onclick=()=>{$('modal').close();publish('modal','saved');};
+$('saveQuantity').onclick=()=>publish('quantity',$('quantity').value);$('openNotes').onclick=()=>$('notesPanel').hidden=false;$('saveNotes').onclick=()=>publish('notes',$('notes').value);
+</script></html>

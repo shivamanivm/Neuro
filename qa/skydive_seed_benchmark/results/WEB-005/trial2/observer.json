@@ -1,0 +1,21 @@
+{
+  "duration_ms": 812.17,
+  "expected": "confirmed",
+  "id": "WEB-005",
+  "independent_verified": true,
+  "observed": "confirmed",
+  "raw": {
+    "state": {
+      "delayed": "confirmed",
+      "dynamic": null,
+      "message": null,
+      "modal": null,
+      "notes": null,
+      "playback": null,
+      "quantity": null,
+      "selected": null
+    },
+    "url": "http://127.0.0.1:49797/fixture.html"
+  },
+  "trial": 2
+}

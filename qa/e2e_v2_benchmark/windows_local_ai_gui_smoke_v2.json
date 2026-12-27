@@ -1,0 +1,8 @@
+﻿{
+    "schema_version":  1,
+    "workload":  "typed_assistant_question",
+    "prompt":  "Explain in one sentence what a prime number is.",
+    "duration_ms":  14418,
+    "result":  "completed|verified|A prime number is a natural number greater than 1 that has no positive divisors other than 1 and itself. (observed screen)",
+    "executable_sha256":  "916F76B581786D96051BE8F5602DFE0BA9BFFED8D07A2395EB2C20E3D5A376C9"
+}

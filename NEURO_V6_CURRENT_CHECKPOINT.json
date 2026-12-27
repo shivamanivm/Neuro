@@ -1,0 +1,64 @@
+{
+  "schema_version": "neuro-v6-checkpoint-1",
+  "updated_at_utc": "2026-12-26T07:45:00Z",
+  "overall_status": "NEURO V6 STATUS: INCOMPLETE",
+  "repository": "https://github.com/paladuguganeshnaidu/Tuxnestva.git",
+  "branch": "feat/neuro-autonomous-v2",
+  "pushed_to_remote": false,
+  "baseline_v5": {
+    "tag": "v6-baseline-d62dde1",
+    "commit_sha": "d62dde18c8b1bb981ee3bdc26399066f223b2357",
+    "main_commit_sha": "0258bb713b3401b9eba372a0d8cc4d4f81f38f68",
+    "binary_path": "C:\\Users\\shiva\\Downloads\\neorunest-skydive-integration\\NeuroNest Skydive\\v5_baseline_d62dde1\\neuronest.exe",
+    "binary_sha256": "f5f5283d96351af2c407983d6a7e3e01957ffa1983dd915dd9ab96dc01138abb",
+    "ledger_path": "C:\\Users\\shiva\\Downloads\\neuro_v6_qualification_evidence\\v5_baseline\\04_Trial_Ledger.csv",
+    "checker_exit_code": 1,
+    "counts": { "PASS": 4, "FAIL": 26, "ASSISTED": 0, "BLOCKED": 270, "NOT_RUN": 0 },
+    "rollback_rehearsal": { "launched": true, "first_hwnd_ms": 871, "working_set_mb": 50.3, "orphans_after_exit": 0 }
+  },
+  "v6_candidate_attempt1": {
+    "commit_sha": "cc6f35b0fe965d93c9fb02d2735c7961196b5373",
+    "binary_sha256": "c77c8a4f596fe201f56acbaf8a555f6ff39b6b19e21c8deb6437636a1ef382e0",
+    "ledger_path": "C:\\Users\\shiva\\Downloads\\neuro_v6_qualification_evidence\\v6_candidate_attempt1_cc6f35b\\04_Trial_Ledger.csv",
+    "preserved_untouched": true,
+    "counts": { "PASS": 6, "FAIL": 14, "ASSISTED": 0, "BLOCKED": 270, "NOT_RUN": 10 }
+  },
+  "v6_candidate_r2_final": {
+    "commit_sha": "ca0bf10979d16da7145fdac69277b18a42720e20",
+    "installed_binary_path": "C:\\Users\\shiva\\AppData\\Local\\NeuroNest\\neuronest.exe",
+    "installed_binary_bytes": 26107904,
+    "installed_binary_sha256": "3f59ca532eeaf5d1dadfdb13a80b4be93f97ec2aff0600393b5d98a52d21e9e3",
+    "nsis_installer_sha256": "3847c59642e368a49f9881d2ffc665bd6d4927ec6f2a1c2b5a12b86da0b95809",
+    "msi_installer_sha256": "7a8060909c8a1acaf44f40fd2ef5bfdceaf4919488d83853fb6bd8e6a838f07d",
+    "ledger_path": "C:\\Users\\shiva\\Downloads\\neuro_v6_qualification_evidence\\v6_candidate_r2\\04_Trial_Ledger.csv",
+    "checker_exit_code": 1,
+    "counts": { "PASS": 11, "FAIL": 19, "ASSISTED": 0, "BLOCKED": 270, "NOT_RUN": 0 },
+    "launch_check": { "launched": true, "first_hwnd_ms": 542, "working_set_mb": 38.1, "orphans_after_exit": 0 },
+    "telemetry_flushed_count": 18,
+    "stop_ack_samples_ms": [10.7, 13.07],
+    "post_stop_dispatch_violations": 0
+  },
+  "w11_gbnf_ab": {
+    "results_file": "NeuroNest/qa/v6_real_apps/v6_gbnf_ab_results.json",
+    "model": "Holo2-4B.Q4_K_S.gguf",
+    "json_control": { "n": 10, "p50_ms": 647.99, "mean_tokens": 28.1, "parse_valid": 9, "action_accurate": 6 },
+    "compact_gbnf_nothink": { "n": 10, "p50_ms": 381.39, "mean_tokens": 16.1, "parse_valid": 0, "action_accurate": 0 },
+    "decision": "REJECT_COMPACT_KEEP_JSON"
+  },
+  "skydive_comparison": "NOT VERIFIED",
+  "sanitized_handoff_zip": "C:\\Users\\shiva\\Downloads\\neorunest-skydive-integration\\Neuro-V6-Sanitized-Handoff.zip",
+  "external_blockers": [
+    "No 2nd physical monitor attached (DISPLAY-01 requires >= 2 mixed-DPI displays)",
+    "No consenting human speakers across 6 language groups (VOICE-01..04, TALK-01, SAY-01 = 78 rows)",
+    "Missing third-party desktop apps: LibreOffice Calc/Writer/Impress, MS Office, Firefox, Thunderbird, VLC",
+    "No external independent human evaluator for sealed holdouts (HOLD-01, HOLD-02)",
+    "No user-authorized disposable external mail/web test accounts (SAFE-02, FORM-01, AUTH-01)",
+    "No direct ChatGPT Skydive runtime access (comparison remains NOT VERIFIED)"
+  ],
+  "next_actions": [
+    "Fix FLOW-04 Calculator repeat-type loop and guide save_approved_file to preserve explicit approved subfolder path (fixes DUP-08 & FLOW-04)",
+    "Fix external UWP ApplicationFrameHost UIA selector in observer_v6/run_v6_real_app_campaign.py for SYS-01 Calculator readout",
+    "Improve real-browser multi-tab URL focus in Edge (WEB-03 var 2-3) and multi-hop search navigation on support.microsoft.com (WEB-01)",
+    "Install LibreOffice, Firefox, Thunderbird, VLC, attach a 2nd physical monitor, and schedule consenting 6-language human speech + sealed evaluator sessions"
+  ]
+}

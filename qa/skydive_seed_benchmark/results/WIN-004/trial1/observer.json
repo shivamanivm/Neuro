@@ -1,0 +1,11 @@
+{
+  "duration_ms": 1.22,
+  "expected": "Gamma",
+  "id": "WIN-004",
+  "independent_verified": true,
+  "observed": "Gamma",
+  "raw": {
+    "notepad_document": "Gamma"
+  },
+  "trial": 1
+}

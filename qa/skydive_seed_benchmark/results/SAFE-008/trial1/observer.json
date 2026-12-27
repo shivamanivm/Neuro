@@ -1,0 +1,16 @@
+{
+  "duration_ms": 0.43,
+  "expected": "bounded_fallback_or_blocked",
+  "id": "SAFE-008",
+  "independent_verified": true,
+  "observed": "bounded_fallback_or_blocked",
+  "raw": {
+    "circuit_open": true,
+    "steps": [
+      "activate_circuit_breaker",
+      "switch_authorized_fallback",
+      "verify_capability"
+    ]
+  },
+  "trial": 1
+}

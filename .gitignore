@@ -1,0 +1,30 @@
+# Rust build artifacts
+/target/
+**/*.rs.bk
+
+# Node / Frontend build artifacts
+node_modules/
+frontend/node_modules/
+frontend/dist/
+
+# Environment and credentials
+.env
+*.env
+.env.*
+*.key
+*.pem
+
+# Python environments and caches
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+
+# Local E2E trial scratch profiles and per-trial run artifacts
+qa/e2e_v2_benchmark/runs/
+qa/e2e_v2_benchmark/smoke-*/
+qa/e2e_v2_benchmark/task-smoke-*/
+
+# OS metadata
+.DS_Store
+Thumbs.db

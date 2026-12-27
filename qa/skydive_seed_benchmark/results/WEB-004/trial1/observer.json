@@ -1,0 +1,21 @@
+{
+  "duration_ms": 92.33,
+  "expected": "Spotify:Focus",
+  "id": "WEB-004",
+  "independent_verified": true,
+  "observed": "Spotify:Focus",
+  "raw": {
+    "state": {
+      "delayed": null,
+      "dynamic": null,
+      "message": null,
+      "modal": null,
+      "notes": null,
+      "playback": "Spotify:Focus",
+      "quantity": null,
+      "selected": "Spotify"
+    },
+    "url": "http://127.0.0.1:49797/fixture.html"
+  },
+  "trial": 1
+}

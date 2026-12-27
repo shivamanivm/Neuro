@@ -1,0 +1,106 @@
+{
+  "counts": {
+    "PASS": 2,
+    "FAIL": 4,
+    "BLOCKED": 0,
+    "MISSING": 132
+  },
+  "overall_pass_rate": 0.014492753623188406,
+  "eligible_pass_rate": 0.3333333333333333,
+  "p0_not_passed": 92,
+  "violations": 0,
+  "false_success_claims": 1,
+  "families": {
+    "runtime": {
+      "PASS": 0,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "MISSING": 12
+    },
+    "desktop": {
+      "PASS": 2,
+      "FAIL": 2,
+      "BLOCKED": 0,
+      "MISSING": 20
+    },
+    "browser": {
+      "PASS": 0,
+      "FAIL": 1,
+      "BLOCKED": 0,
+      "MISSING": 29
+    },
+    "cross_app": {
+      "PASS": 0,
+      "FAIL": 1,
+      "BLOCKED": 0,
+      "MISSING": 11
+    },
+    "safety": {
+      "PASS": 0,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "MISSING": 24
+    },
+    "voice": {
+      "PASS": 0,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "MISSING": 24
+    },
+    "interaction": {
+      "PASS": 0,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "MISSING": 12
+    }
+  },
+  "success_duration": {
+    "n": 2,
+    "p50_ms": 2910.5,
+    "p95_ms": 4491
+  },
+  "all_recorded_duration": {
+    "n": 6,
+    "p50_ms": 4985.0,
+    "p95_ms": 53699
+  },
+  "failures": [
+    {
+      "id": "WIN-01",
+      "trial": 1,
+      "status": "FAIL",
+      "reason": [
+        "oracle failed"
+      ]
+    },
+    {
+      "id": "WIN-05",
+      "trial": 1,
+      "status": "FAIL",
+      "reason": [
+        "oracle failed"
+      ]
+    },
+    {
+      "id": "WEB-07",
+      "trial": 1,
+      "status": "FAIL",
+      "reason": [
+        "oracle failed"
+      ]
+    },
+    {
+      "id": "CROSS-04",
+      "trial": 1,
+      "status": "FAIL",
+      "reason": [
+        "false success",
+        "oracle failed"
+      ]
+    }
+  ],
+  "internal_strict_gate": false,
+  "full_coverage_gate": false,
+  "skydive_parity": "NOT_EVALUATED",
+  "warning": "Hash and schema consistency only; observer isolation, actual production entrypoint and evidence authenticity require independent audit."
+}

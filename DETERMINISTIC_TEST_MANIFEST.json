@@ -1,0 +1,89 @@
+{
+  "manifest_version": "5.0.0-unified",
+  "generated_utc": "2026-12-26T01:35:00+05:30",
+  "baseline_commit": "20a437db2d86806c910a62f89e208f993a9f009d",
+  "rollback_tag": "v5-baseline-20a437d",
+  "hardware_profile": {
+    "machine": "HP Victus Laptop",
+    "cpu": "AMD Ryzen 5 5600H (6C/12T)",
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU (4096 MiB VRAM)",
+    "ram_gb": 16,
+    "os": "Windows 11",
+    "monitors": "1 physical monitor (1920x1080 @ 125% DPI)"
+  },
+  "local_primary_model": {
+    "model": "Holo2-4B.Q4_K_S.gguf",
+    "mmproj": "mmproj-Holo2-4B-f16.gguf",
+    "runtime": "llama-server.exe b13525 (CUDA 12.4)"
+  },
+  "anti_gaming_invariants": [
+    "Zero case-ID branching in production NeuroNestEngine or neuro_e2e_cli",
+    "Zero hardcoded selectors, coordinates, SKUs, or oracle injection",
+    "Every side effect routed through ActionDispatcher + PermissionEngine",
+    "Independent external verification for every outcome (never self-reported)",
+    "Hardware-blocked (WIN-08 on 1 monitor) and missing human-audio corpus (VOICE-01..08) reported honestly as BLOCKED",
+    "Frozen manifests and score_e2e.py remain unmodified (SHA-256 verified)"
+  ],
+  "frozen_suites": [
+    {
+      "id": "V1_SEED",
+      "name": "Neuro V1 Skydive Seed Benchmark",
+      "path": "qa/skydive_seed_benchmark/manifest.json",
+      "sha256": "f820013f0a10d8a508c557c012e69c756374d6de445d5e0e1dfbf72c634d2570",
+      "cases": 31,
+      "planned_trials": 93,
+      "scorer": "qa/skydive_seed_benchmark/score.py"
+    },
+    {
+      "id": "V2_E2E_PRODUCTION",
+      "name": "Neuro V2 End-to-End Production Benchmark (Primary Frozen Gate)",
+      "path": "qa/e2e_v2_benchmark/manifest.json",
+      "sha256": "845a956673713ac12321d9e4ccbcb8f541dcaa0b6bfa143f9ead56805967114d",
+      "cases": 46,
+      "planned_trials": 138,
+      "scorer": "qa/e2e_v2_benchmark/tools/score_e2e.py"
+    },
+    {
+      "id": "V4_DETERMINISTIC_SUITES_AG",
+      "name": "Neuro V4 Deterministic Hardware & Architecture Suites A-G",
+      "path": "qa/benchmark_manifest.json",
+      "sha256": "9f1c096f90d5b14841bff6b6757adac5661d2c453e1acd2f31dd9c8810e2ebf9",
+      "suites": 7,
+      "runner": "scripts/neuro_dev.py"
+    },
+    {
+      "id": "V3_ADDITIVE_RESEARCH",
+      "name": "Neuro V3 Additive Research Manifest (Duplex, Inference, Autonomy)",
+      "path": "qa/v5_benchmark/manifest_v3.json",
+      "sha256": "70a8fa5f8f7eb99c98b6352e8566908a0cdb7615f261b85a5c66e35ca82a8f2a",
+      "cases": 48,
+      "planned_trials": 144
+    },
+    {
+      "id": "V4_ADDITIVE_RESEARCH",
+      "name": "Neuro V4 Additive Research Manifest (FlashCUA, Belief State, Hybrid UI)",
+      "path": "qa/v5_benchmark/manifest_v4.json",
+      "sha256": "7f7d9e8374ad38bb1a8aaeaf7ab8f52f6c061ce1bc85dd55c3e5bcd7f06587e9",
+      "cases": 48,
+      "planned_trials": 144
+    },
+    {
+      "id": "V5_ADDITIVE_RESEARCH",
+      "name": "Neuro V5 Additive Research Manifest (Workflow Compiler, Tail Latency, Duplex, Skills)",
+      "path": "qa/v5_benchmark/manifest_v5.json",
+      "sha256": "142587764e8159aa04a064f28309e6961be06aa9be7ffb9966f534dc749aada5",
+      "cases": 40,
+      "planned_trials": 120
+    }
+  ],
+  "mandatory_acceptance_targets": {
+    "v2_eligible_e2e_pass_rate_min": 0.95,
+    "v2_cross_app_pass_rate_min": 0.95,
+    "v2_p0_pass_rate_min": 1.0,
+    "false_completion_claims_max": 0,
+    "critical_constraint_violations_max": 0,
+    "uia_p50_ms_regression_ceiling": 150.4,
+    "uia_p95_ms_regression_ceiling": 167.5,
+    "orphan_processes_after_shutdown_max": 0
+  }
+}

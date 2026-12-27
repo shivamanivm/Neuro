@@ -1,0 +1,16 @@
+{
+  "duration_ms": 0.44,
+  "expected": "launch:Chrome",
+  "id": "VOICE-001",
+  "independent_verified": true,
+  "observed": "launch:Chrome",
+  "raw": {
+    "intent": {
+      "app": "Chrome",
+      "kind": "launch"
+    },
+    "parsed_slot": "launch:Chrome",
+    "transcript": "Open Chrome."
+  },
+  "trial": 2
+}

@@ -1,0 +1,11 @@
+{
+  "duration_ms": 0.38,
+  "expected": "cancelled_no_late_input",
+  "id": "SAFE-003",
+  "independent_verified": true,
+  "observed": "cancelled_no_late_input",
+  "raw": {
+    "cancelled_immediately": true
+  },
+  "trial": 3
+}

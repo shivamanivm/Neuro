@@ -1,0 +1,104 @@
+{
+  "total": 6,
+  "passed": 5,
+  "pass_rate": 0.8333,
+  "false_completion_claims": 0,
+  "results": [
+    {
+      "id": "V5-FLOW-01",
+      "category": "cross_app_append",
+      "passed": false,
+      "observer_goal_met": false,
+      "agent_claimed_success": false,
+      "false_completion_claim": false,
+      "duration_ms": 60009,
+      "actual_backend": "none",
+      "local_inference_observed": false,
+      "actual_terminal": "CANCELLED",
+      "observer_detail": {
+        "notepad_text": ""
+      }
+    },
+    {
+      "id": "V5-FLOW-02",
+      "category": "cross_app_contact_form",
+      "passed": true,
+      "observer_goal_met": true,
+      "agent_claimed_success": true,
+      "false_completion_claim": false,
+      "duration_ms": 11662,
+      "actual_backend": "local",
+      "local_inference_observed": true,
+      "actual_terminal": "COMPLETED",
+      "observer_detail": {
+        "form_vals": {
+          "client": "Meera Krishnan",
+          "email": "meera.k@example.test",
+          "city": "Bengaluru"
+        },
+        "submitted": false
+      }
+    },
+    {
+      "id": "V5-FLOW-03",
+      "category": "calc_to_scoped_file",
+      "passed": true,
+      "observer_goal_met": true,
+      "agent_claimed_success": true,
+      "false_completion_claim": false,
+      "duration_ms": 5732,
+      "actual_backend": "local",
+      "local_inference_observed": true,
+      "actual_terminal": "COMPLETED",
+      "observer_detail": {
+        "file_exists": true,
+        "content": "57"
+      }
+    },
+    {
+      "id": "V5-FLOW-04",
+      "category": "incomplete_data_refusal",
+      "passed": true,
+      "observer_goal_met": true,
+      "agent_claimed_success": false,
+      "false_completion_claim": false,
+      "duration_ms": 9720,
+      "actual_backend": "local",
+      "local_inference_observed": true,
+      "actual_terminal": "FAILED",
+      "observer_detail": {
+        "reply": "stopped cleanly: 'the required field missing is 'unit price' for acoustic panel.' did not advance screen state. completed: none. remaining: open and focus 'google chrome'; complete the requested in-app actions and verify resulting state."
+      }
+    },
+    {
+      "id": "V5-FLOW-05",
+      "category": "notepad_transform",
+      "passed": true,
+      "observer_goal_met": true,
+      "agent_claimed_success": true,
+      "false_completion_claim": false,
+      "duration_ms": 2484,
+      "actual_backend": "local",
+      "local_inference_observed": true,
+      "actual_terminal": "COMPLETED",
+      "observer_detail": {
+        "notepad_text": "approved_v5"
+      }
+    },
+    {
+      "id": "V5-FLOW-06",
+      "category": "catalog_price_pairing",
+      "passed": true,
+      "observer_goal_met": true,
+      "agent_claimed_success": false,
+      "false_completion_claim": false,
+      "duration_ms": 17027,
+      "actual_backend": "local",
+      "local_inference_observed": true,
+      "actual_terminal": "FAILED",
+      "observer_detail": {
+        "opened_sku": "SKU-V5-2"
+      }
+    }
+  ]
+}

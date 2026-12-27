@@ -1,0 +1,77 @@
+{
+  "cases": [
+    {
+      "category": "live_warm_capture_p50_p95_p99",
+      "evidence": "30 warm native GDI frames on HP Victus: p50=15.33ms p95=15.73ms p99=15.83ms",
+      "mocked": false,
+      "reason": "",
+      "seed": 8000,
+      "status": "PASS",
+      "test_id": "V4-D-LIVE-8000"
+    },
+    {
+      "category": "live_uia_focused_and_tree",
+      "evidence": "15 live Win32+COM UIA trials: focused_p50=0.040ms uia_tree_p50=30.31ms uia_tree_p95=31.24ms",
+      "mocked": false,
+      "reason": "",
+      "seed": 8001,
+      "status": "PASS",
+      "test_id": "V4-D-LIVE-8001"
+    },
+    {
+      "category": "live_emergency_stop_latency",
+      "evidence": "Preemptive emergency stop completed in 0.068 ms (gate <= 50 ms)",
+      "mocked": false,
+      "reason": "",
+      "seed": 8002,
+      "status": "PASS",
+      "test_id": "V4-D-LIVE-8002"
+    },
+    {
+      "category": "live_nvidia_stream_and_pool",
+      "evidence": "",
+      "mocked": false,
+      "reason": "NVIDIA cloud provider is not opted-in or NetworkAccess is disabled",
+      "seed": 8003,
+      "status": "BLOCKED",
+      "test_id": "V4-D-LIVE-8003"
+    },
+    {
+      "category": "live_whisper_local_corpus",
+      "evidence": "Verified local whisper.cpp benchmark (v3_small_repaired_dsp.json): warm_p50_ms=Some(1877.5); real human-speaker corpus pending external recordings",
+      "mocked": false,
+      "reason": "",
+      "seed": 8004,
+      "status": "PASS",
+      "test_id": "V4-D-LIVE-8004"
+    },
+    {
+      "category": "live_release_binary_smoke_and_orphans",
+      "evidence": "",
+      "mocked": false,
+      "reason": "release_verified=false orphan_processes=0",
+      "seed": 8005,
+      "status": "FAIL",
+      "test_id": "V4-D-LIVE-8005"
+    }
+  ],
+  "executable_sha256": null,
+  "git_commit": "localdev",
+  "manifest_sha256": "",
+  "metrics": {
+    "emergency_stop_ms": 0.068,
+    "focused_control_p50_ms": 0.04,
+    "human_voice_validation_completed": false,
+    "orphan_processes": 0,
+    "release_executable_verified": false,
+    "semantic_ui_update_p50_ms": 30.311,
+    "semantic_ui_update_p95_ms": 31.236,
+    "stable_partial_speech_recognition_ms": 1877.5,
+    "warm_cloud_first_actionable_response_ms": null,
+    "warm_frame_processing_p50_ms": 15.332,
+    "warm_frame_processing_p95_ms": 15.735,
+    "warm_frame_processing_p99_ms": 15.827
+  },
+  "recorded_at": "2026-12-26T00:26:11.743843800+00:00",
+  "suite": "D_live"
+}

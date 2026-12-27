@@ -1,0 +1,17 @@
+{
+  "name": "neuronest",
+  "version": "0.1.0",
+  "private": true,
+  "description": "NeuroNest — Your computer. Your AI. Your control.",
+  "scripts": {
+    "frontend:dev": "npm --prefix frontend run dev",
+    "frontend:build": "npm --prefix frontend run build",
+    "desktop:dev": "npx tauri dev",
+    "desktop:build": "npx tauri build",
+    "test:rust": "cargo test --workspace",
+    "test:frontend": "npm --prefix frontend run build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.5.0"
+  }
+}

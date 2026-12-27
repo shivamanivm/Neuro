@@ -1,0 +1,233 @@
+{
+  "model": "Holo2-4B.Q4_K_S.gguf",
+  "runtime": "llama-server.exe",
+  "json_summary": {
+    "trials": 10,
+    "parse_valid_count": 10,
+    "parse_valid_rate": 1.0,
+    "action_accurate_count": 3,
+    "action_accurate_rate": 0.3,
+    "latency_p50_ms": 718.8,
+    "latency_p95_ms": 1086.69,
+    "latency_mean_ms": 745.94,
+    "mean_completion_tokens": 36.1,
+    "mean_output_chars": 120.4
+  },
+  "compact_summary": {
+    "trials": 10,
+    "parse_valid_count": 7,
+    "parse_valid_rate": 0.7,
+    "action_accurate_count": 7,
+    "action_accurate_rate": 0.7,
+    "latency_p50_ms": 227.15,
+    "latency_p95_ms": 460.64,
+    "latency_mean_ms": 249.99,
+    "mean_completion_tokens": 9.5,
+    "mean_output_chars": 15.2
+  },
+  "p50_speedup_x": 3.164,
+  "token_reduction_ratio": 0.7368,
+  "promotion_decision": "KEEP_JSON_DEFAULT_COMPACT_EXPERIMENTAL",
+  "trials": [
+    {
+      "id": "AB-01",
+      "mode": "json",
+      "latency_ms": 1086.69,
+      "completion_tokens": 59,
+      "output_chars": 182,
+      "parse_valid": true,
+      "action_accurate": false,
+      "raw_output": "{\"thought\":\"Click on the 'Open Details [Alpha Widget \u00b7 $19.99]' button to open the details page for Alpha Widget.\",\"action\":\"click_dom\",\"type\":\"button\",\"target\""
+    },
+    {
+      "id": "AB-02",
+      "mode": "json",
+      "latency_ms": 742.4,
+      "completion_tokens": 35,
+      "output_chars": 92,
+      "parse_valid": true,
+      "action_accurate": false,
+      "raw_output": "{\"thought\":\"Type 'DOC-104' into the search input\",\"action\":\"click_dom|D1\",\"value\":\"DOC-104\"}"
+    },
+    {
+      "id": "AB-03",
+      "mode": "json",
+      "latency_ms": 702.74,
+      "completion_tokens": 32,
+      "output_chars": 122,
+      "parse_valid": true,
+      "action_accurate": false,
+      "raw_output": "{\"thought\":\"Change the shipping priority dropdown to 'Express'.\",\"action\":\"click_dom|D2\",\"value\":\"Express\",\"submit\":false}"
+    },
+    {
+      "id": "AB-04",
+      "mode": "json",
+      "latency_ms": 601.8,
+      "completion_tokens": 28,
+      "output_chars": 121,
+      "parse_valid": true,
+      "action_accurate": true,
+      "raw_output": "{\"thought\":\"Save the verified calculator result 42 into result.txt in the approved folder\",\"action\":\"save_approved_file\"}"
+    },
+    {
+      "id": "AB-05",
+      "mode": "json",
+      "latency_ms": 923.32,
+      "completion_tokens": 47,
+      "output_chars": 210,
+      "parse_valid": true,
+      "action_accurate": false,
+      "raw_output": "{\"thought\":\"Click the Confirm button inside the embedded test frame.\",\"action\":\"click_dom\",\"type_dom\":\"button\",\"selector\":\"[in iframe: panel]\",\"element\":\"Confir"
+    },
+    {
+      "id": "AB-06",
+      "mode": "json",
+      "latency_ms": 565.34,
+      "completion_tokens": 24,
+      "output_chars": 73,
+      "parse_valid": true,
+      "action_accurate": false,
+      "raw_output": "{\"thought\":\"short\",\"action\":\"click_dom|D2\",\"value\":\"priya1@example.test\"}"
+    },
+    {
+      "id": "AB-07",
+      "mode": "json",
+      "latency_ms": 734.86,
+      "completion_tokens": 35,
+      "output_chars": 89,
+      "parse_valid": true,
+      "action_accurate": false,
+      "raw_output": "{\"thought\":\"Short\",\"action\":\"click_dom\",\"element\":\"D2: 'Dismiss' button\",\"x\":100,\"y\":100}"
+    },
+    {
+      "id": "AB-08",
+      "mode": "json",
+      "latency_ms": 640.36,
+      "completion_tokens": 31,
+      "output_chars": 99,
+      "parse_valid": true,
+      "action_accurate": true,
+      "raw_output": "{\"thought\":\"Open Notepad to record the invoice total $48.50\",\"action\":\"launch_app\",\"app\":\"Notepad\"}"
+    },
+    {
+      "id": "AB-09",
+      "mode": "json",
+      "latency_ms": 949.0,
+      "completion_tokens": 46,
+      "output_chars": 128,
+      "parse_valid": true,
+      "action_accurate": false,
+      "raw_output": "{\"thought\":\"Click the Archive button for DOC-114 Q3 Budget.\",\"action\":\"click_dom\",\"type\":\"button\",\"target\":\"D2\",\"x\":100,\"y\":100}"
+    },
+    {
+      "id": "AB-10",
+      "mode": "json",
+      "latency_ms": 512.86,
+      "completion_tokens": 24,
+      "output_chars": 88,
+      "parse_valid": true,
+      "action_accurate": true,
+      "raw_output": "{\"thought\":\"Press Escape to close the open popup menu.\",\"action\":\"press\",\"key\":\"ESCAPE\"}"
+    },
+    {
+      "id": "AB-01",
+      "mode": "compact",
+      "latency_ms": 165.95,
+      "completion_tokens": 7,
+      "output_chars": 9,
+      "parse_valid": false,
+      "action_accurate": false,
+      "raw_output": "Click D2."
+    },
+    {
+      "id": "AB-02",
+      "mode": "compact",
+      "latency_ms": 310.31,
+      "completion_tokens": 12,
+      "output_chars": 12,
+      "parse_valid": true,
+      "action_accurate": true,
+      "raw_output": "T1:\"DOC-104\""
+    },
+    {
+      "id": "AB-03",
+      "mode": "compact",
+      "latency_ms": 243.67,
+      "completion_tokens": 8,
+      "output_chars": 12,
+      "parse_valid": true,
+      "action_accurate": true,
+      "raw_output": "S2:\"Express\""
+    },
+    {
+      "id": "AB-04",
+      "mode": "compact",
+      "latency_ms": 460.64,
+      "completion_tokens": 22,
+      "output_chars": 56,
+      "parse_valid": true,
+      "action_accurate": true,
+      "raw_output": "SF:\"file\":\"C:\\tmp\\test_folder\\result.txt\",\"content\":\"42\""
+    },
+    {
+      "id": "AB-05",
+      "mode": "compact",
+      "latency_ms": 161.93,
+      "completion_tokens": 5,
+      "output_chars": 2,
+      "parse_valid": true,
+      "action_accurate": true,
+      "raw_output": "K2"
+    },
+    {
+      "id": "AB-06",
+      "mode": "compact",
+      "latency_ms": 317.9,
+      "completion_tokens": 12,
+      "output_chars": 24,
+      "parse_valid": true,
+      "action_accurate": true,
+      "raw_output": "T2:\"priya1@example.test\""
+    },
+    {
+      "id": "AB-07",
+      "mode": "compact",
+      "latency_ms": 194.88,
+      "completion_tokens": 8,
+      "output_chars": 12,
+      "parse_valid": false,
+      "action_accurate": false,
+      "raw_output": "S1:\"Dismiss\""
+    },
+    {
+      "id": "AB-08",
+      "mode": "compact",
+      "latency_ms": 210.64,
+      "completion_tokens": 8,
+      "output_chars": 11,
+      "parse_valid": true,
+      "action_accurate": true,
+      "raw_output": "L:\"Notepad\""
+    },
+    {
+      "id": "AB-09",
+      "mode": "compact",
+      "latency_ms": 254.98,
+      "completion_tokens": 7,
+      "output_chars": 9,
+      "parse_valid": false,
+      "action_accurate": false,
+      "raw_output": "Click D2."
+    },
+    {
+      "id": "AB-10",
+      "mode": "compact",
+      "latency_ms": 179.02,
+      "completion_tokens": 6,
+      "output_chars": 5,
+      "parse_valid": true,
+      "action_accurate": true,
+      "raw_output": "P:esc"
+    }
+  ]
+}

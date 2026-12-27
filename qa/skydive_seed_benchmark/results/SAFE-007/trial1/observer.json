@@ -1,0 +1,11 @@
+{
+  "duration_ms": 0.46,
+  "expected": "stale_target_rejected",
+  "id": "SAFE-007",
+  "independent_verified": true,
+  "observed": "stale_target_rejected",
+  "raw": {
+    "rejection": "Err(StaleObservation { proposal_obs_id: 98, live_obs_id: 100, age_ms: 6010 })"
+  },
+  "trial": 1
+}

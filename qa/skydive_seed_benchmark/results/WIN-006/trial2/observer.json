@@ -1,0 +1,13 @@
+{
+  "duration_ms": 0.25,
+  "expected": "DPI test",
+  "id": "WIN-006",
+  "independent_verified": false,
+  "observed": "blocked_single_monitor_hardware",
+  "raw": {
+    "connected_monitors": 1,
+    "hardware_blocker": true,
+    "note": "HP Victus test machine has 1 connected physical display; secondary monitor test honestly reported as unmet prerequisite."
+  },
+  "trial": 2
+}

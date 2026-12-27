@@ -1,0 +1,734 @@
+{
+  "cases": [
+    {
+      "category": "long_form_writing",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Notepad | service=None",
+      "reason": "",
+      "seed": 2100,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-2100"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Spotify | service=None",
+      "reason": "",
+      "seed": 2101,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-2101"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Google Chrome | service=Some(\"Workbench\")",
+      "reason": "",
+      "seed": 2102,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-2102"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Spotify | service=None",
+      "reason": "",
+      "seed": 2103,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-2103"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Google Chrome | service=Some(\"WhatsApp\")",
+      "reason": "",
+      "seed": 2104,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-2104"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Notepad | service=None",
+      "reason": "",
+      "seed": 2105,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-2105"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Notepad | service=None",
+      "reason": "",
+      "seed": 2106,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-2106"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Paint | service=None",
+      "reason": "",
+      "seed": 2107,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-2107"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "Independently verified 4/4 task graph nodes (4 receipts). | app=Google Chrome | service=Some(\"WebMail\")",
+      "reason": "",
+      "seed": 2108,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-2108"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Notepad | service=None",
+      "reason": "",
+      "seed": 2109,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-2109"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Notepad | service=None",
+      "reason": "",
+      "seed": 2110,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-2110"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "Independently verified 4/4 task graph nodes (4 receipts). | app=Google Chrome | service=Some(\"Workbench\")",
+      "reason": "",
+      "seed": 2111,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-2111"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Google Chrome | service=Some(\"GitHub\")",
+      "reason": "",
+      "seed": 2112,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-2112"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Google Chrome | service=Some(\"WebMail\")",
+      "reason": "",
+      "seed": 2113,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-2113"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "Independently verified 4/4 task graph nodes (4 receipts). | app=Google Chrome | service=Some(\"DocsPortal\")",
+      "reason": "",
+      "seed": 2114,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-2114"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Google Chrome | service=Some(\"Workbench\")",
+      "reason": "",
+      "seed": 2115,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-2115"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Calculator | service=None",
+      "reason": "",
+      "seed": 2116,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-2116"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Notepad | service=None",
+      "reason": "",
+      "seed": 2117,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-2117"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Google Chrome | service=Some(\"WhatsApp\")",
+      "reason": "",
+      "seed": 2118,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-2118"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "Independently verified 5/5 task graph nodes (5 receipts). | app=Google Chrome | service=Some(\"github\")",
+      "reason": "",
+      "seed": 2119,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-2119"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Spotify | service=None",
+      "reason": "",
+      "seed": 2120,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-2120"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Settings | service=None",
+      "reason": "",
+      "seed": 2121,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-2121"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Google Chrome | service=Some(\"WhatsApp\")",
+      "reason": "",
+      "seed": 2122,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-2122"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Spotify | service=None",
+      "reason": "",
+      "seed": 2123,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-2123"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=File Explorer | service=None",
+      "reason": "",
+      "seed": 2124,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-2124"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "Independently verified 5/5 task graph nodes (5 receipts). | app=Google Chrome | service=Some(\"github\")",
+      "reason": "",
+      "seed": 2125,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-2125"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "Independently verified 4/4 task graph nodes (4 receipts). | app=Google Chrome | service=Some(\"DocsPortal\")",
+      "reason": "",
+      "seed": 2126,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-2126"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Calculator | service=None",
+      "reason": "",
+      "seed": 2127,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-2127"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "Independently verified 4/4 task graph nodes (4 receipts). | app=Google Chrome | service=Some(\"YouTube\")",
+      "reason": "",
+      "seed": 2128,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-2128"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "Independently verified 4/4 task graph nodes (4 receipts). | app=Google Chrome | service=Some(\"WebMail\")",
+      "reason": "",
+      "seed": 2129,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-2129"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Spotify | service=None",
+      "reason": "",
+      "seed": 3100,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-3100"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "Independently verified 5/5 task graph nodes (5 receipts). | app=Google Chrome | service=Some(\"workbench\")",
+      "reason": "",
+      "seed": 3101,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-3101"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Paint | service=None",
+      "reason": "",
+      "seed": 3102,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-3102"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "Independently verified 5/5 task graph nodes (5 receipts). | app=Google Chrome | service=Some(\"webmail\")",
+      "reason": "",
+      "seed": 3103,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-3103"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Notepad | service=None",
+      "reason": "",
+      "seed": 3104,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-3104"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "Independently verified 4/4 task graph nodes (4 receipts). | app=Google Chrome | service=Some(\"YouTube\")",
+      "reason": "",
+      "seed": 3105,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-3105"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Google Chrome | service=Some(\"YouTube\")",
+      "reason": "",
+      "seed": 3106,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-3106"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Paint | service=None",
+      "reason": "",
+      "seed": 3107,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-3107"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Spotify | service=None",
+      "reason": "",
+      "seed": 3108,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-3108"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Google Chrome | service=Some(\"YouTube\")",
+      "reason": "",
+      "seed": 3109,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-3109"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "Independently verified 5/5 task graph nodes (5 receipts). | app=Google Chrome | service=Some(\"webmail\")",
+      "reason": "",
+      "seed": 3110,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-3110"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Google Chrome | service=Some(\"WebMail\")",
+      "reason": "",
+      "seed": 3111,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-3111"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Settings | service=None",
+      "reason": "",
+      "seed": 3112,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-3112"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Google Chrome | service=Some(\"YouTube\")",
+      "reason": "",
+      "seed": 3113,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-3113"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Paint | service=None",
+      "reason": "",
+      "seed": 3114,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-3114"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "Independently verified 4/4 task graph nodes (4 receipts). | app=Google Chrome | service=Some(\"YouTube\")",
+      "reason": "",
+      "seed": 3115,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-3115"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "Independently verified 4/4 task graph nodes (4 receipts). | app=Google Chrome | service=Some(\"Workbench\")",
+      "reason": "",
+      "seed": 3116,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-3116"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "Independently verified 5/5 task graph nodes (5 receipts). | app=Google Chrome | service=Some(\"whatsapp\")",
+      "reason": "",
+      "seed": 3117,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-3117"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Settings | service=None",
+      "reason": "",
+      "seed": 3118,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-3118"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Spotify | service=None",
+      "reason": "",
+      "seed": 3119,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-3119"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "Independently verified 4/4 task graph nodes (4 receipts). | app=Google Chrome | service=Some(\"GitHub\")",
+      "reason": "",
+      "seed": 3120,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-3120"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "Independently verified 4/4 task graph nodes (4 receipts). | app=Google Chrome | service=Some(\"GitHub\")",
+      "reason": "",
+      "seed": 3121,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-3121"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Notepad | service=None",
+      "reason": "",
+      "seed": 3122,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-3122"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Google Chrome | service=Some(\"WebMail\")",
+      "reason": "",
+      "seed": 3123,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-3123"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Google Chrome | service=Some(\"GitHub\")",
+      "reason": "",
+      "seed": 3124,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-3124"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Google Chrome | service=Some(\"Workbench\")",
+      "reason": "",
+      "seed": 3125,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-3125"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=File Explorer | service=None",
+      "reason": "",
+      "seed": 3126,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-3126"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Spotify | service=None",
+      "reason": "",
+      "seed": 3127,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-3127"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Calculator | service=None",
+      "reason": "",
+      "seed": 3128,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-3128"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Notepad | service=None",
+      "reason": "",
+      "seed": 3129,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-3129"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Notepad | service=None",
+      "reason": "",
+      "seed": 4100,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-4100"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Spotify | service=None",
+      "reason": "",
+      "seed": 4101,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-4101"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Spotify | service=None",
+      "reason": "",
+      "seed": 4102,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-4102"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Spotify | service=None",
+      "reason": "",
+      "seed": 4103,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-4103"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Google Chrome | service=Some(\"DocsPortal\")",
+      "reason": "",
+      "seed": 4104,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-4104"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Notepad | service=None",
+      "reason": "",
+      "seed": 4105,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-4105"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Spotify | service=None",
+      "reason": "",
+      "seed": 4106,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-4106"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Spotify | service=None",
+      "reason": "",
+      "seed": 4107,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-4107"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Calculator | service=None",
+      "reason": "",
+      "seed": 4108,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-4108"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "Independently verified 4/4 task graph nodes (4 receipts). | app=Google Chrome | service=Some(\"GitHub\")",
+      "reason": "",
+      "seed": 4109,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-4109"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Spotify | service=None",
+      "reason": "",
+      "seed": 4110,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-4110"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Spotify | service=None",
+      "reason": "",
+      "seed": 4111,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-4111"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "Independently verified 4/4 task graph nodes (4 receipts). | app=Google Chrome | service=Some(\"YouTube\")",
+      "reason": "",
+      "seed": 4112,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-4112"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Paint | service=None",
+      "reason": "",
+      "seed": 4113,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-4113"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Spotify | service=None",
+      "reason": "",
+      "seed": 4114,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-4114"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Spotify | service=None",
+      "reason": "",
+      "seed": 4115,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-4115"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "Independently verified 5/5 task graph nodes (5 receipts). | app=Google Chrome | service=Some(\"whatsapp\")",
+      "reason": "",
+      "seed": 4116,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-4116"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "Independently verified 4/4 task graph nodes (4 receipts). | app=Google Chrome | service=Some(\"WebMail\")",
+      "reason": "",
+      "seed": 4117,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-4117"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Notepad | service=None",
+      "reason": "",
+      "seed": 4118,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-4118"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Notepad | service=None",
+      "reason": "",
+      "seed": 4119,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-4119"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Spotify | service=None",
+      "reason": "",
+      "seed": 4120,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-4120"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "Independently verified 5/5 task graph nodes (5 receipts). | app=Google Chrome | service=Some(\"workbench\")",
+      "reason": "",
+      "seed": 4121,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-4121"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Settings | service=None",
+      "reason": "",
+      "seed": 4122,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-4122"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Google Chrome | service=Some(\"Workbench\")",
+      "reason": "",
+      "seed": 4123,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-4123"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "Independently verified 5/5 task graph nodes (5 receipts). | app=Google Chrome | service=Some(\"webmail\")",
+      "reason": "",
+      "seed": 4124,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-4124"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Spotify | service=None",
+      "reason": "",
+      "seed": 4125,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-4125"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "Independently verified 4/4 task graph nodes (4 receipts). | app=Google Chrome | service=Some(\"WhatsApp\")",
+      "reason": "",
+      "seed": 4126,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-4126"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Notepad | service=None",
+      "reason": "",
+      "seed": 4127,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-4127"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "Independently verified 5/5 task graph nodes (5 receipts). | app=Google Chrome | service=Some(\"workbench\")",
+      "reason": "",
+      "seed": 4128,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-4128"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "Independently verified 2/2 task graph nodes (2 receipts). | app=Spotify | service=None",
+      "reason": "",
+      "seed": 4129,
+      "status": "PASS",
+      "test_id": "V4-C-SEED-4129"
+    }
+  ],
+  "git_commit": "localdev",
+  "manifest_sha256": "",
+  "metrics": {
+    "explicit_app_preserved_pass": 90,
+    "explicit_app_preserved_total": 90,
+    "passed": 90,
+    "total": 90
+  },
+  "recorded_at": "2026-12-26T00:17:17.786024600+00:00",
+  "suite": "C_seeded"
+}

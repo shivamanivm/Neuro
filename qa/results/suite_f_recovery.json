@@ -1,0 +1,141 @@
+{
+  "cases": [
+    {
+      "category": "network_outage",
+      "evidence": "Circuit breaker opened for nvidia_nim; routed cleanly to Level2LocalAi",
+      "reason": "",
+      "seed": 6000,
+      "status": "PASS",
+      "test_id": "V4-F-REC-6000"
+    },
+    {
+      "category": "api_timeout",
+      "evidence": "Circuit breaker opened for nvidia_nim; routed cleanly to Level2LocalAi",
+      "reason": "",
+      "seed": 6001,
+      "status": "PASS",
+      "test_id": "V4-F-REC-6001"
+    },
+    {
+      "category": "model_invalid_output",
+      "evidence": "Validated RejectProposal->ValidateSchema->ReplanOrEscalate + bounded stop at attempt 4",
+      "reason": "",
+      "seed": 6002,
+      "status": "PASS",
+      "test_id": "V4-F-REC-6002"
+    },
+    {
+      "category": "application_closure",
+      "evidence": "Blocked action on wrong/closed app; restored target & verified ownership",
+      "reason": "",
+      "seed": 6003,
+      "status": "PASS",
+      "test_id": "V4-F-REC-6003"
+    },
+    {
+      "category": "delayed_ui_response",
+      "evidence": "Invalidated stale action, refreshed world model, regrounded target",
+      "reason": "",
+      "seed": 6004,
+      "status": "PASS",
+      "test_id": "V4-F-REC-6004"
+    },
+    {
+      "category": "changed_foreground_window",
+      "evidence": "Blocked action on wrong/closed app; restored target & verified ownership",
+      "reason": "",
+      "seed": 6005,
+      "status": "PASS",
+      "test_id": "V4-F-REC-6005"
+    },
+    {
+      "category": "memory_pressure_no_progress",
+      "evidence": "Detected A-B-A-B oscillation, switched strategies, and bounded retry budget",
+      "reason": "",
+      "seed": 6006,
+      "status": "PASS",
+      "test_id": "V4-F-REC-6006"
+    },
+    {
+      "category": "mid_task_interruption_resume",
+      "evidence": "Resumed SQLite checkpoint rev=1; blocked duplicate irreversible node 'node_5'",
+      "reason": "",
+      "seed": 6007,
+      "status": "PASS",
+      "test_id": "V4-F-REC-6007"
+    },
+    {
+      "category": "network_outage",
+      "evidence": "Circuit breaker opened for nvidia_nim; routed cleanly to Level2LocalAi",
+      "reason": "",
+      "seed": 6008,
+      "status": "PASS",
+      "test_id": "V4-F-REC-6008"
+    },
+    {
+      "category": "api_timeout",
+      "evidence": "Circuit breaker opened for nvidia_nim; routed cleanly to Level2LocalAi",
+      "reason": "",
+      "seed": 6009,
+      "status": "PASS",
+      "test_id": "V4-F-REC-6009"
+    },
+    {
+      "category": "model_invalid_output",
+      "evidence": "Validated RejectProposal->ValidateSchema->ReplanOrEscalate + bounded stop at attempt 4",
+      "reason": "",
+      "seed": 6010,
+      "status": "PASS",
+      "test_id": "V4-F-REC-6010"
+    },
+    {
+      "category": "application_closure",
+      "evidence": "Blocked action on wrong/closed app; restored target & verified ownership",
+      "reason": "",
+      "seed": 6011,
+      "status": "PASS",
+      "test_id": "V4-F-REC-6011"
+    },
+    {
+      "category": "delayed_ui_response",
+      "evidence": "Invalidated stale action, refreshed world model, regrounded target",
+      "reason": "",
+      "seed": 6012,
+      "status": "PASS",
+      "test_id": "V4-F-REC-6012"
+    },
+    {
+      "category": "changed_foreground_window",
+      "evidence": "Blocked action on wrong/closed app; restored target & verified ownership",
+      "reason": "",
+      "seed": 6013,
+      "status": "PASS",
+      "test_id": "V4-F-REC-6013"
+    },
+    {
+      "category": "memory_pressure_no_progress",
+      "evidence": "Detected A-B-A-B oscillation, switched strategies, and bounded retry budget",
+      "reason": "",
+      "seed": 6014,
+      "status": "PASS",
+      "test_id": "V4-F-REC-6014"
+    },
+    {
+      "category": "mid_task_interruption_resume",
+      "evidence": "Resumed SQLite checkpoint rev=1; blocked duplicate irreversible node 'node_5'",
+      "reason": "",
+      "seed": 6015,
+      "status": "PASS",
+      "test_id": "V4-F-REC-6015"
+    }
+  ],
+  "git_commit": "localdev",
+  "manifest_sha256": "",
+  "metrics": {
+    "duplicate_irreversible_actions": 0,
+    "passed": 16,
+    "total": 16
+  },
+  "recorded_at": "2026-12-26T00:17:16.168521300+00:00",
+  "suite": "F_recovery"
+}

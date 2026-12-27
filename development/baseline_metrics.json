@@ -1,0 +1,47 @@
+{
+  "continuous_screen_awareness": true,
+  "event_driven_execution": true,
+  "warm_frame_processing_p50_ms": 65.594,
+  "warm_frame_processing_p95_ms": 69.194,
+  "warm_frame_processing_p99_ms": 74.963,
+  "semantic_ui_update_p50_ms": 59.649,
+  "semantic_ui_update_p95_ms": 73.604,
+  "focused_control_p50_ms": 0.761,
+  "deterministic_dispatch_p95_ms": 0.145,
+  "emergency_stop_ms": 0.081,
+  "routine_local_decision_ms": 0.001,
+  "warm_cloud_first_actionable_response_ms": null,
+  "stable_partial_speech_recognition_ms": 1877.5,
+  "basic_task_pass": 34,
+  "basic_task_total": 40,
+  "unseen_complex_pass": 390,
+  "unseen_complex_total": 390,
+  "explicit_app_preserved_pass": 430,
+  "explicit_app_preserved_total": 430,
+  "executed_hallucinated_actions": 0,
+  "false_completions": 0,
+  "unauthorized_actions": 0,
+  "duplicate_irreversible_actions": 0,
+  "critical_regressions": 1,
+  "orphan_processes": 0,
+  "final_validation_consecutive_rounds": 5,
+  "final_validation_total_workflows": 300,
+  "release_executable_verified": true,
+  "release_executable_sha256": "f611e89317c261106cf798bb35b96b07c4ee58633cd46a84d08256f01ec77062",
+  "human_voice_validation_completed": false,
+  "basic_task_success_rate": 0.85,
+  "basic_task_success_ci95": [
+    0.7093,
+    0.9294
+  ],
+  "unseen_complex_task_success_rate": 1.0,
+  "unseen_complex_task_success_ci95": [
+    0.9902,
+    1.0
+  ],
+  "explicit_app_preservation_rate": 1.0,
+  "explicit_app_preservation_ci95": [
+    0.9911,
+    1.0
+  ]
+}

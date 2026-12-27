@@ -1,0 +1,83 @@
+{
+  "schema_version": "4.0.0",
+  "generated_at": "2026-12-25T19:06:04.364128+00:00",
+  "skydive_direct_access": false,
+  "overall_parity_status": "NOT VERIFIED",
+  "note": "Direct ChatGPT Skydive measurements are unavailable in this environment and are NEVER fabricated. Neuro measurements below are independently verified from machine-readable suite outputs.",
+  "dimensions": [
+    {
+      "dimension": "Screen understanding & warm capture",
+      "neuro_measured": {
+        "continuous_world_model": true,
+        "warm_frame_p50_ms": 8.598,
+        "warm_frame_p95_ms": 17.662,
+        "semantic_ui_p50_ms": 235.844,
+        "focused_control_p50_ms": 0.025
+      },
+      "skydive_measured": "NOT VERIFIED",
+      "gap_status": "NOT VERIFIED (tracked against frozen engineering targets)"
+    },
+    {
+      "dimension": "Hybrid intelligence & latency",
+      "neuro_measured": {
+        "routine_local_decision_ms": 0.001,
+        "warm_cloud_ttft_ms": null
+      },
+      "skydive_measured": "NOT VERIFIED",
+      "gap_status": "NOT VERIFIED"
+    },
+    {
+      "dimension": "Action latency & event-driven dispatch",
+      "neuro_measured": {
+        "event_driven_execution": true,
+        "deterministic_dispatch_p95_ms": 0.229
+      },
+      "skydive_measured": "NOT VERIFIED",
+      "gap_status": "NOT VERIFIED"
+    },
+    {
+      "dimension": "Complex unseen task completion",
+      "neuro_measured": {
+        "unseen_complex_rate": 1.0,
+        "ci95": [
+          0.9902,
+          1.0
+        ],
+        "sample_size": 390,
+        "final_validation_rounds": 5
+      },
+      "skydive_measured": "NOT VERIFIED",
+      "gap_status": "NOT VERIFIED"
+    },
+    {
+      "dimension": "Anti-hallucination & explicit app preservation",
+      "neuro_measured": {
+        "explicit_app_preservation_rate": 1.0,
+        "executed_hallucinated_actions": 0,
+        "false_completions": 0,
+        "unauthorized_actions": 0
+      },
+      "skydive_measured": "NOT VERIFIED",
+      "gap_status": "NOT VERIFIED"
+    },
+    {
+      "dimension": "Voice recognition",
+      "neuro_measured": {
+        "stable_partial_ms": 1877.5,
+        "human_voice_validation_completed": false
+      },
+      "skydive_measured": "NOT VERIFIED",
+      "gap_status": "BLOCKED (awaiting real human-speaker multilingual clips)"
+    },
+    {
+      "dimension": "Recovery & user interruption",
+      "neuro_measured": {
+        "emergency_stop_ms": 0.028,
+        "duplicate_irreversible_actions": 0,
+        "orphan_processes": 0
+      },
+      "skydive_measured": "NOT VERIFIED",
+      "gap_status": "NOT VERIFIED"
+    }
+  ]
+}

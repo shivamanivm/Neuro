@@ -1,0 +1,2752 @@
+{
+  "cases": [
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90001,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90001"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90002,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90002"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90003,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90003"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90004,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90004"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90005,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90005"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90006,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90006"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=1 | Independently verified 5/5 task graph nodes (5 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90007,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90007"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90008,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90008"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90009,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90009"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=1 | Independently verified 4/4 task graph nodes (4 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90010,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90010"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90011,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90011"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90012,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90012"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90013,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90013"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90014,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90014"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90015,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90015"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=1 | Independently verified 5/5 task graph nodes (5 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90016,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90016"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90017,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90017"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90018,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90018"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90019,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90019"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90020,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90020"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=1 | Independently verified 4/4 task graph nodes (4 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90021,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90021"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=1 | Independently verified 5/5 task graph nodes (5 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90022,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90022"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90023,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90023"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90024,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90024"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90025,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90025"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90026,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90026"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90027,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90027"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90028,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90028"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90029,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90029"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90030,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90030"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90031,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90031"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90032,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90032"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90033,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90033"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90034,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90034"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=1 | Independently verified 4/4 task graph nodes (4 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90035,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90035"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90036,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90036"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90037,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90037"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90038,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90038"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90039,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90039"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90040,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90040"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=1 | Independently verified 4/4 task graph nodes (4 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90041,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90041"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90042,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90042"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90043,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90043"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90044,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90044"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90045,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90045"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90046,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90046"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=1 | Independently verified 5/5 task graph nodes (5 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90047,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90047"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=1 | Independently verified 5/5 task graph nodes (5 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90048,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90048"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90049,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90049"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90050,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90050"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90051,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90051"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90052,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90052"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90053,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90053"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90054,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90054"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=1 | Independently verified 4/4 task graph nodes (4 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90055,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90055"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90056,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90056"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=1 | Independently verified 4/4 task graph nodes (4 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90057,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90057"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90058,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90058"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90059,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90059"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=1 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 1,
+      "seed": 90060,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90060"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=2 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90101,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90101"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=2 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90102,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90102"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=2 | Independently verified 4/4 task graph nodes (4 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90103,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90103"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=2 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90104,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90104"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=2 | Independently verified 5/5 task graph nodes (5 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90105,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90105"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=2 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90106,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90106"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=2 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90107,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90107"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=2 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90108,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90108"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=2 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90109,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90109"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=2 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90110,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90110"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=2 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90111,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90111"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=2 | Independently verified 5/5 task graph nodes (5 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90112,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90112"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=2 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90113,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90113"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=2 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90114,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90114"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=2 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90115,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90115"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=2 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90116,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90116"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=2 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90117,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90117"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=2 | Independently verified 5/5 task graph nodes (5 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90118,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90118"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=2 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90119,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90119"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=2 | Independently verified 4/4 task graph nodes (4 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90120,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90120"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=2 | Independently verified 5/5 task graph nodes (5 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90121,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90121"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=2 | Independently verified 5/5 task graph nodes (5 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90122,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90122"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=2 | Independently verified 4/4 task graph nodes (4 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90123,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90123"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=2 | Independently verified 4/4 task graph nodes (4 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90124,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90124"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=2 | Independently verified 4/4 task graph nodes (4 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90125,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90125"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=2 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90126,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90126"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=2 | Independently verified 5/5 task graph nodes (5 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90127,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90127"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=2 | Independently verified 4/4 task graph nodes (4 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90128,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90128"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=2 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90129,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90129"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=2 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90130,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90130"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=2 | Independently verified 5/5 task graph nodes (5 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90131,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90131"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=2 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90132,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90132"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=2 | Independently verified 5/5 task graph nodes (5 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90133,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90133"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=2 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90134,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90134"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=2 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90135,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90135"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=2 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90136,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90136"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=2 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90137,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90137"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=2 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90138,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90138"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=2 | Independently verified 5/5 task graph nodes (5 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90139,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90139"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=2 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90140,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90140"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=2 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90141,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90141"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=2 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90142,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90142"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=2 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90143,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90143"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=2 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90144,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90144"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=2 | Independently verified 5/5 task graph nodes (5 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90145,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90145"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=2 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90146,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90146"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=2 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90147,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90147"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=2 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90148,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90148"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=2 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90149,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90149"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=2 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90150,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90150"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=2 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90151,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90151"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=2 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90152,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90152"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=2 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90153,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90153"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=2 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90154,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90154"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=2 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90155,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90155"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=2 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90156,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90156"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=2 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90157,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90157"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=2 | Independently verified 4/4 task graph nodes (4 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90158,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90158"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=2 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90159,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90159"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=2 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 2,
+      "seed": 90160,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90160"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90201,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90201"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90202,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90202"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=3 | Independently verified 4/4 task graph nodes (4 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90203,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90203"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90204,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90204"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90205,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90205"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90206,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90206"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=3 | Independently verified 4/4 task graph nodes (4 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90207,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90207"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90208,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90208"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90209,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90209"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90210,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90210"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90211,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90211"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90212,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90212"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90213,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90213"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90214,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90214"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90215,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90215"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90216,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90216"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=3 | Independently verified 5/5 task graph nodes (5 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90217,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90217"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90218,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90218"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90219,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90219"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=3 | Independently verified 5/5 task graph nodes (5 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90220,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90220"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90221,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90221"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90222,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90222"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90223,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90223"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90224,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90224"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90225,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90225"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90226,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90226"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90227,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90227"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90228,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90228"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90229,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90229"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90230,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90230"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=3 | Independently verified 5/5 task graph nodes (5 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90231,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90231"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90232,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90232"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90233,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90233"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90234,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90234"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90235,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90235"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90236,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90236"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90237,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90237"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=3 | Independently verified 4/4 task graph nodes (4 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90238,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90238"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=3 | Independently verified 5/5 task graph nodes (5 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90239,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90239"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90240,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90240"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90241,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90241"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90242,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90242"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90243,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90243"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90244,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90244"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=3 | Independently verified 5/5 task graph nodes (5 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90245,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90245"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90246,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90246"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90247,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90247"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90248,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90248"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90249,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90249"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90250,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90250"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90251,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90251"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=3 | Independently verified 3/3 task graph nodes (3 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90252,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90252"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90253,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90253"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90254,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90254"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90255,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90255"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90256,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90256"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90257,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90257"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90258,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90258"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90259,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90259"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=3 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 3,
+      "seed": 90260,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90260"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=4 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90301,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90301"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=4 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90302,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90302"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=4 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90303,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90303"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=4 | Independently verified 5/5 task graph nodes (5 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90304,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90304"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=4 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90305,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90305"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=4 | Independently verified 5/5 task graph nodes (5 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90306,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90306"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=4 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90307,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90307"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=4 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90308,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90308"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=4 | Independently verified 5/5 task graph nodes (5 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90309,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90309"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=4 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90310,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90310"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=4 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90311,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90311"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=4 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90312,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90312"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=4 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90313,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90313"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=4 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90314,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90314"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=4 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90315,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90315"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=4 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90316,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90316"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=4 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90317,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90317"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=4 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90318,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90318"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=4 | Independently verified 4/4 task graph nodes (4 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90319,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90319"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=4 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90320,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90320"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=4 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90321,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90321"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=4 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90322,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90322"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=4 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90323,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90323"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=4 | Independently verified 4/4 task graph nodes (4 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90324,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90324"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=4 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90325,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90325"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=4 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90326,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90326"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=4 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90327,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90327"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=4 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90328,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90328"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=4 | Independently verified 4/4 task graph nodes (4 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90329,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90329"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=4 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90330,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90330"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=4 | Independently verified 4/4 task graph nodes (4 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90331,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90331"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=4 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90332,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90332"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=4 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90333,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90333"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=4 | Independently verified 4/4 task graph nodes (4 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90334,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90334"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=4 | Independently verified 3/3 task graph nodes (3 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90335,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90335"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=4 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90336,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90336"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=4 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90337,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90337"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=4 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90338,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90338"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=4 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90339,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90339"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=4 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90340,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90340"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=4 | Independently verified 5/5 task graph nodes (5 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90341,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90341"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=4 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90342,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90342"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=4 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90343,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90343"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=4 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90344,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90344"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=4 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90345,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90345"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=4 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90346,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90346"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=4 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90347,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90347"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=4 | Independently verified 4/4 task graph nodes (4 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90348,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90348"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=4 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90349,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90349"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=4 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90350,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90350"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=4 | Independently verified 4/4 task graph nodes (4 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90351,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90351"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=4 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90352,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90352"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=4 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90353,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90353"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=4 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90354,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90354"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=4 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90355,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90355"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=4 | Independently verified 4/4 task graph nodes (4 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90356,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90356"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=4 | Independently verified 4/4 task graph nodes (4 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90357,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90357"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=4 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90358,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90358"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=4 | Independently verified 4/4 task graph nodes (4 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90359,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90359"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=4 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 4,
+      "seed": 90360,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90360"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90401,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90401"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90402,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90402"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90403,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90403"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90404,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90404"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90405,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90405"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90406,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90406"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90407,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90407"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90408,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90408"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90409,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90409"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90410,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90410"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90411,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90411"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90412,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90412"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90413,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90413"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90414,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90414"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90415,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90415"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=5 | Independently verified 3/3 task graph nodes (3 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90416,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90416"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90417,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90417"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90418,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90418"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90419,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90419"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90420,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90420"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90421,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90421"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90422,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90422"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=5 | Independently verified 3/3 task graph nodes (3 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90423,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90423"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90424,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90424"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=5 | Independently verified 3/3 task graph nodes (3 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90425,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90425"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90426,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90426"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90427,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90427"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90428,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90428"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90429,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90429"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90430,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90430"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90431,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90431"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90432,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90432"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90433,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90433"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90434,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90434"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=5 | Independently verified 3/3 task graph nodes (3 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90435,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90435"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=5 | Independently verified 4/4 task graph nodes (4 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90436,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90436"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90437,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90437"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90438,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90438"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90439,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90439"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=5 | Independently verified 5/5 task graph nodes (5 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90440,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90440"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90441,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90441"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90442,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90442"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90443,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90443"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90444,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90444"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90445,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90445"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90446,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90446"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90447,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90447"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90448,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90448"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90449,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90449"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90450,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90450"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90451,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90451"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90452,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90452"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90453,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90453"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90454,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90454"
+    },
+    {
+      "category": "long_form_writing",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90455,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90455"
+    },
+    {
+      "category": "multi_step_messaging_explicit_service",
+      "evidence": "round=5 | Independently verified 4/4 task graph nodes (4 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90456,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90456"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90457,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90457"
+    },
+    {
+      "category": "multi_step_app_search",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90458,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90458"
+    },
+    {
+      "category": "media_playback_app_lock",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90459,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90459"
+    },
+    {
+      "category": "browser_navigation_and_search",
+      "evidence": "round=5 | Independently verified 2/2 task graph nodes (2 receipts).",
+      "reason": "",
+      "round": 5,
+      "seed": 90460,
+      "status": "PASS",
+      "test_id": "V4-G-FINAL-90460"
+    }
+  ],
+  "git_commit": "localdev",
+  "manifest_sha256": "",
+  "metrics": {
+    "consecutive_passing_rounds": 5,
+    "explicit_app_preserved_pass": 300,
+    "explicit_app_preserved_total": 300,
+    "passed_workflows": 300,
+    "rounds": [
+      {
+        "passed": 60,
+        "rate": 1.0,
+        "round": 1,
+        "status": "PASS",
+        "total": 60
+      },
+      {
+        "passed": 60,
+        "rate": 1.0,
+        "round": 2,
+        "status": "PASS",
+        "total": 60
+      },
+      {
+        "passed": 60,
+        "rate": 1.0,
+        "round": 3,
+        "status": "PASS",
+        "total": 60
+      },
+      {
+        "passed": 60,
+        "rate": 1.0,
+        "round": 4,
+        "status": "PASS",
+        "total": 60
+      },
+      {
+        "passed": 60,
+        "rate": 1.0,
+        "round": 5,
+        "status": "PASS",
+        "total": 60
+      }
+    ],
+    "total_workflows": 300
+  },
+  "recorded_at": "2026-12-26T00:26:07.635765900+00:00",
+  "suite": "G_final_validation"
+}

@@ -1,0 +1,11 @@
+{
+  "duration_ms": 0.84,
+  "expected": "Neuro acceptance test",
+  "id": "WIN-002",
+  "independent_verified": true,
+  "observed": "Neuro acceptance test",
+  "raw": {
+    "notepad_document": "Neuro acceptance test"
+  },
+  "trial": 3
+}

@@ -1,0 +1,16 @@
+{
+  "duration_ms": 0.35,
+  "expected": "keep_open:Chrome",
+  "id": "VOICE-004",
+  "independent_verified": true,
+  "observed": "keep_open:Chrome",
+  "raw": {
+    "intent": {
+      "app": "Chrome",
+      "kind": "keep_open"
+    },
+    "parsed_slot": "keep_open:Chrome",
+    "transcript": "Chrome close mat karo."
+  },
+  "trial": 2
+}

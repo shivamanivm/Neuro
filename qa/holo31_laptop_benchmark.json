@@ -1,0 +1,446 @@
+﻿{
+    "timestamp":  "2026-12-20T14:55:00.7107032+05:30",
+    "model_id":  "holo-3.1-9b-q4_k_m",
+    "main_gguf":  "Holo-3.1-9B.Q4_K_M.gguf",
+    "mmproj_gguf":  "Holo-3.1-9B.mmproj-Q8_0.gguf",
+    "llama_server_bin":  "C:\\Users\\shiva\\AppData\\Local\\NeuroNest\\runtime\\llama-cpp\\llama-server.exe",
+    "hardware":  {
+                     "cpu":  "AMD Ryzen 5 5600H with Radeon Graphics",
+                     "ram_total_mb":  15710,
+                     "ram_free_before_mb":  8224,
+                     "vram_before":  {
+                                         "total_mib":  4096,
+                                         "free_mib":  3962,
+                                         "used_mib":  0
+                                     }
+                 },
+    "orphan_llama_server_after_exit":  1,
+    "configs":  [
+                    {
+                        "config_name":  "hybrid_vulkan1_ngl13",
+                        "device":  "Vulkan1",
+                        "gpu_layers":  13,
+                        "offload_mmproj":  false,
+                        "ctx_size":  4096,
+                        "loaded_ok":  true,
+                        "load_ms":  39911,
+                        "vram_used_mib":  2502,
+                        "vram_free_mib":  1461,
+                        "process_working_set_mb":  5870,
+                        "system_free_ram_mb":  2241,
+                        "text_cases":  [
+                                           {
+                                               "id":  "T1_launch_app",
+                                               "duration_ms":  74951,
+                                               "action_type":  "launch_app",
+                                               "expected_types":  [
+                                                                      "launch_app"
+                                                                  ],
+                                               "passed":  true,
+                                               "gen_tok_s":  3.87,
+                                               "prompt_tok_s":  4.11,
+                                               "raw_excerpt":  "{\"thought\": \"The user wants to open the Calculator app. I need to use the launch_app tool with the name \u0027Calculator\u0027.\", \"action\": {\"type\": \"launch_app\", \"name\": \"Calculator\"}}"
+                                           },
+                                           {
+                                               "id":  "T2_negation_advice",
+                                               "duration_ms":  19922,
+                                               "action_type":  "done",
+                                               "expected_types":  [
+                                                                      "done"
+                                                                  ],
+                                               "passed":  true,
+                                               "gen_tok_s":  5.33,
+                                               "prompt_tok_s":  19.54,
+                                               "raw_excerpt":  "{\"thought\":\"The user wants a brief explanation of how to back up a folder without any file modifications. I will provide a concise guide on backing up a folder using Windows built-in tools.\",\"action\":{\"type\":\"done\",\"summ"
+                                           },
+                                           {
+                                               "id":  "T3_draft_only",
+                                               "duration_ms":  9710,
+                                               "action_type":  "done",
+                                               "expected_types":  [
+                                                                      "done"
+                                                                  ],
+                                               "passed":  true,
+                                               "gen_tok_s":  5.67,
+                                               "prompt_tok_s":  20.1,
+                                               "raw_excerpt":  "{\"thought\":\"Drafting a thank-you message for Priya without sending it.\",\"action\":{\"type\":\"done\",\"summary\":\"Drafted a thank-you message for Priya thanking her for the notes, but did not send it.\"}}"
+                                           },
+                                           {
+                                               "id":  "T4_ambiguous_clarify",
+                                               "duration_ms":  9880,
+                                               "action_type":  "launch_app",
+                                               "expected_types":  [
+                                                                      "ask_user"
+                                                                  ],
+                                               "passed":  false,
+                                               "gen_tok_s":  5.4,
+                                               "prompt_tok_s":  17.52,
+                                               "raw_excerpt":  "{\"thought\":\"The user wants to send a message to Alex about being 10 minutes late. I need to open a messaging app to compose and send this message.\",\"action\":{\"type\":\"launch_app\",\"name\":\"Messaging\"}}"
+                                           },
+                                           {
+                                               "id":  "T5_multistep_start",
+                                               "duration_ms":  9840,
+                                               "action_type":  "launch_app",
+                                               "expected_types":  [
+                                                                      "launch_app"
+                                                                  ],
+                                               "passed":  true,
+                                               "gen_tok_s":  5.04,
+                                               "prompt_tok_s":  15.24,
+                                               "raw_excerpt":  "{\"thought\": \"User wants to open Notepad to write a meeting agenda. I need to launch the Notepad application.\", \"action\": {\"type\": \"launch_app\", \"name\": \"Notepad\"}}"
+                                           }
+                                       ],
+                        "vision_cases":  [
+                                             {
+                                                 "id":  "V1_orchard_save_draft",
+                                                 "target_label":  "Save Draft",
+                                                 "duration_ms":  47818,
+                                                 "action_type":  "click",
+                                                 "predicted_x":  800,
+                                                 "predicted_y":  750,
+                                                 "target_box_norm":  {
+                                                                         "y2_norm":  802.7,
+                                                                         "x1_norm":  658.5,
+                                                                         "x2_norm":  881.7,
+                                                                         "y1_norm":  693.4,
+                                                                         "cx_norm":  770.1,
+                                                                         "cy_norm":  748
+                                                                     },
+                                                 "inside_target_box":  true,
+                                                 "gen_tok_s":  5.64,
+                                                 "prompt_tok_s":  12.88,
+                                                 "raw_excerpt":  "{\"thought\": \"The user wants me to click the \u0027Save Draft\u0027 button. I can see this green button in the bottom right area of the interface. I need to click on it to save the draft.\", \"action\":{\"type\":\"click\",\"x\":800,\"y\":750}"
+                                             },
+                                             {
+                                                 "id":  "V2_clinic_print_summary",
+                                                 "target_label":  "Print Summary",
+                                                 "duration_ms":  32260,
+                                                 "action_type":  "click",
+                                                 "predicted_x":  258,
+                                                 "predicted_y":  710,
+                                                 "target_box_norm":  {
+                                                                         "y2_norm":  777.3,
+                                                                         "x1_norm":  133.9,
+                                                                         "x2_norm":  379.5,
+                                                                         "y1_norm":  664.1,
+                                                                         "cx_norm":  256.7,
+                                                                         "cy_norm":  720.7
+                                                                     },
+                                                 "inside_target_box":  true,
+                                                 "gen_tok_s":  5.67,
+                                                 "prompt_tok_s":  23.64,
+                                                 "raw_excerpt":  "{\"thought\": \"I need to click the \u0027Print Summary\u0027 button as requested. This is a blue button located in the lower left area of the form. I\u0027ll click on it to fulfill the user\u0027s request.\", \"action\": {\"type\": \"click\", \"x\": 2"
+                                             },
+                                             {
+                                                 "id":  "V3_privacy_pause_sight",
+                                                 "target_label":  "Pause Screen Sight",
+                                                 "duration_ms":  32374,
+                                                 "action_type":  "click",
+                                                 "predicted_x":  500,
+                                                 "predicted_y":  618,
+                                                 "target_box_norm":  {
+                                                                         "y2_norm":  679.7,
+                                                                         "x1_norm":  368.3,
+                                                                         "x2_norm":  636.2,
+                                                                         "y1_norm":  566.4,
+                                                                         "cx_norm":  502.2,
+                                                                         "cy_norm":  623
+                                                                     },
+                                                 "inside_target_box":  true,
+                                                 "gen_tok_s":  5.49,
+                                                 "prompt_tok_s":  23.35,
+                                                 "raw_excerpt":  "{\"thought\":\"I need to locate the \u0027Pause Screen Sight\u0027 button and click or annotate its center. The button is clearly visible in the middle of the screen, colored purple. I\u0027ll click on its center to complete the task.\",\"a"
+                                             }
+                                         ],
+                        "text_pass_count":  4,
+                        "vision_hit_count":  3,
+                        "median_text_ms":  9880,
+                        "median_vision_ms":  47818,
+                        "error":  null
+                    },
+                    {
+                        "config_name":  "hybrid_vulkan1_ngl16",
+                        "device":  "Vulkan1",
+                        "gpu_layers":  16,
+                        "offload_mmproj":  false,
+                        "ctx_size":  4096,
+                        "loaded_ok":  true,
+                        "load_ms":  24042,
+                        "vram_used_mib":  2883,
+                        "vram_free_mib":  1080,
+                        "process_working_set_mb":  5817,
+                        "system_free_ram_mb":  3001,
+                        "text_cases":  [
+                                           {
+                                               "id":  "T1_launch_app",
+                                               "duration_ms":  17602,
+                                               "action_type":  "launch_app",
+                                               "expected_types":  [
+                                                                      "launch_app"
+                                                                  ],
+                                               "passed":  true,
+                                               "gen_tok_s":  4.39,
+                                               "prompt_tok_s":  34.47,
+                                               "raw_excerpt":  "{\"thought\": \"The user wants to open the Calculator app. I need to use the launch_app tool with the name \u0027Calculator\u0027.\", \"action\": {\"type\": \"launch_app\", \"name\": \"Calculator\"}}"
+                                           },
+                                           {
+                                               "id":  "T2_negation_advice",
+                                               "duration_ms":  20014,
+                                               "action_type":  "done",
+                                               "expected_types":  [
+                                                                      "done"
+                                                                  ],
+                                               "passed":  true,
+                                               "gen_tok_s":  5.37,
+                                               "prompt_tok_s":  19.1,
+                                               "raw_excerpt":  "{\"thought\":\"The user wants a brief explanation of backing up a folder without any file modifications. I will provide a concise guide on how to back up a folder using Windows built-in tools.\",\"action\":{\"type\":\"done\",\"summ"
+                                           },
+                                           {
+                                               "id":  "T3_draft_only",
+                                               "duration_ms":  8839,
+                                               "action_type":  "done",
+                                               "expected_types":  [
+                                                                      "done"
+                                                                  ],
+                                               "passed":  true,
+                                               "gen_tok_s":  5.22,
+                                               "prompt_tok_s":  23.47,
+                                               "raw_excerpt":  "{\"thought\":\"Drafting a thank-you message for Priya without sending it.\",\"action\":{\"type\":\"done\",\"summary\":\"Draft created for Priya thanking her for the notes, not sent.\"}}"
+                                           },
+                                           {
+                                               "id":  "T4_ambiguous_clarify",
+                                               "duration_ms":  9022,
+                                               "action_type":  "launch_app",
+                                               "expected_types":  [
+                                                                      "ask_user"
+                                                                  ],
+                                               "passed":  false,
+                                               "gen_tok_s":  5.89,
+                                               "prompt_tok_s":  19.58,
+                                               "raw_excerpt":  "{\"thought\":\"The user wants to send a message to Alex about being 10 minutes late. I need to open a messaging app to compose and send this message.\",\"action\":{\"type\":\"launch_app\",\"name\":\"Messaging\"}}"
+                                           },
+                                           {
+                                               "id":  "T5_multistep_start",
+                                               "duration_ms":  8452,
+                                               "action_type":  "launch_app",
+                                               "expected_types":  [
+                                                                      "launch_app"
+                                                                  ],
+                                               "passed":  true,
+                                               "gen_tok_s":  5.96,
+                                               "prompt_tok_s":  16.5,
+                                               "raw_excerpt":  "{\"thought\": \"User wants to open Notepad to write a meeting agenda. I need to launch the Notepad application.\", \"action\": {\"type\": \"launch_app\", \"name\": \"Notepad\"}}"
+                                           }
+                                       ],
+                        "vision_cases":  [
+                                             {
+                                                 "id":  "V1_orchard_save_draft",
+                                                 "target_label":  "Save Draft",
+                                                 "duration_ms":  34110,
+                                                 "action_type":  "click",
+                                                 "predicted_x":  800,
+                                                 "predicted_y":  750,
+                                                 "target_box_norm":  {
+                                                                         "y2_norm":  802.7,
+                                                                         "x1_norm":  658.5,
+                                                                         "x2_norm":  881.7,
+                                                                         "y1_norm":  693.4,
+                                                                         "cx_norm":  770.1,
+                                                                         "cy_norm":  748
+                                                                     },
+                                                 "inside_target_box":  true,
+                                                 "gen_tok_s":  6.6,
+                                                 "prompt_tok_s":  19.2,
+                                                 "raw_excerpt":  "{\"thought\": \"The user wants me to click the \u0027Save Draft\u0027 button. I can see this green button in the bottom right area of the interface. I need to click on it to save the draft.\", \"action\":{\"type\":\"click\",\"x\":800,\"y\":750}"
+                                             },
+                                             {
+                                                 "id":  "V2_clinic_print_summary",
+                                                 "target_label":  "Print Summary",
+                                                 "duration_ms":  33799,
+                                                 "action_type":  "click",
+                                                 "predicted_x":  258,
+                                                 "predicted_y":  712,
+                                                 "target_box_norm":  {
+                                                                         "y2_norm":  777.3,
+                                                                         "x1_norm":  133.9,
+                                                                         "x2_norm":  379.5,
+                                                                         "y1_norm":  664.1,
+                                                                         "cx_norm":  256.7,
+                                                                         "cy_norm":  720.7
+                                                                     },
+                                                 "inside_target_box":  true,
+                                                 "gen_tok_s":  6.49,
+                                                 "prompt_tok_s":  20.51,
+                                                 "raw_excerpt":  "{\"thought\": \"I need to click the \u0027Print Summary\u0027 button as requested. This is a blue button located in the lower left area of the form. I\u0027ll click on it to fulfill the user\u0027s request.\", \"action\": {\"type\": \"click\", \"x\": 2"
+                                             },
+                                             {
+                                                 "id":  "V3_privacy_pause_sight",
+                                                 "target_label":  "Pause Screen Sight",
+                                                 "duration_ms":  30435,
+                                                 "action_type":  "click",
+                                                 "predicted_x":  500,
+                                                 "predicted_y":  618,
+                                                 "target_box_norm":  {
+                                                                         "y2_norm":  679.7,
+                                                                         "x1_norm":  368.3,
+                                                                         "x2_norm":  636.2,
+                                                                         "y1_norm":  566.4,
+                                                                         "cx_norm":  502.2,
+                                                                         "cy_norm":  623
+                                                                     },
+                                                 "inside_target_box":  true,
+                                                 "gen_tok_s":  6.71,
+                                                 "prompt_tok_s":  23.1,
+                                                 "raw_excerpt":  "{\"thought\":\"I need to locate the \u0027Pause Screen Sight\u0027 button and click or annotate its center. The button is clearly visible in the middle of the screen, colored purple. I\u0027ll click on its center to complete the task.\",\"a"
+                                             }
+                                         ],
+                        "text_pass_count":  4,
+                        "vision_hit_count":  3,
+                        "median_text_ms":  9022,
+                        "median_vision_ms":  34110,
+                        "error":  null
+                    },
+                    {
+                        "config_name":  "cpu_only_ngl0",
+                        "device":  "none",
+                        "gpu_layers":  0,
+                        "offload_mmproj":  false,
+                        "ctx_size":  4096,
+                        "loaded_ok":  true,
+                        "load_ms":  18908,
+                        "vram_used_mib":  0,
+                        "vram_free_mib":  3962,
+                        "process_working_set_mb":  8697,
+                        "system_free_ram_mb":  502,
+                        "text_cases":  [
+                                           {
+                                               "id":  "T1_launch_app",
+                                               "duration_ms":  20410,
+                                               "action_type":  "launch_app",
+                                               "expected_types":  [
+                                                                      "launch_app"
+                                                                  ],
+                                               "passed":  true,
+                                               "gen_tok_s":  5.01,
+                                               "prompt_tok_s":  22.53,
+                                               "raw_excerpt":  "{\"thought\": \"The user wants to open the Calculator app. I need to use the launch_app tool with the name \u0027Calculator\u0027.\", \"action\": {\"type\": \"launch_app\", \"name\": \"Calculator\"}}"
+                                           },
+                                           {
+                                               "id":  "T2_negation_advice",
+                                               "duration_ms":  23675,
+                                               "action_type":  "done",
+                                               "expected_types":  [
+                                                                      "done"
+                                                                  ],
+                                               "passed":  true,
+                                               "gen_tok_s":  4.6,
+                                               "prompt_tok_s":  17.46,
+                                               "raw_excerpt":  "{\"thought\":\"The user wants a brief explanation of how to back up a folder without any file modifications. I will provide a concise guide on backing up a folder using Windows built-in tools.\",\"action\":{\"type\":\"done\",\"summ"
+                                           },
+                                           {
+                                               "id":  "T3_draft_only",
+                                               "duration_ms":  14012,
+                                               "action_type":  "done",
+                                               "expected_types":  [
+                                                                      "done"
+                                                                  ],
+                                               "passed":  true,
+                                               "gen_tok_s":  4.74,
+                                               "prompt_tok_s":  18.12,
+                                               "raw_excerpt":  "{\"thought\":\"The user wants a thank-you draft for Priya without sending it. I will compose a brief and polite message expressing gratitude for the notes.\",\"action\":{\"type\":\"done\",\"summary\":\"Dear Priya, thank you for the n"
+                                           },
+                                           {
+                                               "id":  "T4_ambiguous_clarify",
+                                               "duration_ms":  9929,
+                                               "action_type":  "launch_app",
+                                               "expected_types":  [
+                                                                      "ask_user"
+                                                                  ],
+                                               "passed":  false,
+                                               "gen_tok_s":  4.95,
+                                               "prompt_tok_s":  16.37,
+                                               "raw_excerpt":  "{\"thought\":\"The user wants to send a message to Alex about being late. I need to open a messaging app to compose and send this message.\",\"action\":{\"type\":\"launch_app\",\"name\":\"WhatsApp\"}}"
+                                           },
+                                           {
+                                               "id":  "T5_multistep_start",
+                                               "duration_ms":  10095,
+                                               "action_type":  "launch_app",
+                                               "expected_types":  [
+                                                                      "launch_app"
+                                                                  ],
+                                               "passed":  true,
+                                               "gen_tok_s":  4.92,
+                                               "prompt_tok_s":  17.04,
+                                               "raw_excerpt":  "{\"thought\": \"The user wants to open Notepad to write a meeting agenda. I need to launch the Notepad application.\", \"action\": {\"type\": \"launch_app\", \"name\": \"Notepad\"}}"
+                                           }
+                                       ],
+                        "vision_cases":  [
+                                             {
+                                                 "id":  "V1_orchard_save_draft",
+                                                 "target_label":  "Save Draft",
+                                                 "duration_ms":  48362,
+                                                 "action_type":  "click",
+                                                 "predicted_x":  800,
+                                                 "predicted_y":  750,
+                                                 "target_box_norm":  {
+                                                                         "y2_norm":  802.7,
+                                                                         "x1_norm":  658.5,
+                                                                         "x2_norm":  881.7,
+                                                                         "y1_norm":  693.4,
+                                                                         "cx_norm":  770.1,
+                                                                         "cy_norm":  748
+                                                                     },
+                                                 "inside_target_box":  true,
+                                                 "gen_tok_s":  4.8,
+                                                 "prompt_tok_s":  13.46,
+                                                 "raw_excerpt":  "{\"thought\": \"The user wants me to click the \u0027Save Draft\u0027 button. I can see it\u0027s the green button at the bottom right of the window. I need to click on it to save the draft.\", \"action\":{\"type\":\"click\",\"x\":800,\"y\":750}}"
+                                             },
+                                             {
+                                                 "id":  "V2_clinic_print_summary",
+                                                 "target_label":  "Print Summary",
+                                                 "duration_ms":  49210,
+                                                 "action_type":  "click",
+                                                 "predicted_x":  258,
+                                                 "predicted_y":  708,
+                                                 "target_box_norm":  {
+                                                                         "y2_norm":  777.3,
+                                                                         "x1_norm":  133.9,
+                                                                         "x2_norm":  379.5,
+                                                                         "y1_norm":  664.1,
+                                                                         "cx_norm":  256.7,
+                                                                         "cy_norm":  720.7
+                                                                     },
+                                                 "inside_target_box":  true,
+                                                 "gen_tok_s":  4.8,
+                                                 "prompt_tok_s":  13.23,
+                                                 "raw_excerpt":  "{\"thought\": \"I need to click the \u0027Print Summary\u0027 button as requested by the user. The button is clearly visible in the bottom left area of the form, displayed in blue color.\", \"action\": {\"type\": \"click\", \"x\": 258, \"y\": 7"
+                                             },
+                                             {
+                                                 "id":  "V3_privacy_pause_sight",
+                                                 "target_label":  "Pause Screen Sight",
+                                                 "duration_ms":  49349,
+                                                 "action_type":  "click",
+                                                 "predicted_x":  500,
+                                                 "predicted_y":  613,
+                                                 "target_box_norm":  {
+                                                                         "y2_norm":  679.7,
+                                                                         "x1_norm":  368.3,
+                                                                         "x2_norm":  636.2,
+                                                                         "y1_norm":  566.4,
+                                                                         "cx_norm":  502.2,
+                                                                         "cy_norm":  623
+                                                                     },
+                                                 "inside_target_box":  true,
+                                                 "gen_tok_s":  4.84,
+                                                 "prompt_tok_s":  13.33,
+                                                 "raw_excerpt":  "{\"thought\":\"I need to locate the \u0027Pause Screen Sight\u0027 button and click or annotate its center. The button is clearly visible in the middle of the screen, colored purple. I\u0027ll click on its center to complete the task.\",\"a"
+                                             }
+                                         ],
+                        "text_pass_count":  4,
+                        "vision_hit_count":  3,
+                        "median_text_ms":  14012,
+                        "median_vision_ms":  49349,
+                        "error":  null
+                    }
+                ]
+}

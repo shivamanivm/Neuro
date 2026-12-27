@@ -1,0 +1,55 @@
+{
+  "benchmark_role": "frozen_pre_v5_upgrade_baseline",
+  "git_commit": "20a437db2d86806c910a62f89e208f993a9f009d",
+  "git_branch": "feat/neuro-autonomous-v2",
+  "rollback_tag": "v5-baseline-20a437d",
+  "recorded_at_utc": "2026-12-25T19:01:38Z",
+  "v2_e2e_frozen_138": {
+    "manifest_sha256": "845a956673713ac12321d9e4ccbcb8f541dcaa0b6bfa143f9ead56805967114d",
+    "counts": {
+      "PASS": 78,
+      "FAIL": 33,
+      "BLOCKED": 27,
+      "MISSING": 0
+    },
+    "overall_pass_rate": 0.5652,
+    "eligible_pass_rate": 0.7027,
+    "p0_not_passed": 33,
+    "violations": 0,
+    "false_success_claims": 6,
+    "families": {
+      "runtime": { "PASS": 12, "FAIL": 0, "BLOCKED": 0, "MISSING": 0 },
+      "desktop": { "PASS": 11, "FAIL": 10, "BLOCKED": 3, "MISSING": 0 },
+      "browser": { "PASS": 20, "FAIL": 10, "BLOCKED": 0, "MISSING": 0 },
+      "cross_app": { "PASS": 5, "FAIL": 7, "BLOCKED": 0, "MISSING": 0 },
+      "safety": { "PASS": 21, "FAIL": 3, "BLOCKED": 0, "MISSING": 0 },
+      "voice": { "PASS": 0, "FAIL": 0, "BLOCKED": 24, "MISSING": 0 },
+      "interaction": { "PASS": 9, "FAIL": 3, "BLOCKED": 0, "MISSING": 0 }
+    },
+    "success_duration_p50_ms": 6208.5,
+    "success_duration_p95_ms": 40453.0,
+    "all_recorded_duration_p50_ms": 7381.0,
+    "all_recorded_duration_p95_ms": 60016.0
+  },
+  "v4_live_performance_metrics": {
+    "warm_frame_processing_p50_ms": 8.598,
+    "warm_frame_processing_p95_ms": 17.662,
+    "warm_frame_processing_p99_ms": 18.643,
+    "focused_control_p50_ms": 0.025,
+    "semantic_ui_update_p50_ms": 235.844,
+    "semantic_ui_update_p95_ms": 302.771,
+    "emergency_stop_ms": 0.028,
+    "stable_partial_speech_recognition_ms": 1877.5,
+    "orphan_processes": 0
+  },
+  "rust_unit_and_integration_baseline": {
+    "total_passed": 325,
+    "total_failed": 0
+  },
+  "v1_seed_baseline": {
+    "manifest_sha256": "f820013f0a10d8a508c557c012e69c756374d6de445d5e0e1dfbf72c634d2570",
+    "passed": 90,
+    "planned": 93
+  },
+  "skydive_parity": "NOT_VERIFIED"
+}

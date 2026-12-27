@@ -1,0 +1,16 @@
+{
+  "ok": true,
+  "installed_exe": "C:\\Users\\shiva\\AppData\\Local\\NeuroNest\\neuronest.exe",
+  "startup_ms": 4033.8,
+  "alive_during_gui_window_check": true,
+  "window_seen": true,
+  "running_snapshot": [
+    {
+      "Id": 19616,
+      "ProcessName": "neuronest",
+      "MainWindowTitle": "NeuroNest Assistant",
+      "WS_MB": 29.1
+    }
+  ],
+  "orphans_after_shutdown": []
+}

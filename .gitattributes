@@ -1,0 +1,4 @@
+# Keep frozen benchmark manifests stored and checked out with exact LF line endings
+# so SHA-256 integrity checks pass identically on Windows, Linux, and macOS.
+qa/**/manifest.json text eol=lf
+qa/**/*.sha256 text eol=lf

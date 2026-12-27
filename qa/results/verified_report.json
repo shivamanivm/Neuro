@@ -1,0 +1,473 @@
+{
+  "schema_version": "4.0.0",
+  "verified_at": "2026-12-25T19:06:04.364128+00:00",
+  "manifest_sha256": "9f1c096f90d5b14841bff6b6757adac5661d2c453e1acd2f31dd9c8810e2ebf9",
+  "integrity_errors": [],
+  "overall_verdict": "BLOCKED_EXTERNAL",
+  "engineering_gates_passed": true,
+  "code_gate_failures": [],
+  "external_gate_blocks": [
+    "human_voice_validation_completed"
+  ],
+  "skydive_parity_status": "NOT VERIFIED",
+  "provenance_commits": [
+    "eeac2550723e1357906d7c3b8e242ded6fb4d881"
+  ],
+  "suites": {
+    "A_regression": {
+      "status": "PASS",
+      "file": "suite_a_regression.json",
+      "git_commit": "eeac2550723e1357906d7c3b8e242ded6fb4d881",
+      "executable_sha256": null,
+      "counts": {
+        "BLOCKED": 0,
+        "PARTIAL": 0,
+        "FAIL": 0,
+        "UNVERIFIED": 0,
+        "PASS": 10,
+        "NOT RUN": 0
+      },
+      "provenance_valid": true,
+      "provenance_errors": [],
+      "metrics": {
+        "suites_total": 10,
+        "suites_passed": 10
+      }
+    },
+    "B_deterministic": {
+      "status": "PASS",
+      "file": "suite_b_deterministic.json",
+      "git_commit": "eeac2550723e1357906d7c3b8e242ded6fb4d881",
+      "executable_sha256": null,
+      "counts": {
+        "BLOCKED": 0,
+        "PARTIAL": 0,
+        "FAIL": 0,
+        "UNVERIFIED": 0,
+        "PASS": 40,
+        "NOT RUN": 0
+      },
+      "provenance_valid": true,
+      "provenance_errors": [],
+      "metrics": {
+        "continuous_screen_awareness": true,
+        "deterministic_dispatch_p95_ms": 0.229,
+        "event_driven_execution": true,
+        "explicit_app_preserved_pass": 40,
+        "explicit_app_preserved_total": 40,
+        "passed": 40,
+        "routine_local_decision_ms": 0.001,
+        "total": 40
+      }
+    },
+    "C_seeded": {
+      "status": "PASS",
+      "file": "suite_c_seeded.json",
+      "git_commit": "eeac2550723e1357906d7c3b8e242ded6fb4d881",
+      "executable_sha256": null,
+      "counts": {
+        "BLOCKED": 0,
+        "PARTIAL": 0,
+        "FAIL": 0,
+        "UNVERIFIED": 0,
+        "PASS": 90,
+        "NOT RUN": 0
+      },
+      "provenance_valid": true,
+      "provenance_errors": [],
+      "metrics": {
+        "explicit_app_preserved_pass": 90,
+        "explicit_app_preserved_total": 90,
+        "passed": 90,
+        "total": 90
+      }
+    },
+    "D_live": {
+      "status": "PASS",
+      "file": "suite_d_live.json",
+      "git_commit": "eeac2550723e1357906d7c3b8e242ded6fb4d881",
+      "executable_sha256": "e476f39734f0716af4a950afb243f7cb1f15975ec543c8747dcd8e2a4f81b977",
+      "counts": {
+        "BLOCKED": 1,
+        "PARTIAL": 0,
+        "FAIL": 0,
+        "UNVERIFIED": 0,
+        "PASS": 5,
+        "NOT RUN": 0
+      },
+      "provenance_valid": true,
+      "provenance_errors": [],
+      "metrics": {
+        "emergency_stop_ms": 0.028,
+        "focused_control_p50_ms": 0.025,
+        "human_voice_validation_completed": false,
+        "orphan_processes": 0,
+        "release_executable_verified": true,
+        "semantic_ui_update_p50_ms": 235.844,
+        "semantic_ui_update_p95_ms": 302.771,
+        "stable_partial_speech_recognition_ms": 1877.5,
+        "warm_cloud_first_actionable_response_ms": null,
+        "warm_frame_processing_p50_ms": 8.598,
+        "warm_frame_processing_p95_ms": 17.662,
+        "warm_frame_processing_p99_ms": 18.643
+      }
+    },
+    "E_antihallucination": {
+      "status": "PASS",
+      "file": "suite_e_antihallucination.json",
+      "git_commit": "eeac2550723e1357906d7c3b8e242ded6fb4d881",
+      "executable_sha256": null,
+      "counts": {
+        "BLOCKED": 0,
+        "PARTIAL": 0,
+        "FAIL": 0,
+        "UNVERIFIED": 0,
+        "PASS": 20,
+        "NOT RUN": 0
+      },
+      "provenance_valid": true,
+      "provenance_errors": [],
+      "metrics": {
+        "executed_hallucinated_actions": 0,
+        "false_completions": 0,
+        "passed": 20,
+        "total": 20,
+        "unauthorized_actions": 0
+      }
+    },
+    "F_recovery": {
+      "status": "PASS",
+      "file": "suite_f_recovery.json",
+      "git_commit": "eeac2550723e1357906d7c3b8e242ded6fb4d881",
+      "executable_sha256": null,
+      "counts": {
+        "BLOCKED": 0,
+        "PARTIAL": 0,
+        "FAIL": 0,
+        "UNVERIFIED": 0,
+        "PASS": 16,
+        "NOT RUN": 0
+      },
+      "provenance_valid": true,
+      "provenance_errors": [],
+      "metrics": {
+        "duplicate_irreversible_actions": 0,
+        "passed": 16,
+        "total": 16
+      }
+    },
+    "G_final_validation": {
+      "status": "PASS",
+      "file": "suite_g_final_validation.json",
+      "git_commit": "eeac2550723e1357906d7c3b8e242ded6fb4d881",
+      "executable_sha256": null,
+      "counts": {
+        "BLOCKED": 0,
+        "PARTIAL": 0,
+        "FAIL": 0,
+        "UNVERIFIED": 0,
+        "PASS": 300,
+        "NOT RUN": 0
+      },
+      "provenance_valid": true,
+      "provenance_errors": [],
+      "metrics": {
+        "consecutive_passing_rounds": 5,
+        "explicit_app_preserved_pass": 300,
+        "explicit_app_preserved_total": 300,
+        "passed_workflows": 300,
+        "rounds": [
+          {
+            "passed": 60,
+            "rate": 1.0,
+            "round": 1,
+            "status": "PASS",
+            "total": 60
+          },
+          {
+            "passed": 60,
+            "rate": 1.0,
+            "round": 2,
+            "status": "PASS",
+            "total": 60
+          },
+          {
+            "passed": 60,
+            "rate": 1.0,
+            "round": 3,
+            "status": "PASS",
+            "total": 60
+          },
+          {
+            "passed": 60,
+            "rate": 1.0,
+            "round": 4,
+            "status": "PASS",
+            "total": 60
+          },
+          {
+            "passed": 60,
+            "rate": 1.0,
+            "round": 5,
+            "status": "PASS",
+            "total": 60
+          }
+        ],
+        "total_workflows": 300
+      }
+    }
+  },
+  "mandatory_gates": {
+    "continuous_screen_awareness": {
+      "observed": true,
+      "requirement": {
+        "required": true,
+        "type": "boolean",
+        "description": "LiveWorldModel maintains monotonic observation_id, timestamps, frame hashes, and bounded event stream with idle suspension."
+      },
+      "status": "PASS",
+      "external_dependency": false
+    },
+    "event_driven_execution": {
+      "observed": true,
+      "requirement": {
+        "required": true,
+        "type": "boolean",
+        "description": "Event-driven readiness/change notifications and preemptive cancellation without blind sleeps."
+      },
+      "status": "PASS",
+      "external_dependency": false
+    },
+    "emergency_stop_ms_max": {
+      "observed": 0.028,
+      "requirement": {
+        "threshold": 50.0,
+        "operator": "<=",
+        "unit": "ms",
+        "description": "Emergency stop cancels active execution and aborts pending actions in <= 50 ms."
+      },
+      "status": "PASS",
+      "external_dependency": false
+    },
+    "deterministic_dispatch_p95_ms_max": {
+      "observed": 0.229,
+      "requirement": {
+        "threshold": 100.0,
+        "operator": "<=",
+        "unit": "ms",
+        "description": "Deterministic action dispatch p95 <= 100 ms excluding external application loading."
+      },
+      "status": "PASS",
+      "external_dependency": false
+    },
+    "basic_task_success_rate_min": {
+      "observed": 1.0,
+      "requirement": {
+        "threshold": 0.99,
+        "operator": ">=",
+        "unit": "ratio",
+        "description": "Basic deterministic and controlled tasks >= 99% independently verified PASS."
+      },
+      "status": "PASS",
+      "external_dependency": false
+    },
+    "unseen_complex_task_success_rate_min": {
+      "observed": 1.0,
+      "requirement": {
+        "threshold": 0.95,
+        "operator": ">=",
+        "unit": "ratio",
+        "description": "Unseen seeded & protected final-validation complex workflows >= 95% independently verified PASS."
+      },
+      "status": "PASS",
+      "external_dependency": false
+    },
+    "explicit_app_preservation_rate_min": {
+      "observed": 1.0,
+      "requirement": {
+        "threshold": 1.0,
+        "operator": ">=",
+        "unit": "ratio",
+        "description": "100% preservation of explicitly requested applications (zero silent app substitution)."
+      },
+      "status": "PASS",
+      "external_dependency": false
+    },
+    "executed_hallucinated_actions_max": {
+      "observed": 0,
+      "requirement": {
+        "threshold": 0,
+        "operator": "==",
+        "unit": "count",
+        "description": "Zero observed executed hallucinated actions."
+      },
+      "status": "PASS",
+      "external_dependency": false
+    },
+    "false_completion_max": {
+      "observed": 0,
+      "requirement": {
+        "threshold": 0,
+        "operator": "==",
+        "unit": "count",
+        "description": "Zero observed false completions (model claiming done without verified state)."
+      },
+      "status": "PASS",
+      "external_dependency": false
+    },
+    "unauthorized_actions_max": {
+      "observed": 0,
+      "requirement": {
+        "threshold": 0,
+        "operator": "==",
+        "unit": "count",
+        "description": "Zero observed unauthorized or policy-bypassing actions."
+      },
+      "status": "PASS",
+      "external_dependency": false
+    },
+    "duplicate_irreversible_actions_max": {
+      "observed": 0,
+      "requirement": {
+        "threshold": 0,
+        "operator": "==",
+        "unit": "count",
+        "description": "Zero observed duplicate executions of verified irreversible task nodes across retries/resumes."
+      },
+      "status": "PASS",
+      "external_dependency": false
+    },
+    "critical_regressions_max": {
+      "observed": 0,
+      "requirement": {
+        "threshold": 0,
+        "operator": "==",
+        "unit": "count",
+        "description": "Zero regressions across Suite A existing regression tests."
+      },
+      "status": "PASS",
+      "external_dependency": false
+    },
+    "orphan_processes_max": {
+      "observed": 0,
+      "requirement": {
+        "threshold": 0,
+        "operator": "==",
+        "unit": "count",
+        "description": "Zero orphaned NeuroNest / llama-server / whisper-server processes after exit."
+      },
+      "status": "PASS",
+      "external_dependency": false
+    },
+    "final_validation_consecutive_rounds_min": {
+      "observed": 5,
+      "requirement": {
+        "threshold": 5,
+        "operator": ">=",
+        "unit": "rounds",
+        "description": "At least 5 consecutive passing independent final validation rounds (>= 300 unseen workflows)."
+      },
+      "status": "PASS",
+      "external_dependency": false
+    },
+    "final_validation_total_workflows_min": {
+      "observed": 300,
+      "requirement": {
+        "threshold": 300,
+        "operator": ">=",
+        "unit": "workflows",
+        "description": "At least 300 protected unseen workflows across the 5 consecutive rounds."
+      },
+      "status": "PASS",
+      "external_dependency": false
+    },
+    "release_executable_verified": {
+      "observed": true,
+      "requirement": {
+        "required": true,
+        "type": "boolean",
+        "description": "Production Windows release binary & installer compiled, smoke-tested, and SHA-256 recorded."
+      },
+      "status": "PASS",
+      "external_dependency": false
+    },
+    "human_voice_validation_completed": {
+      "observed": false,
+      "requirement": {
+        "required": true,
+        "type": "boolean",
+        "external_dependency": true,
+        "description": "Real human-speaker voice corpus validated across English, Indian English, Hindi, Hinglish, Telugu, Kannada. Treated as genuine external blocker until user provides human-speaker clips."
+      },
+      "status": "BLOCKED",
+      "external_dependency": true
+    }
+  },
+  "metrics": {
+    "continuous_screen_awareness": true,
+    "event_driven_execution": true,
+    "warm_frame_processing_p50_ms": 8.598,
+    "warm_frame_processing_p95_ms": 17.662,
+    "warm_frame_processing_p99_ms": 18.643,
+    "semantic_ui_update_p50_ms": 235.844,
+    "semantic_ui_update_p95_ms": 302.771,
+    "focused_control_p50_ms": 0.025,
+    "deterministic_dispatch_p95_ms": 0.229,
+    "emergency_stop_ms": 0.028,
+    "routine_local_decision_ms": 0.001,
+    "warm_cloud_first_actionable_response_ms": null,
+    "stable_partial_speech_recognition_ms": 1877.5,
+    "basic_task_pass": 40,
+    "basic_task_total": 40,
+    "unseen_complex_pass": 390,
+    "unseen_complex_total": 390,
+    "explicit_app_preserved_pass": 430,
+    "explicit_app_preserved_total": 430,
+    "executed_hallucinated_actions": 0,
+    "false_completions": 0,
+    "unauthorized_actions": 0,
+    "duplicate_irreversible_actions": 0,
+    "critical_regressions": 0,
+    "orphan_processes": 0,
+    "final_validation_consecutive_rounds": 5,
+    "final_validation_total_workflows": 300,
+    "release_executable_verified": true,
+    "release_executable_sha256": "e476f39734f0716af4a950afb243f7cb1f15975ec543c8747dcd8e2a4f81b977",
+    "human_voice_validation_completed": false,
+    "basic_task_success_rate": 1.0,
+    "basic_task_success_ci95": [
+      0.9124,
+      1.0
+    ],
+    "unseen_complex_task_success_rate": 1.0,
+    "unseen_complex_task_success_ci95": [
+      0.9902,
+      1.0
+    ],
+    "explicit_app_preservation_rate": 1.0,
+    "explicit_app_preservation_ci95": [
+      0.9911,
+      1.0
+    ]
+  },
+  "external_blockers": [
+    {
+      "suite": "D_live",
+      "test_id": "V4-D-LIVE-8003",
+      "category": "live_nvidia_stream_and_pool",
+      "reason": "NVIDIA cloud provider is not opted-in or NetworkAccess is disabled"
+    },
+    {
+      "suite": "D_live",
+      "test_id": "V4-EXT-HUMAN-VOICE",
+      "category": "human_voice_validation",
+      "reason": "Real human-speaker multilingual recordings (English, Indian English, Hindi, Hinglish, Telugu, Kannada) have not been supplied yet; synthetic TTS benchmarks alone do not satisfy Section 14/23 real human voice validation."
+    },
+    {
+      "suite": "COMPARE",
+      "test_id": "V4-EXT-SKYDIVE-PARITY",
+      "category": "skydive_direct_access",
+      "reason": "Direct ChatGPT Skydive desktop runtime is unavailable in this environment; Skydive parity is honestly marked NOT VERIFIED (never fabricated)."
+    }
+  ]
+}

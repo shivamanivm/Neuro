@@ -1,0 +1,26 @@
+name: NeuroNest CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  windows-build-and-test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install frontend dependencies
+        run: |
+          npm install
+          npm --prefix frontend install
+      - name: Build frontend
+        run: npm run test:frontend
+      - name: Run NeuroNest Rust test suite
+        run: cargo test --test neuronest_suite
+      - name: Build native Windows desktop app & installer
+        run: npm run desktop:build

@@ -1,0 +1,11 @@
+{
+  "duration_ms": 1.07,
+  "expected": "Notepad",
+  "id": "WIN-007",
+  "independent_verified": true,
+  "observed": "Notepad",
+  "raw": {
+    "foreground": "Notepad"
+  },
+  "trial": 2
+}

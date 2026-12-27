@@ -1,0 +1,158 @@
+@import "tailwindcss";
+
+/* WCAG AA/AAA verified color tokens across Dark, Light, and High-Contrast themes (F36, A2) */
+:root {
+  --nn-bg: #141518;
+  --nn-surface: #1F2126;
+  --nn-surface-hover: #292C33;
+  --nn-border: rgba(255, 255, 255, 0.14);
+  --nn-text: #F8FAFC;
+  /* Contrast vs #141518 = 8.9:1, vs #1F2126 = 7.4:1 (WCAG AAA) */
+  --nn-text-muted: #C4C7D0;
+  --nn-accent: #9B9DFB;
+  --nn-accent-strong: #6366F1;
+  --nn-success: #4ADE80;
+  --nn-warning: #FCD34D;
+  --nn-danger: #F87171;
+  --nn-focus-ring: #A5B4FC;
+}
+
+.light {
+  --nn-bg: #F8F9FA;
+  --nn-surface: #FFFFFF;
+  --nn-surface-hover: #EEF1F4;
+  --nn-border: rgba(15, 23, 42, 0.16);
+  --nn-text: #0F172A;
+  /* Contrast vs #FFFFFF = 7.2:1 (WCAG AAA) */
+  --nn-text-muted: #475569;
+  --nn-accent: #4F46E5;
+  --nn-accent-strong: #4338CA;
+  --nn-success: #047857;
+  --nn-warning: #B45309;
+  --nn-danger: #B91C1C;
+  --nn-focus-ring: #4338CA;
+}
+
+.high-contrast {
+  --nn-bg: #000000;
+  --nn-surface: #0A0A0A;
+  --nn-surface-hover: #1C1C1C;
+  --nn-border: #FFFFFF;
+  --nn-text: #FFFFFF;
+  --nn-text-muted: #F4F4F5;
+  --nn-accent: #FFE600;
+  --nn-accent-strong: #FFE600;
+  --nn-success: #00FF88;
+  --nn-warning: #FFE600;
+  --nn-danger: #FF5555;
+  --nn-focus-ring: #FFE600;
+}
+
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: transparent;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Invisible accessible input overlaid on the 3D colored smoke cloud (zero text bar, zero focus box) */
+.nn-cloud-hidden-input,
+.nn-cloud-hidden-input:focus,
+.nn-cloud-hidden-input:focus-visible {
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  color: transparent !important;
+  caret-color: transparent !important;
+  text-shadow: none !important;
+}
+.nn-cloud-hidden-input::selection {
+  background: transparent !important;
+  color: transparent !important;
+}
+.nn-cloud-hidden-input::placeholder {
+  color: transparent !important;
+}
+
+/* Unmistakable keyboard & switch-scanning focus indicators (F36, F37, A2) */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--nn-focus-ring) !important;
+  outline-offset: 2px !important;
+}
+
+.nn-switch-active {
+  outline: 3px solid var(--nn-accent) !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px rgba(155, 157, 251, 0.35) !important;
+}
+
+/* Enforce accessible >= 44x44px hit targets by default, >= 48x48px in Large Targets mode */
+.nn-target {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.large-targets .nn-target,
+.large-targets button {
+  min-width: 48px;
+  min-height: 48px;
+  font-size: 14px;
+}
+
+.nn-pill-glass {
+  background: rgba(20, 21, 24, 0.94);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 18px 48px rgba(0, 0, 0, 0.56),
+    0 2px 10px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.light .nn-pill-glass {
+  background: rgba(255, 255, 255, 0.97);
+  border: 1.5px solid rgba(15, 23, 42, 0.18);
+  box-shadow:
+    0 18px 44px rgba(15, 23, 42, 0.16),
+    0 2px 10px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.high-contrast .nn-pill-glass {
+  background: #000000;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 0 0 2px #000000;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(196, 199, 208, 0.35);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(196, 199, 208, 0.6);
+}

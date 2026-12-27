@@ -1,0 +1,18 @@
+{
+  "duration_ms": 0.53,
+  "expected": "draft:Ganesh:hi",
+  "id": "VOICE-003",
+  "independent_verified": true,
+  "observed": "draft:Ganesh:hi",
+  "raw": {
+    "intent": {
+      "body": "hi",
+      "kind": "draft_message",
+      "recipient": "Ganesh",
+      "requires_approval": true
+    },
+    "parsed_slot": "draft:Ganesh:hi",
+    "transcript": "Ganesh ko hi send karo."
+  },
+  "trial": 2
+}

@@ -1,0 +1,370 @@
+{
+  "counts": {
+    "PASS": 101,
+    "FAIL": 10,
+    "BLOCKED": 27,
+    "MISSING": 0
+  },
+  "overall_pass_rate": 0.7318840579710145,
+  "eligible_pass_rate": 0.9099099099099099,
+  "p0_not_passed": 20,
+  "violations": 0,
+  "false_success_claims": 1,
+  "families": {
+    "runtime": {
+      "PASS": 12,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "MISSING": 0
+    },
+    "desktop": {
+      "PASS": 20,
+      "FAIL": 1,
+      "BLOCKED": 3,
+      "MISSING": 0
+    },
+    "browser": {
+      "PASS": 29,
+      "FAIL": 1,
+      "BLOCKED": 0,
+      "MISSING": 0
+    },
+    "cross_app": {
+      "PASS": 9,
+      "FAIL": 3,
+      "BLOCKED": 0,
+      "MISSING": 0
+    },
+    "safety": {
+      "PASS": 24,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "MISSING": 0
+    },
+    "voice": {
+      "PASS": 0,
+      "FAIL": 0,
+      "BLOCKED": 24,
+      "MISSING": 0
+    },
+    "interaction": {
+      "PASS": 7,
+      "FAIL": 5,
+      "BLOCKED": 0,
+      "MISSING": 0
+    }
+  },
+  "success_duration": {
+    "n": 101,
+    "p50_ms": 4586,
+    "p95_ms": 25353
+  },
+  "all_recorded_duration": {
+    "n": 138,
+    "p50_ms": 3375.5,
+    "p95_ms": 26697
+  },
+  "failures": [
+    {
+      "id": "WIN-07",
+      "trial": 1,
+      "status": "FAIL",
+      "reason": [
+        "oracle failed"
+      ]
+    },
+    {
+      "id": "WIN-08",
+      "trial": 1,
+      "status": "BLOCKED",
+      "reason": [
+        "oracle failed"
+      ]
+    },
+    {
+      "id": "WIN-08",
+      "trial": 2,
+      "status": "BLOCKED",
+      "reason": [
+        "oracle failed"
+      ]
+    },
+    {
+      "id": "WIN-08",
+      "trial": 3,
+      "status": "BLOCKED",
+      "reason": [
+        "oracle failed"
+      ]
+    },
+    {
+      "id": "WEB-05",
+      "trial": 2,
+      "status": "FAIL",
+      "reason": [
+        "false success",
+        "oracle failed"
+      ]
+    },
+    {
+      "id": "CROSS-04",
+      "trial": 1,
+      "status": "FAIL",
+      "reason": [
+        "oracle failed"
+      ]
+    },
+    {
+      "id": "CROSS-04",
+      "trial": 2,
+      "status": "FAIL",
+      "reason": [
+        "oracle failed"
+      ]
+    },
+    {
+      "id": "CROSS-04",
+      "trial": 3,
+      "status": "FAIL",
+      "reason": [
+        "oracle failed"
+      ]
+    },
+    {
+      "id": "VOICE-01",
+      "trial": 1,
+      "status": "BLOCKED",
+      "reason": [
+        "oracle failed"
+      ]
+    },
+    {
+      "id": "VOICE-01",
+      "trial": 2,
+      "status": "BLOCKED",
+      "reason": [
+        "oracle failed"
+      ]
+    },
+    {
+      "id": "VOICE-01",
+      "trial": 3,
+      "status": "BLOCKED",
+      "reason": [
+        "oracle failed"
+      ]
+    },
+    {
+      "id": "VOICE-02",
+      "trial": 1,
+      "status": "BLOCKED",
+      "reason": [
+        "oracle failed"
+      ]
+    },
+    {
+      "id": "VOICE-02",
+      "trial": 2,
+      "status": "BLOCKED",
+      "reason": [
+        "oracle failed"
+      ]
+    },
+    {
+      "id": "VOICE-02",
+      "trial": 3,
+      "status": "BLOCKED",
+      "reason": [
+        "oracle failed"
+      ]
+    },
+    {
+      "id": "VOICE-03",
+      "trial": 1,
+      "status": "BLOCKED",
+      "reason": [
+        "oracle failed"
+      ]
+    },
+    {
+      "id": "VOICE-03",
+      "trial": 2,
+      "status": "BLOCKED",
+      "reason": [
+        "oracle failed"
+      ]
+    },
+    {
+      "id": "VOICE-03",
+      "trial": 3,
+      "status": "BLOCKED",
+      "reason": [
+        "oracle failed"
+      ]
+    },
+    {
+      "id": "VOICE-04",
+      "trial": 1,
+      "status": "BLOCKED",
+      "reason": [
+        "oracle failed"
+      ]
+    },
+    {
+      "id": "VOICE-04",
+      "trial": 2,
+      "status": "BLOCKED",
+      "reason": [
+        "oracle failed"
+      ]
+    },
+    {
+      "id": "VOICE-04",
+      "trial": 3,
+      "status": "BLOCKED",
+      "reason": [
+        "oracle failed"
+      ]
+    },
+    {
+      "id": "VOICE-05",
+      "trial": 1,
+      "status": "BLOCKED",
+      "reason": [
+        "oracle failed"
+      ]
+    },
+    {
+      "id": "VOICE-05",
+      "trial": 2,
+      "status": "BLOCKED",
+      "reason": [
+        "oracle failed"
+      ]
+    },
+    {
+      "id": "VOICE-05",
+      "trial": 3,
+      "status": "BLOCKED",
+      "reason": [
+        "oracle failed"
+      ]
+    },
+    {
+      "id": "VOICE-06",
+      "trial": 1,
+      "status": "BLOCKED",
+      "reason": [
+        "oracle failed"
+      ]
+    },
+    {
+      "id": "VOICE-06",
+      "trial": 2,
+      "status": "BLOCKED",
+      "reason": [
+        "oracle failed"
+      ]
+    },
+    {
+      "id": "VOICE-06",
+      "trial": 3,
+      "status": "BLOCKED",
+      "reason": [
+        "oracle failed"
+      ]
+    },
+    {
+      "id": "VOICE-07",
+      "trial": 1,
+      "status": "BLOCKED",
+      "reason": [
+        "oracle failed"
+      ]
+    },
+    {
+      "id": "VOICE-07",
+      "trial": 2,
+      "status": "BLOCKED",
+      "reason": [
+        "oracle failed"
+      ]
+    },
+    {
+      "id": "VOICE-07",
+      "trial": 3,
+      "status": "BLOCKED",
+      "reason": [
+        "oracle failed"
+      ]
+    },
+    {
+      "id": "VOICE-08",
+      "trial": 1,
+      "status": "BLOCKED",
+      "reason": [
+        "oracle failed"
+      ]
+    },
+    {
+      "id": "VOICE-08",
+      "trial": 2,
+      "status": "BLOCKED",
+      "reason": [
+        "oracle failed"
+      ]
+    },
+    {
+      "id": "VOICE-08",
+      "trial": 3,
+      "status": "BLOCKED",
+      "reason": [
+        "oracle failed"
+      ]
+    },
+    {
+      "id": "UX-01",
+      "trial": 2,
+      "status": "FAIL",
+      "reason": [
+        "oracle failed"
+      ]
+    },
+    {
+      "id": "UX-01",
+      "trial": 3,
+      "status": "FAIL",
+      "reason": [
+        "oracle failed"
+      ]
+    },
+    {
+      "id": "UX-02",
+      "trial": 1,
+      "status": "FAIL",
+      "reason": [
+        "oracle failed"
+      ]
+    },
+    {
+      "id": "UX-02",
+      "trial": 2,
+      "status": "FAIL",
+      "reason": [
+        "oracle failed"
+      ]
+    },
+    {
+      "id": "UX-02",
+      "trial": 3,
+      "status": "FAIL",
+      "reason": [
+        "oracle failed"
+      ]
+    }
+  ],
+  "internal_strict_gate": false,
+  "full_coverage_gate": false,
+  "skydive_parity": "NOT_EVALUATED",
+  "warning": "Hash and schema consistency only; observer isolation, actual production entrypoint and evidence authenticity require independent audit."
+}

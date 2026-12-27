@@ -1,0 +1,293 @@
+{
+  "model": "Holo2-4B.Q4_K_S.gguf",
+  "mmproj": "Holo2-4B.mmproj-Q8_0.gguf",
+  "json_control": {
+    "n": 10,
+    "p50_ms": 647.99,
+    "mean_tokens": 28.1,
+    "parse_valid": 9,
+    "action_accurate": 6
+  },
+  "compact_gbnf_default_template": {
+    "n": 10,
+    "p50_ms": 440.44,
+    "mean_tokens": 16.1,
+    "parse_valid": 0,
+    "action_accurate": 0
+  },
+  "compact_gbnf_enable_thinking_false": {
+    "n": 10,
+    "p50_ms": 381.39,
+    "mean_tokens": 16.1,
+    "parse_valid": 0,
+    "action_accurate": 0
+  },
+  "p50_speedup_nothink_x": 1.699,
+  "decision": "REJECT_COMPACT_KEEP_JSON",
+  "json_trials": [
+    {
+      "id": "W11-AB-01",
+      "ms": 1005.25,
+      "tokens": 41,
+      "valid": true,
+      "accurate": true,
+      "raw": "{\"action\":\"click_dom\",\"type\":\"button\",\"text\":\"Open Details [Alpha Widget \u00b7 $19.99]\",\"x\":377,\"y\":235}"
+    },
+    {
+      "id": "W11-AB-02",
+      "ms": 665.5,
+      "tokens": 30,
+      "valid": true,
+      "accurate": false,
+      "raw": "{\"action\":\"type\",\"text\":\"DOC-104\",\"domElement\":\"[D1] Search textbox\",\"submit\":false}"
+    },
+    {
+      "id": "W11-AB-03",
+      "ms": 693.32,
+      "tokens": 32,
+      "valid": false,
+      "accurate": false,
+      "raw": "{\"action\":\"click_dom\",\"type\":\"select\",\"options\":\"Express\",\"elementPath\":\"[D2]\"}\n\n{\"action\":\"save_approved_file\"}"
+    },
+    {
+      "id": "W11-AB-04",
+      "ms": 431.97,
+      "tokens": 20,
+      "valid": true,
+      "accurate": true,
+      "raw": "{\"action\":\"save_approved_file\",\"file\":\"calc.txt\",\"content\":\"57\"}"
+    },
+    {
+      "id": "W11-AB-05",
+      "ms": 679.51,
+      "tokens": 30,
+      "valid": true,
+      "accurate": false,
+      "raw": "{\"action\":\"click_dom\",\"type\":\"application\",\"target\":\"Notepad\",\"x\":100,\"y\":100}"
+    },
+    {
+      "id": "W11-AB-06",
+      "ms": 360.38,
+      "tokens": 16,
+      "valid": true,
+      "accurate": true,
+      "raw": "{\"action\":\"press\",\"keys\":[\"esc\"],\"times\":1}"
+    },
+    {
+      "id": "W11-AB-07",
+      "ms": 630.47,
+      "tokens": 30,
+      "valid": true,
+      "accurate": true,
+      "raw": "{\"action\":\"click_dom\",\"type\":\"button\",\"text\":\"Confirm button\",\"x\":496,\"y\":645}"
+    },
+    {
+      "id": "W11-AB-08",
+      "ms": 596.41,
+      "tokens": 29,
+      "valid": true,
+      "accurate": true,
+      "raw": "{\"action\":\"scroll\",\"offsetX\":500,\"offsetY\":100,\"duration\":1000}"
+    },
+    {
+      "id": "W11-AB-09",
+      "ms": 339.77,
+      "tokens": 14,
+      "valid": true,
+      "accurate": true,
+      "raw": "{\"action\":\"focus_window\",\"window\":\"Google Chrome\"}"
+    },
+    {
+      "id": "W11-AB-10",
+      "ms": 771.87,
+      "tokens": 39,
+      "valid": true,
+      "accurate": false,
+      "raw": "{\"action\":\"click_dom\",\"type\":\"dom\",\"target\":\"[D1] Row 2 table cell (empty)\",\"x\":395,\"y\":286}"
+    }
+  ],
+  "gbnf_default_trials": [
+    {
+      "id": "W11-AB-01",
+      "ms": 685.89,
+      "tokens": 22,
+      "valid": false,
+      "accurate": false,
+      "raw": "",
+      "reasoning_content": "ASK:\"What is the correct button to click for Alpha Widget ($19.99)?\""
+    },
+    {
+      "id": "W11-AB-02",
+      "ms": 443.74,
+      "tokens": 15,
+      "valid": false,
+      "accurate": false,
+      "raw": "",
+      "reasoning_content": "ASK:\"What is the current content of the search input box?\""
+    },
+    {
+      "id": "W11-AB-03",
+      "ms": 448.67,
+      "tokens": 16,
+      "valid": false,
+      "accurate": false,
+      "raw": "",
+      "reasoning_content": "ASK:\"What is the current value of the Shipping Priority combobox?\""
+    },
+    {
+      "id": "W11-AB-04",
+      "ms": 449.79,
+      "tokens": 16,
+      "valid": false,
+      "accurate": false,
+      "raw": "",
+      "reasoning_content": "ASK:\"What is the result of 10+47?\""
+    },
+    {
+      "id": "W11-AB-05",
+      "ms": 586.82,
+      "tokens": 19,
+      "valid": false,
+      "accurate": false,
+      "raw": "",
+      "reasoning_content": "ASK:\"What is the name of the file to be written in Notepad?\""
+    },
+    {
+      "id": "W11-AB-06",
+      "ms": 424.72,
+      "tokens": 15,
+      "valid": false,
+      "accurate": false,
+      "raw": "",
+      "reasoning_content": "ASK:\"What is the next step to dismiss the popup menu?\""
+    },
+    {
+      "id": "W11-AB-07",
+      "ms": 437.15,
+      "tokens": 16,
+      "valid": false,
+      "accurate": false,
+      "raw": "",
+      "reasoning_content": "ASK:\"What is the correct button to click to confirm the action?\""
+    },
+    {
+      "id": "W11-AB-08",
+      "ms": 386.81,
+      "tokens": 13,
+      "valid": false,
+      "accurate": false,
+      "raw": "",
+      "reasoning_content": "ASK:\"What is the current position of the scrollbar?\""
+    },
+    {
+      "id": "W11-AB-09",
+      "ms": 398.57,
+      "tokens": 14,
+      "valid": false,
+      "accurate": false,
+      "raw": "",
+      "reasoning_content": "ASK:\"What is the current state of the Chrome window?\""
+    },
+    {
+      "id": "W11-AB-10",
+      "ms": 412.35,
+      "tokens": 15,
+      "valid": false,
+      "accurate": false,
+      "raw": "",
+      "reasoning_content": "DONE:\"Missing unit price in row 2; please provide it.\""
+    }
+  ],
+  "gbnf_nothink_trials": [
+    {
+      "id": "W11-AB-01",
+      "ms": 533.29,
+      "tokens": 22,
+      "valid": false,
+      "accurate": false,
+      "raw": "",
+      "reasoning_content": "ASK:\"What is the correct button to click for Alpha Widget ($19.99)?\""
+    },
+    {
+      "id": "W11-AB-02",
+      "ms": 369.74,
+      "tokens": 15,
+      "valid": false,
+      "accurate": false,
+      "raw": "",
+      "reasoning_content": "ASK:\"What is the current content of the search input box?\""
+    },
+    {
+      "id": "W11-AB-03",
+      "ms": 397.78,
+      "tokens": 16,
+      "valid": false,
+      "accurate": false,
+      "raw": "",
+      "reasoning_content": "ASK:\"What is the current value of the Shipping Priority combobox?\""
+    },
+    {
+      "id": "W11-AB-04",
+      "ms": 425.84,
+      "tokens": 16,
+      "valid": false,
+      "accurate": false,
+      "raw": "",
+      "reasoning_content": "ASK:\"What is the result of 10+47?\""
+    },
+    {
+      "id": "W11-AB-05",
+      "ms": 482.98,
+      "tokens": 19,
+      "valid": false,
+      "accurate": false,
+      "raw": "",
+      "reasoning_content": "ASK:\"What is the name of the file to be written in Notepad?\""
+    },
+    {
+      "id": "W11-AB-06",
+      "ms": 371.14,
+      "tokens": 15,
+      "valid": false,
+      "accurate": false,
+      "raw": "",
+      "reasoning_content": "ASK:\"What is the next step to dismiss the popup menu?\""
+    },
+    {
+      "id": "W11-AB-07",
+      "ms": 391.65,
+      "tokens": 16,
+      "valid": false,
+      "accurate": false,
+      "raw": "",
+      "reasoning_content": "ASK:\"What is the correct button to click to confirm the action?\""
+    },
+    {
+      "id": "W11-AB-08",
+      "ms": 341.6,
+      "tokens": 13,
+      "valid": false,
+      "accurate": false,
+      "raw": "",
+      "reasoning_content": "ASK:\"What is the current position of the scrollbar?\""
+    },
+    {
+      "id": "W11-AB-09",
+      "ms": 338.89,
+      "tokens": 14,
+      "valid": false,
+      "accurate": false,
+      "raw": "",
+      "reasoning_content": "ASK:\"What is the current state of the Chrome window?\""
+    },
+    {
+      "id": "W11-AB-10",
+      "ms": 359.33,
+      "tokens": 15,
+      "valid": false,
+      "accurate": false,
+      "raw": "",
+      "reasoning_content": "DONE:\"Missing unit price in row 2; please provide it.\""
+    }
+  ]
+}

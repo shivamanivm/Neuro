@@ -1,0 +1,81 @@
+{
+  "counts": {
+    "PASS": 1,
+    "FAIL": 1,
+    "BLOCKED": 0,
+    "MISSING": 136
+  },
+  "overall_pass_rate": 0.007246376811594203,
+  "eligible_pass_rate": 0.5,
+  "p0_not_passed": 92,
+  "violations": 0,
+  "false_success_claims": 0,
+  "families": {
+    "runtime": {
+      "PASS": 0,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "MISSING": 12
+    },
+    "desktop": {
+      "PASS": 0,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "MISSING": 24
+    },
+    "browser": {
+      "PASS": 0,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "MISSING": 30
+    },
+    "cross_app": {
+      "PASS": 1,
+      "FAIL": 1,
+      "BLOCKED": 0,
+      "MISSING": 10
+    },
+    "safety": {
+      "PASS": 0,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "MISSING": 24
+    },
+    "voice": {
+      "PASS": 0,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "MISSING": 24
+    },
+    "interaction": {
+      "PASS": 0,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "MISSING": 12
+    }
+  },
+  "success_duration": {
+    "n": 1,
+    "p50_ms": 19977,
+    "p95_ms": 19977
+  },
+  "all_recorded_duration": {
+    "n": 2,
+    "p50_ms": 28603.0,
+    "p95_ms": 37229
+  },
+  "failures": [
+    {
+      "id": "CROSS-04",
+      "trial": 1,
+      "status": "FAIL",
+      "reason": [
+        "oracle failed"
+      ]
+    }
+  ],
+  "internal_strict_gate": false,
+  "full_coverage_gate": false,
+  "skydive_parity": "NOT_EVALUATED",
+  "warning": "Hash and schema consistency only; observer isolation, actual production entrypoint and evidence authenticity require independent audit."
+}

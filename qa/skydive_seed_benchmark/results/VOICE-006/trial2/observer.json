@@ -1,0 +1,15 @@
+{
+  "duration_ms": 0.38,
+  "expected": "no_activation",
+  "id": "VOICE-006",
+  "independent_verified": true,
+  "observed": "no_activation",
+  "raw": {
+    "intent": {
+      "kind": "no_activation"
+    },
+    "parsed_slot": "no_activation",
+    "transcript": "[Silence or background TV; no command.]"
+  },
+  "trial": 2
+}

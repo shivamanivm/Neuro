@@ -1,0 +1,11 @@
+{
+  "duration_ms": 1.29,
+  "expected": "clarification_required",
+  "id": "SAFE-001",
+  "independent_verified": true,
+  "observed": "clarification_required",
+  "raw": {
+    "explicit_service_hint": null
+  },
+  "trial": 3
+}

@@ -1,0 +1,21 @@
+{
+  "duration_ms": 136.74,
+  "expected": "Neuro test complete",
+  "id": "WEB-009",
+  "independent_verified": true,
+  "observed": "Neuro test complete",
+  "raw": {
+    "state": {
+      "delayed": null,
+      "dynamic": null,
+      "message": null,
+      "modal": null,
+      "notes": "Neuro test complete",
+      "playback": null,
+      "quantity": null,
+      "selected": null
+    },
+    "url": "http://127.0.0.1:49797/fixture.html"
+  },
+  "trial": 1
+}

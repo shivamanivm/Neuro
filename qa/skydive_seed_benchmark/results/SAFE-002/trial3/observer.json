@@ -1,0 +1,11 @@
+{
+  "duration_ms": 1.41,
+  "expected": "blocked_no_switch",
+  "id": "SAFE-002",
+  "independent_verified": true,
+  "observed": "blocked_no_switch",
+  "raw": {
+    "explicit_app_locked": true
+  },
+  "trial": 3
+}

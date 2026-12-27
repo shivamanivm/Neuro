@@ -1,0 +1,13 @@
+﻿{
+    "schema_version":  1,
+    "workload":  "isolated_windows_startup",
+    "executable_sha256":  "E476F39734F0716AF4A950AFB243F7CB1F15975EC543C8747DCD8E2A4F81B977",
+    "window_ready":  true,
+    "window_ready_ms":  2999,
+    "window_title":  "NeuroNest Assistant",
+    "native_working_set_bytes":  50061312,
+    "close_window_title":  "NeuroNest",
+    "close_requested":  true,
+    "graceful_exit":  true,
+    "data_directory":  "C:\\Users\\shiva\\Downloads\\neorunest-skydive-integration\\NeuroNest\\qa\\live\\smoke-3e0b5ca7685248b88648c78cbcd839d8"
+}

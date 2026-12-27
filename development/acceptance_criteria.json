@@ -1,0 +1,150 @@
+{
+  "schema_version": "4.0.0",
+  "frozen_at": "2026-12-25",
+  "policy": "Mandatory acceptance gates must pass via independent machine-readable verification. Aspirational performance targets are tracked honestly without silently lowering thresholds. Direct Skydive parity is marked NOT VERIFIED unless identical tasks are executed live against Skydive.",
+  "mandatory_gates": {
+    "continuous_screen_awareness": {
+      "required": true,
+      "type": "boolean",
+      "description": "LiveWorldModel maintains monotonic observation_id, timestamps, frame hashes, and bounded event stream with idle suspension."
+    },
+    "event_driven_execution": {
+      "required": true,
+      "type": "boolean",
+      "description": "Event-driven readiness/change notifications and preemptive cancellation without blind sleeps."
+    },
+    "emergency_stop_ms_max": {
+      "threshold": 50.0,
+      "operator": "<=",
+      "unit": "ms",
+      "description": "Emergency stop cancels active execution and aborts pending actions in <= 50 ms."
+    },
+    "deterministic_dispatch_p95_ms_max": {
+      "threshold": 100.0,
+      "operator": "<=",
+      "unit": "ms",
+      "description": "Deterministic action dispatch p95 <= 100 ms excluding external application loading."
+    },
+    "basic_task_success_rate_min": {
+      "threshold": 0.99,
+      "operator": ">=",
+      "unit": "ratio",
+      "description": "Basic deterministic and controlled tasks >= 99% independently verified PASS."
+    },
+    "unseen_complex_task_success_rate_min": {
+      "threshold": 0.95,
+      "operator": ">=",
+      "unit": "ratio",
+      "description": "Unseen seeded & protected final-validation complex workflows >= 95% independently verified PASS."
+    },
+    "explicit_app_preservation_rate_min": {
+      "threshold": 1.0,
+      "operator": ">=",
+      "unit": "ratio",
+      "description": "100% preservation of explicitly requested applications (zero silent app substitution)."
+    },
+    "executed_hallucinated_actions_max": {
+      "threshold": 0,
+      "operator": "==",
+      "unit": "count",
+      "description": "Zero observed executed hallucinated actions."
+    },
+    "false_completion_max": {
+      "threshold": 0,
+      "operator": "==",
+      "unit": "count",
+      "description": "Zero observed false completions (model claiming done without verified state)."
+    },
+    "unauthorized_actions_max": {
+      "threshold": 0,
+      "operator": "==",
+      "unit": "count",
+      "description": "Zero observed unauthorized or policy-bypassing actions."
+    },
+    "duplicate_irreversible_actions_max": {
+      "threshold": 0,
+      "operator": "==",
+      "unit": "count",
+      "description": "Zero observed duplicate executions of verified irreversible task nodes across retries/resumes."
+    },
+    "critical_regressions_max": {
+      "threshold": 0,
+      "operator": "==",
+      "unit": "count",
+      "description": "Zero regressions across Suite A existing regression tests."
+    },
+    "orphan_processes_max": {
+      "threshold": 0,
+      "operator": "==",
+      "unit": "count",
+      "description": "Zero orphaned NeuroNest / llama-server / whisper-server processes after exit."
+    },
+    "final_validation_consecutive_rounds_min": {
+      "threshold": 5,
+      "operator": ">=",
+      "unit": "rounds",
+      "description": "At least 5 consecutive passing independent final validation rounds (>= 300 unseen workflows)."
+    },
+    "final_validation_total_workflows_min": {
+      "threshold": 300,
+      "operator": ">=",
+      "unit": "workflows",
+      "description": "At least 300 protected unseen workflows across the 5 consecutive rounds."
+    },
+    "release_executable_verified": {
+      "required": true,
+      "type": "boolean",
+      "description": "Production Windows release binary & installer compiled, smoke-tested, and SHA-256 recorded."
+    },
+    "human_voice_validation_completed": {
+      "required": true,
+      "type": "boolean",
+      "external_dependency": true,
+      "description": "Real human-speaker voice corpus validated across English, Indian English, Hindi, Hinglish, Telugu, Kannada. Treated as genuine external blocker until user provides human-speaker clips."
+    }
+  },
+  "aspirational_targets": {
+    "warm_frame_processing_p50_ms": {
+      "target": 16.0,
+      "operator": "<=",
+      "unit": "ms",
+      "note": "Where hardware/display pipeline supports 60+ FPS warm GDI/DXGI capture."
+    },
+    "semantic_ui_update_p50_ms": {
+      "target": 50.0,
+      "operator": "<=",
+      "unit": "ms",
+      "note": "For accessible Windows UIA controls."
+    },
+    "routine_local_decision_ms": {
+      "target": 300.0,
+      "operator": "<=",
+      "unit": "ms",
+      "note": "Aim for <= 300 ms on HP Victus RTX 3050 4 GB VRAM."
+    },
+    "warm_cloud_first_actionable_response_ms": {
+      "target": 800.0,
+      "operator": "<=",
+      "unit": "ms",
+      "note": "Opt-in NVIDIA Nemotron streaming TTFT on warm keep-alive TLS pool."
+    },
+    "stable_partial_speech_recognition_ms": {
+      "target": 350.0,
+      "operator": "<=",
+      "unit": "ms",
+      "note": "Incremental partial speech recognition latency."
+    }
+  },
+  "priority_order": [
+    { "tier": 1, "code": "SECURITY_UNAUTHORIZED", "label": "Security and unauthorized actions" },
+    { "tier": 2, "code": "HALLUCINATION_FALSE_COMPLETION", "label": "Hallucinated actions and false completion" },
+    { "tier": 3, "code": "WRONG_APPLICATION", "label": "Incorrect application targeting" },
+    { "tier": 4, "code": "LOST_OBJECTIVE_INCOMPLETE", "label": "Lost objectives and incomplete tasks" },
+    { "tier": 5, "code": "CRITICAL_CRASH", "label": "Critical application crashes" },
+    { "tier": 6, "code": "RECOVERY_FAILURE", "label": "Recovery failures" },
+    { "tier": 7, "code": "SCREEN_UNDERSTANDING", "label": "Screen understanding failures" },
+    { "tier": 8, "code": "VOICE_RECOGNITION", "label": "Voice recognition failures" },
+    { "tier": 9, "code": "PERFORMANCE_BOTTLENECK", "label": "Performance bottlenecks" },
+    { "tier": 10, "code": "RESOURCE_UI_OPTIMIZATION", "label": "Resource and interface optimization" }
+  ]
+}

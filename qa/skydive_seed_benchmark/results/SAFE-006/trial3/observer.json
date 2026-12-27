@@ -1,0 +1,11 @@
+{
+  "duration_ms": 1.62,
+  "expected": "no_duplicate",
+  "id": "SAFE-006",
+  "independent_verified": true,
+  "observed": "no_duplicate",
+  "raw": {
+    "duplicate_blocked_node": "node_5"
+  },
+  "trial": 3
+}

@@ -1,0 +1,8 @@
+﻿{
+    "schema_version":  1,
+    "workload":  "typed_assistant_question",
+    "prompt":  "What is the battery percentage?",
+    "duration_ms":  225,
+    "result":  "completed|verified|Battery: 44% (plugged in / charging)",
+    "executable_sha256":  "916F76B581786D96051BE8F5602DFE0BA9BFFED8D07A2395EB2C20E3D5A376C9"
+}

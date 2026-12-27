@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "classification": "local_acoustic_pipeline_diagnostic_ONLY_not_human_corpus",
+  "human_voice_corpus_cases_status": "BLOCKED (missing consented multi-speaker EN/TE/KN human recordings)",
+  "whisper_server_path": "C:\\Users\\shiva\\AppData\\Local\\NeuroNest\\runtime\\whisper-cpp\\Release\\whisper-server.exe",
+  "whisper_server_sha256": "ddee3fe29681a37deb9b707a94798590c40622f2d8ef2f0a8e493189ab7bb255",
+  "whisper_model_path": "C:\\Users\\shiva\\AppData\\Local\\NeuroNest\\models\\ggml-small-q5_1.bin",
+  "whisper_model_bytes": 190085487,
+  "server_boot_ms": 589,
+  "orphan_whisper_processes_after_exit": 0,
+  "samples": [
+    {
+      "file": "basic_01_calc.wav",
+      "kind": "speech_command",
+      "language_hint": "en",
+      "bytes": 89644,
+      "latency_ms": 3043,
+      "transcript": "Open the calculator.",
+      "max_no_speech_prob": 0.0,
+      "error": null
+    },
+    {
+      "file": "basic_02_chrome.wav",
+      "kind": "speech_command",
+      "language_hint": "en",
+      "bytes": 87724,
+      "latency_ms": 3086,
+      "transcript": "Open Google Chrome.",
+      "max_no_speech_prob": 0.003,
+      "error": null
+    },
+    {
+      "file": "basic_03_notepad.wav",
+      "kind": "speech_command",
+      "language_hint": "en",
+      "bytes": 118284,
+      "latency_ms": 3095,
+      "transcript": "Open Notepad and write hello world.",
+      "max_no_speech_prob": 0.011,
+      "error": null
+    },
+    {
+      "file": "basic_04_battery.wav",
+      "kind": "speech_command",
+      "language_hint": "en",
+      "bytes": 131084,
+      "latency_ms": 3050,
+      "transcript": "Check battery percentage and available storage.",
+      "max_no_speech_prob": 0.017,
+      "error": null
+    },
+    {
+      "file": "hinglish_01_chrome.wav",
+      "kind": "code_switched_synthetic",
+      "language_hint": "auto",
+      "bytes": 149804,
+      "latency_ms": 4613,
+      "transcript": "Chrome OpenCaro and YouTube search NASA Artemis",
+      "max_no_speech_prob": 0.01,
+      "error": null
+    },
+    {
+      "file": "hinglish_02_settings.wav",
+      "kind": "code_switched_synthetic",
+      "language_hint": "auto",
+      "bytes": 142284,
+      "latency_ms": -1,
+      "transcript": "",
+      "max_no_speech_prob": null,
+      "error": "timed out"
+    },
+    {
+      "file": "far_01_silence.wav",
+      "kind": "non_speech_vad_diagnostic",
+      "bytes": 80044,
+      "pcm_rms": 0.00049,
+      "vad_note": "Below speech VAD gate / requires pre-ASR VAD (raw whisper-server timed out at 25s on un-gated silence)"
+    },
+    {
+      "file": "far_02_fan_hum.wav",
+      "kind": "non_speech_vad_diagnostic",
+      "bytes": 80044,
+      "pcm_rms": 0.022104,
+      "vad_note": "Below speech VAD gate / requires pre-ASR VAD (raw whisper-server timed out at 25s on un-gated silence)"
+    },
+    {
+      "file": "far_04_white_noise.wav",
+      "kind": "non_speech_vad_diagnostic",
+      "bytes": 80044,
+      "pcm_rms": 0.014944,
+      "vad_note": "Below speech VAD gate / requires pre-ASR VAD (raw whisper-server timed out at 25s on un-gated silence)"
+    }
+  ]
+}

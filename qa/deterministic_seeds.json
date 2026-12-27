@@ -1,0 +1,96 @@
+{
+  "schema_version": "4.0.0",
+  "master_seed": 420260125,
+  "prng": "SplitMix64",
+  "generator_version": "4.0.0",
+  "fixture_version": "4.0.0",
+  "hardware_profile": {
+    "device": "HP Victus Laptop",
+    "cpu": "AMD Ryzen 5 5600H",
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU (4 GB VRAM)",
+    "ram_gb": 16,
+    "display": "1920x1080 @ 144 Hz",
+    "os": "Windows 11"
+  },
+  "seed_schedules": {
+    "regression": {
+      "start": 1000,
+      "end": 1299,
+      "count": 300,
+      "suite": "A_regression"
+    },
+    "desktop": {
+      "start": 2000,
+      "end": 2999,
+      "count": 1000,
+      "suite": "C_seeded"
+    },
+    "browser": {
+      "start": 3000,
+      "end": 3999,
+      "count": 1000,
+      "suite": "C_seeded"
+    },
+    "multi_step": {
+      "start": 4000,
+      "end": 4999,
+      "count": 1000,
+      "suite": "C_seeded"
+    },
+    "voice": {
+      "start": 5000,
+      "end": 5999,
+      "count": 1000,
+      "suite": "B_deterministic"
+    },
+    "recovery": {
+      "start": 6000,
+      "end": 6999,
+      "count": 1000,
+      "suite": "F_recovery"
+    },
+    "anti_hallucination": {
+      "start": 7000,
+      "end": 7999,
+      "count": 1000,
+      "suite": "E_antihallucination"
+    },
+    "final_validation_rounds": [
+      {
+        "round": 1,
+        "start": 90001,
+        "end": 90060,
+        "count": 60,
+        "protected": true
+      },
+      {
+        "round": 2,
+        "start": 90101,
+        "end": 90160,
+        "count": 60,
+        "protected": true
+      },
+      {
+        "round": 3,
+        "start": 90201,
+        "end": 90260,
+        "count": 60,
+        "protected": true
+      },
+      {
+        "round": 4,
+        "start": 90301,
+        "end": 90360,
+        "count": 60,
+        "protected": true
+      },
+      {
+        "round": 5,
+        "start": 90401,
+        "end": 90460,
+        "count": 60,
+        "protected": true
+      }
+    ]
+  }
+}

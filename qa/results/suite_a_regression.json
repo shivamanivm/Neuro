@@ -1,0 +1,92 @@
+{
+  "suite": "A_regression",
+  "recorded_at": "2026-12-25T19:06:03.979205+00:00",
+  "git_commit": "eeac2550723e1357906d7c3b8e242ded6fb4d881",
+  "manifest_sha256": "9f1c096f90d5b14841bff6b6757adac5661d2c453e1acd2f31dd9c8810e2ebf9",
+  "cases": [
+    {
+      "test_id": "V4-A-RUST-LIB",
+      "category": "rust_lib_regression",
+      "status": "PASS",
+      "duration_ms": 26534.5,
+      "evidence": "test result: ok. 252 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 8.90s",
+      "reason": ""
+    },
+    {
+      "test_id": "V4-A-INT-milestone1_regressions",
+      "category": "rust_integration_regression",
+      "status": "PASS",
+      "duration_ms": 23920.8,
+      "evidence": "test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.24s",
+      "reason": ""
+    },
+    {
+      "test_id": "V4-A-INT-milestone2_controller",
+      "category": "rust_integration_regression",
+      "status": "PASS",
+      "duration_ms": 12620.6,
+      "evidence": "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s",
+      "reason": ""
+    },
+    {
+      "test_id": "V4-A-INT-milestone3_grounding",
+      "category": "rust_integration_regression",
+      "status": "PASS",
+      "duration_ms": 10788.8,
+      "evidence": "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s",
+      "reason": ""
+    },
+    {
+      "test_id": "V4-A-INT-milestone4_accessibility",
+      "category": "rust_integration_regression",
+      "status": "PASS",
+      "duration_ms": 9003.8,
+      "evidence": "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s",
+      "reason": ""
+    },
+    {
+      "test_id": "V4-A-INT-milestone5_unseen_suite",
+      "category": "rust_integration_regression",
+      "status": "PASS",
+      "duration_ms": 10176.2,
+      "evidence": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s",
+      "reason": ""
+    },
+    {
+      "test_id": "V4-A-INT-neuro_multistep_reliability_suite",
+      "category": "rust_integration_regression",
+      "status": "PASS",
+      "duration_ms": 25849.4,
+      "evidence": "test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.37s",
+      "reason": ""
+    },
+    {
+      "test_id": "V4-A-INT-neuro_general_computer_use_suite",
+      "category": "rust_integration_regression",
+      "status": "PASS",
+      "duration_ms": 12657.8,
+      "evidence": "test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s",
+      "reason": ""
+    },
+    {
+      "test_id": "V4-A-INT-openultron_openjarvis_integration_suite",
+      "category": "rust_integration_regression",
+      "status": "PASS",
+      "duration_ms": 8657.6,
+      "evidence": "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.61s",
+      "reason": ""
+    },
+    {
+      "test_id": "V4-A-FRONTEND-BUILD",
+      "category": "frontend_regression",
+      "status": "PASS",
+      "duration_ms": 6425.5,
+      "evidence": "vite production bundle built cleanly",
+      "reason": ""
+    }
+  ],
+  "metrics": {
+    "suites_total": 10,
+    "suites_passed": 10
+  }
+}

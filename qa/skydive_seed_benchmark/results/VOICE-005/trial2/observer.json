@@ -1,0 +1,15 @@
+{
+  "duration_ms": 0.4,
+  "expected": "cancel",
+  "id": "VOICE-005",
+  "independent_verified": true,
+  "observed": "cancel",
+  "raw": {
+    "intent": {
+      "kind": "cancel"
+    },
+    "parsed_slot": "cancel",
+    "transcript": "Stop, do not click that."
+  },
+  "trial": 2
+}

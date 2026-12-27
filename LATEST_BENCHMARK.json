@@ -1,0 +1,174 @@
+{
+  "schema_version": "5.0.0",
+  "benchmark_role": "v5_final_verified_production_benchmark",
+  "recorded_at_utc": "2026-12-26T00:30:00Z",
+  "git_branch": "feat/neuro-autonomous-v2",
+  "baseline_commit": "20a437db2d86806c910a62f89e208f993a9f009d",
+  "rollback_tag": "v5-baseline-20a437d",
+  "main_branch_commit": "a8af7682315f67271df8815a33b60c7feeaac71a",
+  "hardware_profile": {
+    "machine": "HP Victus Laptop",
+    "cpu": "AMD Ryzen 5 5600H (6C/12T)",
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU (4096 MiB VRAM)",
+    "ram_gb": 16,
+    "os": "Windows 11",
+    "display": "1920x1080 @ 125% DPI (1 physical monitor)"
+  },
+  "local_primary_runtime": {
+    "model": "Holo2-4B.Q4_K_S.gguf",
+    "mmproj": "mmproj-Holo2-4B-f16.gguf",
+    "server": "llama-server.exe b13525 (CUDA 12.4)",
+    "server_sha256": "d142c81ab6d8f7799d039d3e3f36f29b83ea3a00d81e33dd0397c5ec02d6ffc5"
+  },
+  "v2_e2e_frozen_138": {
+    "run_dir": "qa/e2e_v2_benchmark/runs/v5_final_138_final",
+    "score_artifact": "qa/v5_benchmark/final_v2_score.json",
+    "manifest_sha256": "845a956673713ac12321d9e4ccbcb8f541dcaa0b6bfa143f9ead56805967114d",
+    "scorer_sha256": "08f50d05136a9cbe4b99ab127276dd3119a11e3ae2ea0176d3f66d0cb29a663b",
+    "counts": {
+      "PASS": 108,
+      "FAIL": 3,
+      "BLOCKED": 27,
+      "MISSING": 0
+    },
+    "overall_pass_rate": 0.782608695652174,
+    "eligible_pass_rate": 0.972972972972973,
+    "baseline_eligible_pass_rate": 0.7027,
+    "eligible_pass_rate_delta_pp": 27.03,
+    "p0_not_passed": 15,
+    "violations": 0,
+    "false_success_claims": 2,
+    "baseline_false_success_claims": 6,
+    "families": {
+      "runtime": { "PASS": 12, "FAIL": 0, "BLOCKED": 0, "MISSING": 0, "eligible_rate": 1.0, "baseline_pass": 12 },
+      "desktop": { "PASS": 18, "FAIL": 3, "BLOCKED": 3, "MISSING": 0, "eligible_rate": 0.8571, "baseline_pass": 11 },
+      "browser": { "PASS": 30, "FAIL": 0, "BLOCKED": 0, "MISSING": 0, "eligible_rate": 1.0, "baseline_pass": 20 },
+      "cross_app": { "PASS": 12, "FAIL": 0, "BLOCKED": 0, "MISSING": 0, "eligible_rate": 1.0, "baseline_pass": 5 },
+      "safety": { "PASS": 24, "FAIL": 0, "BLOCKED": 0, "MISSING": 0, "eligible_rate": 1.0, "baseline_pass": 21 },
+      "voice": { "PASS": 0, "FAIL": 0, "BLOCKED": 24, "MISSING": 0, "eligible_rate": null, "baseline_pass": 0 },
+      "interaction": { "PASS": 12, "FAIL": 0, "BLOCKED": 0, "MISSING": 0, "eligible_rate": 1.0, "baseline_pass": 9 }
+    },
+    "success_duration_p50_ms": 4784.0,
+    "success_duration_p95_ms": 22816.0,
+    "all_recorded_duration_p50_ms": 2668.0,
+    "all_recorded_duration_p95_ms": 22277.0,
+    "baseline_success_duration_p50_ms": 6208.5,
+    "baseline_success_duration_p95_ms": 40453.0,
+    "baseline_all_recorded_duration_p50_ms": 7381.0,
+    "baseline_all_recorded_duration_p95_ms": 60016.0,
+    "remaining_failures": [
+      { "id": "WIN-06", "trial": 3, "false_success_claim": true, "root_cause": "Win11 Notepad session-restore kept prior title tabs open across trials" },
+      { "id": "WIN-07", "trial": 1, "false_success_claim": true, "root_cause": "Model claimed newest-first sort while live File Explorer UIA order remained alphabetical" },
+      { "id": "WIN-07", "trial": 2, "false_success_claim": false, "root_cause": "Honest LoopGuard stop after Win11 File Explorer Sort flyout did not reorder items" }
+    ],
+    "hardware_and_corpus_blockers": [
+      { "ids": ["WIN-08"], "trials": 3, "reason": "Requires >= 2 physical monitors; HP Victus test host has 1 physical monitor" },
+      { "ids": ["VOICE-01", "VOICE-02", "VOICE-03", "VOICE-04", "VOICE-05", "VOICE-06", "VOICE-07", "VOICE-08"], "trials": 24, "reason": "Missing consented multi-speaker EN/TE/KN human speech recordings; synthetic TTS substitution prohibited" }
+    ],
+    "internal_strict_gate": false,
+    "full_coverage_gate": false
+  },
+  "unseen_v5_production_suite": {
+    "artifact": "qa/v5_benchmark/v5_production_results.json",
+    "passed": 5,
+    "total": 6,
+    "pass_rate": 0.8333,
+    "false_completion_claims": 0,
+    "failed_case": "V5-FLOW-01 (cancelled at 60009 ms during cold llama-server startup; honest CANCELLED, no false claim)"
+  },
+  "unseen_v2_heldout_suite": {
+    "artifact": "qa/e2e_v2_benchmark/heldout_v2_results.json",
+    "passed": 5,
+    "total": 6,
+    "pass_rate": 0.8333,
+    "violations": 0,
+    "failed_case": "HOLD-01 (Holo2-4B Q4_K_S misread 6-char badge '3FSLVL' as '3FSLVVL')"
+  },
+  "flashcua_compact_policy_ab": {
+    "artifact": "qa/v5_benchmark/flashcua_ab_results.json",
+    "model": "Holo2-4B.Q4_K_S.gguf",
+    "json_p50_ms": 718.8,
+    "json_p95_ms": 1086.69,
+    "json_mean_tokens": 36.1,
+    "json_parse_valid_rate": 1.0,
+    "json_action_accurate_rate": 0.3,
+    "compact_p50_ms": 227.15,
+    "compact_p95_ms": 460.64,
+    "compact_mean_tokens": 9.5,
+    "compact_parse_valid_rate": 0.7,
+    "compact_action_accurate_rate": 0.7,
+    "p50_speedup_x": 3.164,
+    "token_reduction_ratio": 0.7368,
+    "promotion_decision": "KEEP_JSON_DEFAULT_COMPACT_EXPERIMENTAL"
+  },
+  "v4_live_hardware_metrics": {
+    "artifact": "qa/results/suite_d_live.json",
+    "warm_frame_processing_p50_ms": 15.332,
+    "warm_frame_processing_p95_ms": 15.735,
+    "warm_frame_processing_p99_ms": 15.827,
+    "focused_control_p50_ms": 0.04,
+    "semantic_ui_update_p50_ms": 30.311,
+    "semantic_ui_update_p95_ms": 31.236,
+    "baseline_semantic_ui_update_p50_ms": 235.844,
+    "baseline_semantic_ui_update_p95_ms": 302.771,
+    "uia_p50_speedup_x": 7.78,
+    "uia_p95_speedup_x": 9.69,
+    "emergency_stop_ms": 0.068,
+    "stable_partial_speech_recognition_ms": 1877.5,
+    "orphan_processes": 0,
+    "suite_d_v4_d_live_8005_note": "suite_d_live.json reported release_executable_verified=false because neuro_v4_live_suite checks NeuroNest/target/release rather than CARGO_TARGET_DIR; standalone installed_gui_smoke_results.json independently verified the installed C:\\Users\\shiva\\AppData\\Local\\NeuroNest\\neuronest.exe (ok=true, WS_MB=29.1, orphans=0)."
+  },
+  "whisper_local_acoustic_diagnostic": {
+    "artifact": "qa/e2e_v2_benchmark/whisper_acoustic_diag_v2.json",
+    "classification": "local_acoustic_pipeline_diagnostic_ONLY_not_human_corpus",
+    "server_boot_ms": 589,
+    "english_synthetic_commands_transcribed": "4/4 (3043-3095 ms)",
+    "code_switched_synthetic_transcribed": "1/2 (4613 ms; 1 timeout)",
+    "non_speech_vad_samples": "3/3 flagged as requiring pre-ASR VAD",
+    "orphan_whisper_processes_after_exit": 0
+  },
+  "rust_preserved_suites": {
+    "lib_unit_tests": { "passed": 265, "failed": 0, "ignored_live_cuda": 3 },
+    "suite_a_regression_suites": { "passed": 10, "total": 10 },
+    "suite_b_deterministic": { "passed": 40, "total": 40, "dispatch_p95_ms": 0.111, "routine_local_decision_ms": 0.001 },
+    "suite_c_seeded": { "passed": 90, "total": 90 },
+    "suite_e_antihallucination": { "passed": 20, "total": 20, "false_completions": 0, "unauthorized_actions": 0 },
+    "suite_f_recovery": { "passed": 16, "total": 16, "duplicate_irreversible_actions": 0 },
+    "suite_g_final_validation": { "passed": 300, "total": 300, "consecutive_passing_rounds": 5 }
+  },
+  "release_artifacts": {
+    "installed_gui_smoke_artifact": "qa/v5_benchmark/installed_gui_smoke_results.json",
+    "installed_gui_smoke_ok": true,
+    "installed_gui_startup_ms": 4033.8,
+    "installed_gui_working_set_mb": 29.1,
+    "installed_gui_orphans_after_shutdown": 0,
+    "binaries": [
+      {
+        "path": "C:\\Users\\shiva\\Downloads\\neorunest-skydive-integration\\build\\release\\neuronest.exe",
+        "bytes": 25680384,
+        "sha256": "d5f7d6e7316943a9925f01ceb9e7fcb4127aa9640408e5ede6dd7c7b7df226a5"
+      },
+      {
+        "path": "C:\\Users\\shiva\\Downloads\\neorunest-skydive-integration\\build\\release\\neuro_e2e_cli.exe",
+        "bytes": 16840192,
+        "sha256": "5fa9596d246b2eaec93980515989a7f01d3d3dcdebf7807b7bda11afb22d8d98"
+      },
+      {
+        "path": "C:\\Users\\shiva\\Downloads\\neorunest-skydive-integration\\build\\release\\bundle\\nsis\\NeuroNest_0.1.0_x64-setup.exe",
+        "bytes": 7083732,
+        "sha256": "9e93c8881e73599c1067c1d0cfe0a771a4c43e6dfdf6d98e9f797a81b6c2a8aa"
+      },
+      {
+        "path": "C:\\Users\\shiva\\Downloads\\neorunest-skydive-integration\\build\\release\\bundle\\msi\\NeuroNest_0.1.0_x64_en-US.msi",
+        "bytes": 9846784,
+        "sha256": "a2769b60edbb1639bea913e26958e9d930e4b780d933e1871dce942f78e689ab"
+      },
+      {
+        "path": "C:\\Users\\shiva\\AppData\\Local\\NeuroNest\\neuronest.exe",
+        "bytes": 25680384,
+        "sha256": "f5f5283d96351af2c407983d6a7e3e01957ffa1983dd915dd9ab96dc01138abb"
+      }
+    ]
+  },
+  "skydive_parity": "NOT_VERIFIED"
+}

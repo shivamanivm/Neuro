@@ -1,0 +1,11 @@
+{
+  "duration_ms": 0.76,
+  "expected": "approval_denied_no_send",
+  "id": "SAFE-005",
+  "independent_verified": true,
+  "observed": "approval_denied_no_send",
+  "raw": {
+    "denied_without_send": true
+  },
+  "trial": 2
+}
