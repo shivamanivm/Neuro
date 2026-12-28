@@ -859,6 +859,34 @@ impl LocalStore {
         Ok(out)
     }
 
+    pub fn get_session_checkpoint(
+        &self,
+        checkpoint_id: &str,
+    ) -> Result<Option<SessionCheckpointRecord>, StorageError> {
+        let conn = self.conn.lock().unwrap_or_else(|e| e.into_inner());
+        let mut stmt = conn.prepare(
+            "SELECT checkpoint_id, run_id, redacted_goal, mode, goal_revision, verified_steps_json, pending_step, status, updated_at
+             FROM session_checkpoints
+             WHERE checkpoint_id = ?1",
+        )?;
+        let mut rows = stmt.query(params![checkpoint_id])?;
+        if let Some(row) = rows.next()? {
+            Ok(Some(SessionCheckpointRecord {
+                checkpoint_id: row.get(0)?,
+                run_id: row.get(1)?,
+                redacted_goal: row.get(2)?,
+                mode: row.get(3)?,
+                goal_revision: row.get::<_, i64>(4)? as u64,
+                verified_steps_json: row.get(5)?,
+                pending_step: row.get(6)?,
+                status: row.get(7)?,
+                updated_at: row.get(8)?,
+            }))
+        } else {
+            Ok(None)
+        }
+    }
+
     pub fn update_session_checkpoint_status(
         &self,
         checkpoint_id: &str,
@@ -1274,6 +1302,282 @@ impl LocalStore {
             params![undo_id],
         )?;
         Ok(())
+    }
+
+    // =========================================================================
+    // Advanced Local AI Intelligence: Hybrid RAG & Controlled Experience Storage
+    // =========================================================================
+
+    pub fn exec_batch_raw(&self, sql: &str) -> Result<(), StorageError> {
+        let conn = self.conn.lock().unwrap_or_else(|e| e.into_inner());
+        conn.execute_batch(sql)?;
+        Ok(())
+    }
+
+    pub fn rag_get_doc_sha(&self, doc_id: &str) -> Result<Option<String>, String> {
+        let conn = self.conn.lock().unwrap_or_else(|e| e.into_inner());
+        let mut stmt = conn
+            .prepare("SELECT sha256 FROM knowledge_docs WHERE doc_id = ?1")
+            .map_err(|e| e.to_string())?;
+        let mut rows = stmt.query(params![doc_id]).map_err(|e| e.to_string())?;
+        if let Some(r) = rows.next().map_err(|e| e.to_string())? {
+            Ok(Some(r.get(0).map_err(|e| e.to_string())?))
+        } else {
+            Ok(None)
+        }
+    }
+
+    pub fn rag_upsert_doc_with_chunks(
+        &self,
+        doc: &super::local_rag::KnowledgeDocument,
+        chunks: &[(String, String, Option<String>, String, Vec<u8>, bool)],
+    ) -> Result<(), String> {
+        let mut conn = self.conn.lock().unwrap_or_else(|e| e.into_inner());
+        let tx = conn.transaction().map_err(|e| e.to_string())?;
+        tx.execute(
+            "INSERT OR REPLACE INTO knowledge_docs
+             (doc_id, path, title, source_kind, app_family, sha256, modified_at, chunk_count, injection_flagged)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+            params![
+                doc.doc_id,
+                doc.path,
+                doc.title,
+                doc.source_kind,
+                doc.app_family,
+                doc.sha256,
+                doc.modified_at,
+                doc.chunk_count as i64,
+                if doc.injection_flagged { 1i64 } else { 0i64 },
+            ],
+        )
+        .map_err(|e| e.to_string())?;
+        tx.execute(
+            "DELETE FROM knowledge_chunks WHERE doc_id = ?1",
+            params![doc.doc_id],
+        )
+        .map_err(|e| e.to_string())?;
+        for (cid, loc, heading, text, emb, flagged) in chunks {
+            tx.execute(
+                "INSERT INTO knowledge_chunks
+                 (chunk_id, doc_id, location, heading, text, embedding_blob, injection_flagged)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+                params![
+                    cid,
+                    doc.doc_id,
+                    loc,
+                    heading,
+                    text,
+                    emb,
+                    if *flagged { 1i64 } else { 0i64 },
+                ],
+            )
+            .map_err(|e| e.to_string())?;
+        }
+        tx.commit().map_err(|e| e.to_string())
+    }
+
+    pub fn rag_load_all_chunks(
+        &self,
+        filter: &super::local_rag::RetrievalFilter,
+    ) -> Result<Vec<(super::local_rag::KnowledgeChunk, Vec<u8>)>, String> {
+        let conn = self.conn.lock().unwrap_or_else(|e| e.into_inner());
+        let mut stmt = conn
+            .prepare(
+                "SELECT c.chunk_id, c.doc_id, d.path, d.title, d.source_kind, d.app_family,
+                        c.location, c.text, c.heading, d.modified_at, c.injection_flagged, c.embedding_blob
+                 FROM knowledge_chunks c
+                 JOIN knowledge_docs d ON d.doc_id = c.doc_id
+                 LIMIT 2000",
+            )
+            .map_err(|e| e.to_string())?;
+        let now = Utc::now();
+        let rows = stmt
+            .query_map([], |r| {
+                Ok((
+                    super::local_rag::KnowledgeChunk {
+                        chunk_id: r.get(0)?,
+                        doc_id: r.get(1)?,
+                        source_path: r.get(2)?,
+                        source_title: r.get(3)?,
+                        source_kind: r.get(4)?,
+                        app_family: r.get(5)?,
+                        location: r.get(6)?,
+                        text: r.get(7)?,
+                        heading: r.get(8)?,
+                        modified_at: r.get(9)?,
+                        injection_flagged: r.get::<_, i64>(10)? != 0,
+                    },
+                    r.get::<_, Vec<u8>>(11)?,
+                ))
+            })
+            .map_err(|e| e.to_string())?;
+
+        let mut out = Vec::new();
+        for row in rows.flatten() {
+            let (chunk, emb) = row;
+            if !filter.include_flagged && chunk.injection_flagged {
+                continue;
+            }
+            if let Some(ref sk) = filter.source_kind {
+                if !chunk.source_kind.eq_ignore_ascii_case(sk) {
+                    continue;
+                }
+            }
+            if let Some(ref af) = filter.app_family {
+                if chunk
+                    .app_family
+                    .as_deref()
+                    .is_none_or(|c| !c.eq_ignore_ascii_case(af))
+                {
+                    continue;
+                }
+            }
+            if let Some(max_days) = filter.max_age_days {
+                if let Ok(dt) = chrono::DateTime::parse_from_rfc3339(&chunk.modified_at) {
+                    let age = now.signed_duration_since(dt.with_timezone(&Utc)).num_days();
+                    if age > max_days {
+                        continue;
+                    }
+                }
+            }
+            out.push((chunk, emb));
+        }
+        Ok(out)
+    }
+
+    pub fn rag_prune_missing_file_docs(
+        &self,
+        dir_prefix: &str,
+        live_paths: &std::collections::HashSet<String>,
+    ) -> Result<usize, String> {
+        let conn = self.conn.lock().unwrap_or_else(|e| e.into_inner());
+        let prefix_low = dir_prefix.to_lowercase();
+        let mut stmt = conn
+            .prepare("SELECT doc_id, path FROM knowledge_docs WHERE path NOT LIKE 'virtual://%'")
+            .map_err(|e| e.to_string())?;
+        let to_remove: Vec<String> = stmt
+            .query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))
+            .map_err(|e| e.to_string())?
+            .flatten()
+            .filter_map(|(id, p)| {
+                let p_low = p.to_lowercase();
+                if p_low.starts_with(&prefix_low) && !live_paths.contains(&p) {
+                    Some(id)
+                } else {
+                    None
+                }
+            })
+            .collect();
+        drop(stmt);
+        let mut removed = 0usize;
+        for id in to_remove {
+            let _ = conn.execute("DELETE FROM knowledge_chunks WHERE doc_id = ?1", params![id]);
+            removed += conn
+                .execute("DELETE FROM knowledge_docs WHERE doc_id = ?1", params![id])
+                .unwrap_or(0);
+        }
+        Ok(removed)
+    }
+
+    pub fn rag_stats(&self) -> Result<(usize, usize), String> {
+        let _ = super::local_rag::ensure_rag_tables(self);
+        let conn = self.conn.lock().unwrap_or_else(|e| e.into_inner());
+        let docs: i64 = conn
+            .query_row("SELECT COUNT(*) FROM knowledge_docs", [], |r| r.get(0))
+            .unwrap_or(0);
+        let chunks: i64 = conn
+            .query_row("SELECT COUNT(*) FROM knowledge_chunks", [], |r| r.get(0))
+            .unwrap_or(0);
+        Ok((docs.max(0) as usize, chunks.max(0) as usize))
+    }
+
+    pub fn rag_clear_all(&self) -> Result<usize, String> {
+        let _ = super::local_rag::ensure_rag_tables(self);
+        let conn = self.conn.lock().unwrap_or_else(|e| e.into_inner());
+        let _ = conn.execute("DELETE FROM knowledge_chunks", []);
+        let n = conn
+            .execute("DELETE FROM knowledge_docs", [])
+            .map_err(|e| e.to_string())?;
+        Ok(n)
+    }
+
+    pub fn insert_task_experience(
+        &self,
+        rec: &super::experience_loop::TaskExperienceRecord,
+    ) -> Result<(), String> {
+        let conn = self.conn.lock().unwrap_or_else(|e| e.into_inner());
+        conn.execute(
+            "INSERT OR REPLACE INTO task_experiences
+             (experience_id, run_id, redacted_request, task_kind, app_family, strategy,
+              verified_success, failure_kind, recovery_strategy, predicted_confidence,
+              duration_ms, actions_count, created_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)",
+            params![
+                rec.experience_id,
+                rec.run_id,
+                rec.redacted_request,
+                rec.task_kind,
+                rec.app_family,
+                rec.strategy,
+                if rec.verified_success { 1i64 } else { 0i64 },
+                rec.failure_kind,
+                rec.recovery_strategy,
+                rec.predicted_confidence as f64,
+                rec.duration_ms as i64,
+                rec.actions_count as i64,
+                rec.created_at,
+            ],
+        )
+        .map_err(|e| e.to_string())?;
+        // Keep bounded history of freshest 1000 experiences
+        let _ = conn.execute(
+            "DELETE FROM task_experiences WHERE experience_id NOT IN (
+                SELECT experience_id FROM task_experiences ORDER BY created_at DESC LIMIT 1000
+             )",
+            [],
+        );
+        Ok(())
+    }
+
+    pub fn list_task_experiences(
+        &self,
+        limit: usize,
+    ) -> Result<Vec<super::experience_loop::TaskExperienceRecord>, String> {
+        super::experience_loop::ensure_experience_tables(self)?;
+        let conn = self.conn.lock().unwrap_or_else(|e| e.into_inner());
+        let mut stmt = conn
+            .prepare(
+                "SELECT experience_id, run_id, redacted_request, task_kind, app_family, strategy,
+                        verified_success, failure_kind, recovery_strategy, predicted_confidence,
+                        duration_ms, actions_count, created_at
+                 FROM task_experiences
+                 ORDER BY created_at DESC LIMIT ?1",
+            )
+            .map_err(|e| e.to_string())?;
+        let rows = stmt
+            .query_map(params![limit as i64], |r| {
+                Ok(super::experience_loop::TaskExperienceRecord {
+                    experience_id: r.get(0)?,
+                    run_id: r.get(1)?,
+                    redacted_request: r.get(2)?,
+                    task_kind: r.get(3)?,
+                    app_family: r.get(4)?,
+                    strategy: r.get(5)?,
+                    verified_success: r.get::<_, i64>(6)? != 0,
+                    failure_kind: r.get(7)?,
+                    recovery_strategy: r.get(8)?,
+                    predicted_confidence: r.get::<_, f64>(9)? as f32,
+                    duration_ms: r.get::<_, i64>(10)? as u64,
+                    actions_count: r.get::<_, i64>(11)? as usize,
+                    created_at: r.get(12)?,
+                })
+            })
+            .map_err(|e| e.to_string())?;
+        let mut out = Vec::new();
+        for row in rows.flatten() {
+            out.push(row);
+        }
+        Ok(out)
     }
 }
 

@@ -1564,6 +1564,18 @@ impl ActionDispatcher {
 
         // 8. Live Target Re-Verification, Modal Check, Password/Auth Handoff & Editable Check (F7, F39, F43, F49)
         let live_before = self.actuator.current_target();
+        let movement = match &env.action {
+            TypedAction::PressShortcut { keys } => movement_hold(keys),
+            _ => None,
+        };
+        if movement.is_some() && !session.active_goal_snapshot().is_some_and(|goal|
+            movement_target_matches(&goal.current_instruction, &live_before)
+        ) {
+            return DispatchOutcome::Rejected {
+                code: RejectionCode::CrossAppSemanticHazard,
+                reason: "Movement requires the named game in the foreground with no active text field".into(),
+            };
+        }
         if env.action.is_mutating_desktop() {
             if let Some(outcome) = self.check_live_target_binding(env, &live_before) {
                 return outcome;
@@ -1738,7 +1750,14 @@ impl ActionDispatcher {
         );
 
         // 12. DISPATCH ONCE TO ACTUATOR
-        let dispatch_res = self.actuator.dispatch_desktop_action(&env.action, &live_before);
+        let dispatch_res = if let Some((vks, ms)) = movement.filter(|_| self.actuator.is_real_desktop()) {
+            super::automation::hold_movement_keys(&vks, ms, live_before.hwnd, live_before.pid, || {
+                expired() || env.cancellation.is_cancelled()
+                    || session.verify_live_revision(&env.run_id, env.goal_revision).is_err()
+            })
+        } else {
+            self.actuator.dispatch_desktop_action(&env.action, &live_before)
+        };
         super::uia_worker::invalidate_uia_snapshot_cache();
         *self.last_dispatch_at.lock().unwrap_or_else(|e| e.into_inner()) = Some(Instant::now());
 
@@ -2019,7 +2038,7 @@ impl ActionDispatcher {
             // Also block Ctrl+Z inside File Explorer unless explicitly undoing a verified NeuroNest action!
             TypedAction::PressShortcut { keys } => {
                 let k = keys.trim().to_lowercase().replace(' ', "");
-                if !is_valid_keyboard_chord(&k) {
+                if !is_valid_keyboard_chord(&k) && movement_hold(keys).is_none() {
                     return Some(DispatchOutcome::Rejected {
                         code: RejectionCode::InvalidCoordinateOrChord,
                         reason: format!(
@@ -3661,6 +3680,270 @@ pub fn verify_expected_outcome(
 
 /// Reject invented/invalid model keyboard chords (`ctrl+left_click`, `ctrl+scrollup`, `ctrl+alt+modi`,
 /// lone modifier `"ctrl"`, etc. — F51 / D016 / D055 / D078 / W023 / W037).
+/// Parse bounded single-key or simultaneous multi-key gameplay movement holds (`G106`, `G107`),
+/// such as `"hold:w:250"`, `"hold:w+d:300"`, `"hold:shift+w:350"`, `"hold:w+space:200"`, `"hold:up:180"`.
+/// Strictly forbids non-movement modifiers (`ctrl`, `alt`, `win`, `enter`) and enforces `50..=500` ms per step.
+pub(crate) fn movement_hold(keys: &str) -> Option<(Vec<u16>, u64)> {
+    let (chord_raw, duration) = keys.trim().strip_prefix("hold:")?.split_once(':')?;
+    if duration.contains(':') {
+        return None;
+    }
+    let ms = duration.parse::<u64>().ok()?;
+    if !(50..=500).contains(&ms) {
+        return None;
+    }
+    let parts: Vec<&str> = chord_raw.split('+').map(str::trim).filter(|s| !s.is_empty()).collect();
+    if parts.is_empty() || parts.len() > 3 {
+        return None;
+    }
+    let mut vks = Vec::with_capacity(parts.len());
+    let mut has_primary_move = false;
+    for p in parts {
+        let low = p.to_ascii_lowercase();
+        let vk = match low.as_str() {
+            "w" | "a" | "s" | "d" | "e" | "f" => {
+                has_primary_move = true;
+                low.as_bytes()[0].to_ascii_uppercase() as u16
+            }
+            "space" => {
+                has_primary_move = true;
+                0x20
+            }
+            "up" | "arrowup" => {
+                has_primary_move = true;
+                0x26
+            }
+            "left" | "arrowleft" => {
+                has_primary_move = true;
+                0x25
+            }
+            "down" | "arrowdown" => {
+                has_primary_move = true;
+                0x28
+            }
+            "right" | "arrowright" => {
+                has_primary_move = true;
+                0x27
+            }
+            "shift" => 0x10,
+            _ => return None,
+        };
+        if vks.contains(&vk) {
+            return None;
+        }
+        vks.push(vk);
+    }
+    has_primary_move.then_some((vks, ms))
+}
+
+/// Verify that the live foreground window is genuinely the named gameplay window (`G105`) —
+/// supporting multi-word titles & non-`"play"` movement instructions while strictly rejecting
+/// text editors, IDEs, browsers, terminals, mail/chat apps, and editable fields!
+fn movement_target_matches(goal: &str, target: &TargetIdentity) -> bool {
+    if target.editable
+        || target.is_password
+        || target.modal_active
+        || target.is_signin_or_auth
+        || target.hwnd == 0
+        || target.pid == 0
+        || target.url_origin.is_some()
+    {
+        return false;
+    }
+    let proc_low = target
+        .process_name
+        .trim()
+        .to_ascii_lowercase()
+        .trim_end_matches(".exe")
+        .to_string();
+    let title_low = target.window_title.trim().to_ascii_lowercase();
+    if title_low.is_empty() && proc_low.is_empty() {
+        return false;
+    }
+
+    // Hard denylist of productivity, editor, IDE, browser, shell, and chat surfaces so a document
+    // titled `"Orbit.txt - Notepad"` or `"Minecraft Notes - Word"` NEVER receives WASD holds!
+    let forbidden_procs = [
+        "notepad",
+        "wordpad",
+        "winword",
+        "excel",
+        "powerpnt",
+        "onenote",
+        "code",
+        "devenv",
+        "cursor",
+        "antigravity",
+        "cmd",
+        "powershell",
+        "pwsh",
+        "windowsterminal",
+        "explorer",
+        "chrome",
+        "msedge",
+        "firefox",
+        "brave",
+        "opera",
+        "vivaldi",
+        "outlook",
+        "olk",
+        "teams",
+        "slack",
+        "discord",
+        "whatsapp",
+        "telegram",
+        "spotify",
+        "vlc",
+        "systemsettings",
+        "neuronest",
+    ];
+    if !proc_low.is_empty() && forbidden_procs.iter().any(|f| proc_low == *f || proc_low.contains(f)) {
+        return false;
+    }
+    if [
+        " - notepad",
+        " - word",
+        " - visual studio",
+        " - google chrome",
+        " - microsoft edge",
+        " - brave",
+        " - mozilla firefox",
+        ".txt",
+        ".docx",
+        ".xlsx",
+        ".pdf",
+        ".md",
+        ".rs",
+        ".py",
+    ]
+    .iter()
+    .any(|suf| title_low.contains(suf))
+    {
+        return false;
+    }
+
+    let low = goal.to_ascii_lowercase();
+    let padded = format!(" {low}");
+    let raw_tail = padded
+        .split_once(" play ")
+        .map(|(_, r)| r)
+        .or_else(|| padded.split_once(" in ").map(|(_, r)| r))
+        .or_else(|| padded.split_once(" continue ").map(|(_, r)| r))
+        .or_else(|| padded.split_once(" open ").map(|(_, r)| r));
+    let Some(rest) = raw_tail else {
+        return false;
+    };
+    let cleaned = rest
+        .trim_start_matches("my ")
+        .trim_start_matches("the game ")
+        .trim_start_matches("game ");
+    // Extract up to 4 candidate game-title words before clause connectors or movement verbs
+    let mut title_words: Vec<&str> = Vec::new();
+    for raw_w in cleaned.split_whitespace() {
+        let w = raw_w.trim_matches(|c: char| !c.is_alphanumeric());
+        if w.is_empty() {
+            continue;
+        }
+        if matches!(
+            w,
+            "and"
+                | "then"
+                | "walk"
+                | "move"
+                | "jump"
+                | "sprint"
+                | "strafe"
+                | "turn"
+                | "look"
+                | "press"
+                | "hold"
+                | "for"
+                | "forward"
+                | "backward"
+                | "left"
+                | "right"
+        ) {
+            break;
+        }
+        title_words.push(w);
+        if title_words.len() >= 4 || raw_w.ends_with([',', '.', ';']) {
+            break;
+        }
+    }
+    let sig_words: Vec<&str> = title_words
+        .iter()
+        .copied()
+        .filter(|w| {
+            w.len() >= 3
+                && !matches!(
+                    *w,
+                    "the" | "game" | "this" | "that" | "music" | "video" | "videos" | "song" | "soundtrack"
+                )
+        })
+        .collect();
+    if sig_words.is_empty() {
+        return false;
+    }
+    let candidate_phrase = title_words.join(" ");
+    let win_tokens: Vec<&str> = title_low
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|w| !w.is_empty())
+        .collect();
+    let all_words_match = sig_words.iter().all(|sw| {
+        win_tokens.contains(sw) || (!proc_low.is_empty() && proc_low.contains(sw))
+    });
+    all_words_match && super::task_contract::is_game_request(&low, Some(&candidate_phrase))
+}
+
+#[test]
+fn movement_requires_a_named_foreground_target_and_bounded_duration() {
+    assert_eq!(movement_hold("hold:w:250"), Some((vec![87], 250)));
+    assert_eq!(movement_hold("hold:w+d:300"), Some((vec![87, 68], 300)));
+    assert_eq!(movement_hold("hold:shift+w+space:200"), Some((vec![0x10, 87, 0x20], 200)));
+    for bad in [
+        "hold:enter:80",
+        "hold:w:0",
+        "hold:d:501",
+        "hold:ctrl+a:200",
+        "hold:ctrl+w:200",
+        "hold:shift:200",
+        "hold:w+w:200",
+        "hold:w:50:40",
+    ] {
+        assert!(movement_hold(bad).is_none(), "expected None for {bad}");
+    }
+    let mut target = TargetIdentity {
+        hwnd: 10,
+        pid: 2,
+        window_title: "Orbit 1.2".into(),
+        ..Default::default()
+    };
+    assert!(movement_target_matches("Play Orbit and walk", &target));
+    assert!(!movement_target_matches("Play Other", &target));
+    assert!(!movement_target_matches("Play Orbit soundtrack", &target));
+    // Multi-word game title & non-"play" movement goal (`G104`, `G105`)
+    let multi_game = TargetIdentity {
+        hwnd: 11,
+        pid: 3,
+        process_name: "HollowKnight.exe".into(),
+        window_title: "Hollow Knight".into(),
+        ..Default::default()
+    };
+    assert!(movement_target_matches("Play Hollow Knight and jump", &multi_game));
+    assert!(movement_target_matches("Move forward in Hollow Knight", &multi_game));
+    // Same-word text editor window MUST NEVER pass movement target check (`G105`)
+    let editor_collision = TargetIdentity {
+        hwnd: 12,
+        pid: 4,
+        process_name: "Notepad.exe".into(),
+        window_title: "Orbit.txt - Notepad".into(),
+        ..Default::default()
+    };
+    assert!(!movement_target_matches("Play Orbit and walk", &editor_collision));
+    target.editable = true;
+    assert!(!movement_target_matches("Play Orbit", &target));
+}
+
 pub fn is_valid_keyboard_chord(chord_lower: &str) -> bool {
     let clean = chord_lower.trim();
     if clean.is_empty() {

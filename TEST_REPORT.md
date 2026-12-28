@@ -364,3 +364,18 @@ The final rerun explicitly requested Chrome and focused and named the dedicated 
 ## 2026-12-28 qualification from 89a326f
 
 The local command fixture improved from seven to eight passes out of eight. All ten Windows file checks passed through the assistant. Approval, planning and file recovery regressions were exercised separately. The legacy mouse takeover assertion remains unresolved. See the [qualification report](qa/qualification/REPORT.md) and [inventory](qa/qualification/matrix.csv).
+
+
+## 2026-12-28 | Assistant animation and responsiveness
+
+The assistant motion smoke passed in Chrome. A three-second idle sample used 68 draws and 153 ms of measured animation callbacks against 147 draws and 274 ms at ab6583d. These are browser samples, not system CPU measurements. The Windows folder fixture and 17 targeted Rust tests passed. See qa/assistant-motion/README.md.
+
+
+## 2026-12-28 | Voice routing
+
+Windows debug build passed after voice routing changes. Full live voice-to-desktop validation and parity comparisons have not been performed.
+
+
+## 2026-12-28 | Mail, task ordering and movement
+
+The Windows debug build passed. Thirteen selected library tests passed across task contracts, session splitting, movement validation, speech corrections, agent actions and streaming. All 17 integration checks passed across milestone4_accessibility, qualification_integrity and v6_core_invariants. A disposable Windows profile completed the folder-copy fixture in 275 ms with independent hash verification. No real mailbox, microphone or game session was tested. The movement tests check syntax and target eligibility, with no OS key injection.

@@ -61,3 +61,18 @@ The installed NSIS build completed 8 of 8 independent live checks. Workspace val
 ## 2026-12-28 qualification from 89a326f
 
 Windows debug build on main with local changes. The Rust reruns yielded 1,173 passed, one incompatible legacy assertion and 30 ignored. Ten typed file operations had independent filesystem evidence. The mixed seed benchmark scored 90/93. See the [qualification report](qa/qualification/REPORT.md) and [inventory](qa/qualification/matrix.csv).
+
+
+## 2026-12-28 | Assistant animation and responsiveness
+
+The frontend and Windows debug builds passed. All 17 targeted tests passed across milestone4_accessibility, qualification_integrity and v6_core_invariants. Chrome motion and polling checks passed. The isolated desktop folder copy completed in 215 ms with independent hash verification. No remaining llama-server or whisper-server processes.
+
+
+## 2026-12-28 | Voice routing
+
+Voice routing build passed. The continuous path now sends the complete corrected utterance to the standard executor and uses the updated generation after preemption. Live microphone and end-to-end mixed-command behavior remain unverified.
+
+
+## 2026-12-28 | Mail, task ordering and movement
+
+The Windows debug build passed. Thirteen selected library tests passed across task contracts, session splitting, movement validation, speech corrections, agent actions and streaming. All 17 integration checks passed across milestone4_accessibility, qualification_integrity and v6_core_invariants. A disposable Windows profile completed the folder-copy fixture in 275 ms with independent hash verification. No real mailbox, microphone or game session was tested. The movement tests check syntax and target eligibility, with no OS key injection.

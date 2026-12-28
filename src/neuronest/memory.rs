@@ -12,6 +12,52 @@ use sha2::{Digest, Sha256};
 use super::redact_sensitive_text;
 use super::storage::LocalStore;
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum MemoryLayer {
+    Immediate,
+    Working,
+    Episodic,
+    Semantic,
+    Procedural,
+    Personalized,
+}
+
+impl MemoryLayer {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Immediate => "immediate",
+            Self::Working => "working",
+            Self::Episodic => "episodic",
+            Self::Semantic => "semantic",
+            Self::Procedural => "procedural",
+            Self::Personalized => "personalized",
+        }
+    }
+
+    pub fn from_kind(kind: &str) -> Self {
+        match kind.trim().to_ascii_lowercase().as_str() {
+            "immediate" => Self::Immediate,
+            "working" | "scratchpad" => Self::Working,
+            "semantic" | "fact" | "knowledge" => Self::Semantic,
+            "procedural" | "workflow" | "skill" => Self::Procedural,
+            "personalized" | "preference" | "user_pref" => Self::Personalized,
+            _ => Self::Episodic,
+        }
+    }
+
+    pub fn retrieval_weight(self) -> f32 {
+        match self {
+            Self::Immediate => 1.40,
+            Self::Working => 1.30,
+            Self::Personalized => 1.25,
+            Self::Procedural => 1.20,
+            Self::Semantic => 1.10,
+            Self::Episodic => 1.00,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LongTermMemoryItem {
     pub id: String,
@@ -139,6 +185,7 @@ pub fn extract_keywords(text: &str) -> Vec<String> {
 }
 
 /// Persist a verified task outcome & learned UI path into SQLite long-term memory (redacted for privacy).
+/// Refuses secrets/credentials/tokens so sensitive data NEVER enters reusable memory (`Section 3`).
 pub fn record_task_learning(
     store: &LocalStore,
     kind: &str,
@@ -146,6 +193,11 @@ pub fn record_task_learning(
     summary: &str,
     step_log: &[String],
 ) {
+    if super::intelligence::contains_secret_or_token(goal)
+        || super::intelligence::contains_secret_or_token(summary)
+    {
+        return;
+    }
     let clean_goal = redact_sensitive_text(goal);
     let clean_summary = redact_sensitive_text(summary);
     let kws = extract_keywords(&format!("{clean_goal} {clean_summary}"));
@@ -255,7 +307,54 @@ pub fn clear_all_memories(store: &LocalStore) -> Result<usize, String> {
     store.clear_long_term_memories().map_err(|e| e.to_string())
 }
 
-/// Recall top `limit` relevant long-term memories from SQLite (< 1 ms) using token overlap + usage count.
+/// Record a typed six-layer memory entry respecting `private_session_mode`, secret refusal,
+/// and near-duplicate consolidation (`Section 3`).
+pub fn record_layered_memory(
+    store: &LocalStore,
+    layer: MemoryLayer,
+    topic: &str,
+    content: &str,
+    private_session_mode: bool,
+) -> Result<bool, String> {
+    if private_session_mode {
+        return Ok(false);
+    }
+    if super::intelligence::contains_secret_or_token(topic)
+        || super::intelligence::contains_secret_or_token(content)
+    {
+        return Err("Refused storing secret/credential inside reusable memory".to_string());
+    }
+    let clean_topic = redact_sensitive_text(topic);
+    let clean_content = redact_sensitive_text(content);
+    let kws = extract_keywords(&format!("{clean_topic} {clean_content}"));
+    if kws.is_empty() {
+        return Ok(false);
+    }
+    let mut h = Sha256::new();
+    h.update(layer.as_str().as_bytes());
+    h.update(b":");
+    h.update(kws.iter().take(6).cloned().collect::<Vec<_>>().join(" ").as_bytes());
+    let id = format!("mem_{}", &format!("{:x}", h.finalize())[..16]);
+    store
+        .upsert_long_term_memory(&id, layer.as_str(), &clean_topic, &clean_content, &kws.join(" "))
+        .map_err(|e| e.to_string())?;
+    Ok(true)
+}
+
+/// Selective forgetting by memory layer (`Section 3`), returning count removed.
+pub fn forget_memories_in_layer(store: &LocalStore, layer: MemoryLayer) -> Result<usize, String> {
+    let items = list_memories_for_ui(store, 200);
+    let mut removed = 0usize;
+    for item in items {
+        if MemoryLayer::from_kind(&item.kind) == layer && delete_memory(store, &item.id).unwrap_or(false) {
+            removed += 1;
+        }
+    }
+    Ok(removed)
+}
+
+/// Recall top `limit` relevant long-term memories across layers (< 1 ms) using layer-weighted
+/// token overlap, recency decay, and verified usage count (`Section 3`).
 pub fn recall_relevant_memories(
     store: &LocalStore,
     query: &str,
@@ -268,6 +367,7 @@ pub fn recall_relevant_memories(
     let Ok(all) = store.list_long_term_memories(200) else {
         return Vec::new();
     };
+    let now = chrono::Utc::now();
     let mut scored: Vec<(i64, LongTermMemoryItem)> = all
         .into_iter()
         .filter_map(|(id, kind, topic, content, keywords, success_count, updated_at)| {
@@ -275,13 +375,19 @@ pub fn recall_relevant_memories(
             let hits = q_tokens
                 .iter()
                 .filter(|qt| mem_tokens.contains(qt.as_str()))
-                .count() as i64;
-            if hits == 0 {
+                .count() as f32;
+            if hits <= 0.0 {
                 return None;
             }
-            let score = hits * 10 + success_count.min(5);
+            let age_days = chrono::DateTime::parse_from_rfc3339(&updated_at)
+                .ok()
+                .map(|dt| now.signed_duration_since(dt.with_timezone(&chrono::Utc)).num_days().max(0) as f32)
+                .unwrap_or(30.0);
+            let recency = 1.0 / (1.0 + age_days / 90.0);
+            let layer_w = MemoryLayer::from_kind(&kind).retrieval_weight();
+            let raw_score = (hits * 10.0 + (success_count.min(5) as f32)) * layer_w * (0.75 + 0.25 * recency);
             Some((
-                score,
+                (raw_score * 100.0) as i64,
                 LongTermMemoryItem {
                     id,
                     kind,

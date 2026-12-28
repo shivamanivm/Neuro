@@ -20,12 +20,15 @@ pub mod desktop_agent;
 pub mod dispatcher;
 pub mod documents;
 pub mod duplex;
+pub mod experience_loop;
 pub mod files;
+pub mod gameplay_loop;
 pub mod grounding;
 pub mod hardware;
 pub mod hybrid_router;
 pub mod intelligence;
 pub mod live_stream;
+pub mod local_rag;
 pub mod memory;
 pub mod models;
 pub mod nvidia;
@@ -42,6 +45,7 @@ pub mod task_contract;
 pub mod task_graph;
 pub mod telemetry_v6;
 pub mod temporal;
+pub mod tool_schema;
 pub mod uia_win32;
 pub mod uia_worker;
 pub mod verification;
@@ -307,6 +311,8 @@ impl NeuroNestEngine {
         models: Arc<ModelManager>,
     ) -> Result<Self, String> {
         let settings = store.load_settings().unwrap_or_default();
+        custom_cursor::set_action_speed_mode(&settings.action_speed);
+        automation::set_physical_keyboard_takeover_enabled(settings.pause_on_mouse_move);
         let _ = store.prune_expired(settings.retention_days);
         let hardware = Arc::new(HardwareManager::detect());
         let nvidia = Arc::new(nvidia::NvidiaClient::new());
@@ -438,14 +444,43 @@ impl NeuroNestEngine {
         self.last_screenshots_count.load(Ordering::SeqCst)
     }
 
-    /// Check whether physical user mouse movement diverged beyond the configured tremor deadband.
-    /// Respects dual-cursor independence (`pause_on_mouse_move = false` by default): touching the
-    /// built-in laptop cursor NEVER interrupts or pauses the autonomous AI Cursor!
+    /// Check whether physical user mouse movement diverged beyond the configured tremor deadband
+    /// OR the user physically typed on the keyboard (`G006`, `G126`).
+    /// `pause_on_mouse_move = true` by default so manual user input always takes priority over AI
+    /// control; users may disable `pause_on_mouse_move` to opt into concurrent dual-cursor mode.
     pub fn check_physical_mouse_takeover(&self) -> bool {
         if !self.get_settings().pause_on_mouse_move {
             return false;
         }
+        if self.check_physical_keyboard_takeover() {
+            return true;
+        }
         self.check_physical_mouse_takeover_inner()
+    }
+
+    /// Detect genuine physical hardware keystrokes during active execution (`G006`) and yield
+    /// immediately before synthetic typing can interleave with user typing.
+    pub fn check_physical_keyboard_takeover(&self) -> bool {
+        if !self.get_settings().pause_on_mouse_move
+            || !self.task_running.load(Ordering::SeqCst)
+            || self.paused.load(Ordering::SeqCst)
+        {
+            return false;
+        }
+        if automation::poll_physical_keyboard_takeover() {
+            self.paused.store(true, Ordering::SeqCst);
+            self.dispatcher.release_held_modifiers();
+            overlay_bridge::clear_overlay();
+            self.update_status(|st| {
+                st.state = AssistantState::Paused;
+                st.status_message =
+                    "Paused (physical keyboard takeover) — choose Resume, Redirect, or Stop"
+                        .to_string();
+                st.current_action_summary = st.status_message.clone();
+            });
+            return true;
+        }
+        false
     }
 
     /// Async 40 ms physical mouse-takeover monitor for `tokio::select!` during in-flight LLM calls:
@@ -822,6 +857,57 @@ impl NeuroNestEngine {
         self.store.delete_user_preference(pref_key).map_err(|e| e.to_string())
     }
 
+    /// Resume an interrupted or turn-limited `SessionCheckpointRecord` explicitly approved by the user (`G061`),
+    /// preserving already-verified steps without repeating them and executing only the pending steps.
+    pub async fn resume_session_checkpoint(&self, checkpoint_id: &str) -> Result<TaskRecord, String> {
+        let cp = self
+            .store
+            .get_session_checkpoint(checkpoint_id)
+            .map_err(|e| e.to_string())?
+            .ok_or_else(|| format!("Checkpoint '{checkpoint_id}' was not found"))?;
+        if cp.status != "pending_user_resume" {
+            return Err(format!(
+                "Checkpoint '{checkpoint_id}' is '{}' and cannot be resumed again",
+                cp.status
+            ));
+        }
+        let pending_trimmed = cp.pending_step.trim();
+        if pending_trimmed.is_empty() {
+            let _ = self
+                .store
+                .update_session_checkpoint_status(checkpoint_id, "completed");
+            return Err("Checkpoint has no remaining pending steps".to_string());
+        }
+        let _ = self
+            .store
+            .update_session_checkpoint_status(checkpoint_id, "resuming");
+
+        let completed_list: Vec<String> =
+            serde_json::from_str(&cp.verified_steps_json).unwrap_or_default();
+        let resume_instruction = if completed_list.is_empty() {
+            pending_trimmed.to_string()
+        } else {
+            format!(
+                "{pending_trimmed} (Context from resumed task '{}': already completed [{}] — verify current window/file state first and do NOT repeat completed steps)",
+                cp.redacted_goal,
+                completed_list.join("; ")
+            )
+        };
+
+        let rec = self.execute_instruction(resume_instruction).await?;
+        let next_status = if rec.status == "completed" {
+            "completed"
+        } else if rec.status == "cancelled" {
+            "dismissed"
+        } else {
+            "pending_user_resume"
+        };
+        let _ = self
+            .store
+            .update_session_checkpoint_status(checkpoint_id, next_status);
+        Ok(rec)
+    }
+
     pub fn list_uncertain_operations(&self) -> Vec<storage::OperationJournalRecord> {
         self.store.list_uncertain_operations().unwrap_or_default()
     }
@@ -861,6 +947,8 @@ impl NeuroNestEngine {
     pub fn save_settings(&self, next: AppSettings) -> Result<(), String> {
         let _ = self.store.prune_expired(next.retention_days);
         self.store.save_settings(&next).map_err(|e| e.to_string())?;
+        custom_cursor::set_action_speed_mode(&next.action_speed);
+        automation::set_physical_keyboard_takeover_enabled(next.pause_on_mouse_move);
         let mode = InteractionMode::from_str_lossy(&next.interaction_mode);
         *self.settings.lock().unwrap_or_else(|e| e.into_inner()) = next;
         self.update_status(|st| st.mode = mode);
@@ -1543,7 +1631,7 @@ impl NeuroNestEngine {
             summary,
             RiskLevel::High,
             summary,
-            "Prepared draft is ready — say \"send\" / \"yes\" or click Confirm to send, or say \"cancel\" to keep unsent.",
+            "Prepared draft is ready — review the target and click Confirm to proceed, or click Deny (or say \"cancel\") to keep unsent.",
         );
         let ui = bound.to_pending_ui();
         self.pending_actions
@@ -1570,8 +1658,8 @@ impl NeuroNestEngine {
             st.pending_confirmation = Some(ui.clone());
             st.mic_active = mic_live;
             st.continuous_listening_active = cont_live;
-            st.reply = format!("{summary} — say \"send\" or click Confirm.");
-            st.status_message = "Ready to send — say \"send\" / \"yes\" or \"cancel\"".to_string();
+            st.reply = format!("{summary} — review and click Confirm or Deny.");
+            st.status_message = "Review action — click Confirm to proceed or Deny to cancel".to_string();
             st.current_action_summary = st.status_message.clone();
         });
         ui
@@ -1702,6 +1790,7 @@ impl NeuroNestEngine {
     pub fn resume(&self) {
         *self.expected_cursor.lock().unwrap_or_else(|e| e.into_inner()) =
             automation::get_cursor_pos();
+        automation::arm_physical_keyboard_takeover();
         self.paused.store(false, Ordering::SeqCst);
         self.update_status(|st| {
             st.state = AssistantState::Executing;
@@ -1786,12 +1875,24 @@ impl NeuroNestEngine {
         }
 
         // 0. Sub-millisecond Self-Correction & Phonetic Target Repair (< 2 ms, zero network)
-        let open_wins = if self.dispatcher.actuator().is_real_desktop() {
+        // Skip command-level self-correction when inserting an explicit literal dictation payload (`G035`)!
+        let is_literal_dictation_payload =
+            raw_trimmed.starts_with("Insert the exact literal text:");
+        let open_wins = if !is_literal_dictation_payload && self.dispatcher.actuator().is_real_desktop() {
             automation::list_open_windows()
         } else {
             Vec::new()
         };
-        let correction = self_correct::analyze_and_correct(&raw_trimmed, &self.apps, &open_wins);
+        let correction = if is_literal_dictation_payload {
+            self_correct::SelfCorrectionResult {
+                corrected: raw_trimmed.clone(),
+                was_modified: false,
+                repairs: Vec::new(),
+                elapsed_us: 0,
+            }
+        } else {
+            self_correct::analyze_and_correct(&raw_trimmed, &self.apps, &open_wins)
+        };
         let trimmed = correction.corrected;
         if correction.was_modified && !correction.repairs.is_empty() {
             let note = format!(
@@ -2407,6 +2508,9 @@ impl NeuroNestEngine {
         };
 
         let active_run = self.session.start_run(task_id.clone(), &instruction, user_mode_cap);
+        *self.expected_cursor.lock().unwrap_or_else(|e| e.into_inner()) =
+            automation::get_cursor_pos();
+        automation::arm_physical_keyboard_takeover();
         telemetry_v6::begin_run(&task_id, 1, &instruction);
         automation::open_input_stop_gate();
         if hold_final_commit {
@@ -2608,7 +2712,7 @@ impl NeuroNestEngine {
             AssistantState::Unverified => "Unverified — could not confirm final state",
             AssistantState::WaitingAnswer => "Waiting for your answer to continue",
             AssistantState::WaitingForApp => "Waiting for application to respond",
-            AssistantState::WaitingConfirmation => "Ready to send — say \"send\" / \"yes\" or click Confirm",
+            AssistantState::WaitingConfirmation => "Review action — click Confirm to proceed or Deny to cancel",
             AssistantState::Cancelled => "Stopped by user",
             AssistantState::VisionModelRequired => "Vision model required — open Local Models",
             AssistantState::AiModelRequired => "AI model required — open Local Models",

@@ -136,3 +136,18 @@ See TEST_REPORT.md for timings and the independently observed outcomes.
 ## 2026-12-28 qualification from 89a326f
 
 Incomplete. Local folder operations, verification, confirmation and accessibility controls were updated. Eight of the 693 inventory rows have scoped desktop evidence. No direct Skydive comparison has been completed. See the [qualification report](qa/qualification/REPORT.md) and [inventory](qa/qualification/matrix.csv).
+
+
+## 2026-12-28 | Assistant animation and responsiveness
+
+The local desktop build adds diamond armor, a completion salute, reduced motion, adaptive rendering and on-demand dashboard telemetry. See qa/assistant-motion for measurements and limitations.
+
+
+## 2026-12-28 | Voice routing
+
+Voice routing now preserves complete final commands and fixes a preemption queue error. Real microphone performance and task completion still require validation.
+
+
+## 2026-12-28 | Mail, task ordering and movement
+
+The planner now handles explicit before/after dependencies, keeps later checklist steps and distinguishes mail and installed game goals. Mail uses the desktop agent and existing sign-in. Sending still requires confirmation. Movement is bounded and depends on the visible scene. No live game or mailbox benchmark has been completed.

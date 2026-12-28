@@ -221,7 +221,8 @@ pub fn process_basename_from_pid(pid: u32) -> String {
 
 /// Check whether a window (via its `process_name` OR `title`) belongs to `app_query`.
 /// Solves apps like Spotify whose window title changes to `"<Artist> - <Song>"` while its
-/// process remains `"Spotify.exe"`!
+/// process remains `"Spotify.exe"` — and strictly protects Windows `"Settings"` from colliding
+/// with unrelated IDE/browser tabs like `"Antigravity IDE - Codex Settings"` or `neuronest.exe`!
 pub fn window_matches_app_identity(process_name: &str, title: &str, app_query: &str) -> bool {
     let q = app_query.trim().to_lowercase();
     if q.is_empty() {
@@ -233,13 +234,31 @@ pub fn window_matches_app_identity(process_name: &str, title: &str, app_query: &
         .trim_end_matches(".exe")
         .to_string();
     let title_low = title.trim().to_lowercase();
+
+    // Never match NeuroNest's own host windows as an external target application unless explicitly queried
+    if proc_stem == "neuronest" && !q.contains("neuronest") {
+        return false;
+    }
+
+    // Strict Windows Settings disambiguation: prevent "Open Settings" / "Maximize Settings"
+    // from hijacking IDE or browser windows whose titles merely contain "Settings" (e.g. "Codex Settings").
+    if matches!(
+        q.as_str(),
+        "settings" | "windows settings" | "system settings" | "pc settings"
+    ) {
+        return proc_stem == "systemsettings"
+            || (proc_stem == "applicationframehost"
+                && (title_low == "settings" || title_low.starts_with("settings -")))
+            || (proc_stem.is_empty() && title_low == "settings");
+    }
+
     let tokens: Vec<&str> = q
         .split(|c: char| !c.is_alphanumeric())
         .filter(|w| w.len() >= 3 && *w != "microsoft" && *w != "windows" && *w != "google")
         .collect();
 
     if !proc_stem.is_empty() {
-        if proc_stem == q || proc_stem.contains(&q) || q.contains(&proc_stem) {
+        if proc_stem == q || proc_stem.contains(&q) || (proc_stem.len() >= 4 && q.contains(&proc_stem)) {
             return true;
         }
         if !tokens.is_empty()
@@ -291,15 +310,33 @@ pub fn focus_window_by_query(query: &str) -> Result<String, String> {
         .filter(|w| w.len() >= 3 && *w != "microsoft" && *w != "windows" && *w != "google")
         .collect();
 
+    let is_windows_settings_query = matches!(
+        q.as_str(),
+        "settings" | "windows settings" | "system settings" | "pc settings"
+    );
+
     let best = wins
         .iter()
         .filter_map(|w| {
+            if super::overlay_bridge::is_neuronest_hwnd(w.hwnd) {
+                return None;
+            }
             let low = w.title.to_lowercase();
             let proc_stem = w
                 .process_name
                 .to_lowercase()
                 .trim_end_matches(".exe")
                 .to_string();
+            if proc_stem == "neuronest" && !q.contains("neuronest") {
+                return None;
+            }
+            if is_windows_settings_query {
+                let is_real_settings = proc_stem == "systemsettings"
+                    || (proc_stem == "applicationframehost"
+                        && (low == "settings" || low.starts_with("settings -")))
+                    || (proc_stem.is_empty() && low == "settings");
+                return is_real_settings.then(|| (w.hwnd, w.pid, w.title.clone(), 1000));
+            }
             let mut score = 0i32;
             if low == q {
                 score = 1000;
@@ -1909,22 +1946,171 @@ fn clipboard_has_non_plain_text_formats() -> bool {
     }
 }
 
-/// Clipboard-free Unicode text injection via chunked `KEYEVENTF_UNICODE` checking Stop gate
-/// and foreground focus between chunks so non-text/rich clipboards are NEVER disturbed (`CLIP-01`).
+/// Synthetic `SendInput` tag stamped on NeuroNest keyboard events (`"NEUR"`) so physical human
+/// keystrokes are distinguishable from synthetic automation keystrokes (`G006`).
+pub const NEURONEST_INPUT_EXTRA_INFO: usize = 0x4E45_5552;
+
+static PHYSICAL_KEY_SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+static PHYSICAL_KEY_BASELINE: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+static PHYSICAL_KEY_TAKEOVER_ENABLED: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(true);
+
+/// Enable or disable physical keyboard takeover interruption (mirrors user takeover preference).
+pub fn set_physical_keyboard_takeover_enabled(enabled: bool) {
+    PHYSICAL_KEY_TAKEOVER_ENABLED.store(enabled, std::sync::atomic::Ordering::SeqCst);
+    if enabled {
+        ensure_physical_keyboard_hook_started();
+    }
+}
+
+/// Reset the baseline physical keyboard counter at task start or resume so prior human typing
+/// never falsely pauses a newly started or resumed run (`G006`).
+pub fn arm_physical_keyboard_takeover() {
+    ensure_physical_keyboard_hook_started();
+    let cur = PHYSICAL_KEY_SEQ.load(std::sync::atomic::Ordering::SeqCst);
+    PHYSICAL_KEY_BASELINE.store(cur, std::sync::atomic::Ordering::SeqCst);
+}
+
+/// Returns `true` (and advances baseline) if the user physically pressed a non-Escape hardware key
+/// outside NeuroNest's own UI since the active run was armed (`G006`).
+pub fn poll_physical_keyboard_takeover() -> bool {
+    if !PHYSICAL_KEY_TAKEOVER_ENABLED.load(std::sync::atomic::Ordering::SeqCst) {
+        return false;
+    }
+    let cur = PHYSICAL_KEY_SEQ.load(std::sync::atomic::Ordering::SeqCst);
+    let base = PHYSICAL_KEY_BASELINE.load(std::sync::atomic::Ordering::SeqCst);
+    if cur > base {
+        PHYSICAL_KEY_BASELINE.store(cur, std::sync::atomic::Ordering::SeqCst);
+        return true;
+    }
+    false
+}
+
+fn has_pending_physical_keyboard_takeover() -> bool {
+    PHYSICAL_KEY_TAKEOVER_ENABLED.load(std::sync::atomic::Ordering::SeqCst)
+        && PHYSICAL_KEY_SEQ.load(std::sync::atomic::Ordering::SeqCst)
+            > PHYSICAL_KEY_BASELINE.load(std::sync::atomic::Ordering::SeqCst)
+}
+
+/// Deterministic test hook simulating one physical non-injected hardware keystroke (`G006`).
+pub fn record_simulated_physical_keystroke_for_test() {
+    PHYSICAL_KEY_SEQ.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+}
+
+fn ensure_physical_keyboard_hook_started() {
+    #[cfg(target_os = "windows")]
+    {
+        static HOOK_ONCE: std::sync::OnceLock<()> = std::sync::OnceLock::new();
+        HOOK_ONCE.get_or_init(|| {
+            let _ = std::thread::Builder::new()
+                .name("neuronest-phys-kbd-watch".to_string())
+                .spawn(|| unsafe {
+                    #[repr(C)]
+                    struct KbdLlHookStruct {
+                        vk_code: u32,
+                        scan_code: u32,
+                        flags: u32,
+                        time: u32,
+                        dw_extra_info: usize,
+                    }
+                    #[repr(C)]
+                    struct WinMsg {
+                        hwnd: isize,
+                        message: u32,
+                        wparam: usize,
+                        lparam: isize,
+                        time: u32,
+                        pt_x: i32,
+                        pt_y: i32,
+                    }
+                    type HookProc = unsafe extern "system" fn(i32, usize, isize) -> isize;
+                    #[link(name = "user32")]
+                    unsafe extern "system" {
+                        fn SetWindowsHookExW(
+                            id_hook: i32,
+                            lpfn: HookProc,
+                            hmod: isize,
+                            dw_thread_id: u32,
+                        ) -> isize;
+                        fn CallNextHookEx(
+                            hhk: isize,
+                            n_code: i32,
+                            wparam: usize,
+                            lparam: isize,
+                        ) -> isize;
+                        fn GetMessageW(
+                            msg: *mut WinMsg,
+                            hwnd: isize,
+                            min: u32,
+                            max: u32,
+                        ) -> i32;
+                    }
+                    const WH_KEYBOARD_LL: i32 = 13;
+                    const WM_KEYDOWN: usize = 0x0100;
+                    const WM_SYSKEYDOWN: usize = 0x0104;
+                    const LLKHF_INJECTED: u32 = 0x0010;
+                    const LLKHF_LOWER_IL_INJECTED: u32 = 0x0002;
+                    const VK_ESCAPE_U32: u32 = 0x1B;
+
+                    unsafe extern "system" fn ll_kbd_proc(
+                        n_code: i32,
+                        wparam: usize,
+                        lparam: isize,
+                    ) -> isize {
+                        if n_code >= 0 && (wparam == WM_KEYDOWN || wparam == WM_SYSKEYDOWN) && lparam != 0 {
+                            let kb = unsafe { &*(lparam as *const KbdLlHookStruct) };
+                            let injected = (kb.flags & (LLKHF_INJECTED | LLKHF_LOWER_IL_INJECTED)) != 0
+                                || kb.dw_extra_info == NEURONEST_INPUT_EXTRA_INFO;
+                            if !injected && kb.vk_code != VK_ESCAPE_U32 {
+                                let fg_is_neuro = get_foreground_window_info()
+                                    .map(|(h, _, _)| super::overlay_bridge::is_neuronest_hwnd(h))
+                                    .unwrap_or(false);
+                                if !fg_is_neuro {
+                                    PHYSICAL_KEY_SEQ
+                                        .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                                }
+                            }
+                        }
+                        unsafe { CallNextHookEx(0, n_code, wparam, lparam) }
+                    }
+
+                    let hook = SetWindowsHookExW(WH_KEYBOARD_LL, ll_kbd_proc, 0, 0);
+                    if hook != 0 {
+                        let mut msg: WinMsg = std::mem::zeroed();
+                        while GetMessageW(&mut msg, 0, 0, 0) > 0 {}
+                    }
+                });
+        });
+    }
+}
+
+/// Per-character keystroke cadence scaled by `AppSettings.action_speed` (`Fast`, `Balanced`, `Slow`; `G013`).
+pub fn typing_char_delays_ms() -> (u64, u64, u64) {
+    match super::custom_cursor::action_speed_mode() {
+        super::custom_cursor::ActionSpeedMode::Fast => (2, 10, 8),
+        super::custom_cursor::ActionSpeedMode::Balanced => (6, 24, 16),
+        super::custom_cursor::ActionSpeedMode::Slow => (22, 46, 34),
+    }
+}
+
+/// Clipboard-free Unicode text injection via chunked `KEYEVENTF_UNICODE` checking Stop gate,
+/// physical keyboard takeover (`G006`), and foreground focus between chunks so non-text/rich
+/// clipboards are NEVER disturbed (`CLIP-01`).
 #[cfg(target_os = "windows")]
 fn send_win32_unicode_text_safe(text: &str) -> Result<usize, String> {
     use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
         INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP, KEYEVENTF_UNICODE, SendInput,
     };
     let initial_fg = get_foreground_window_info().map(|(h, _, _)| h);
+    let (_, _, chunk_delay_ms) = typing_char_delays_ms();
     let mut chars_sent = 0usize;
     let mut chunk: Vec<INPUT> = Vec::with_capacity(64);
 
     for ch in text.chars() {
-        if is_input_stop_gate_closed() {
+        if is_input_stop_gate_closed() || has_pending_physical_keyboard_takeover() {
             release_all_held_input_state();
             return Err(format!(
-                "Typing interrupted cleanly by Stop after {chars_sent} char(s)"
+                "Typing interrupted cleanly after {chars_sent} char(s) (Stop or physical keyboard takeover)"
             ));
         }
         if ch == '\r' {
@@ -1934,7 +2120,13 @@ fn send_win32_unicode_text_safe(text: &str) -> Result<usize, String> {
             chunk.push(INPUT {
                 r#type: INPUT_KEYBOARD,
                 Anonymous: INPUT_0 {
-                    ki: KEYBDINPUT { wVk: 0x0D, wScan: 0, dwFlags: 0, time: 0, dwExtraInfo: 0 },
+                    ki: KEYBDINPUT {
+                        wVk: 0x0D,
+                        wScan: 0,
+                        dwFlags: 0,
+                        time: 0,
+                        dwExtraInfo: NEURONEST_INPUT_EXTRA_INFO,
+                    },
                 },
             });
             chunk.push(INPUT {
@@ -1945,7 +2137,7 @@ fn send_win32_unicode_text_safe(text: &str) -> Result<usize, String> {
                         wScan: 0,
                         dwFlags: KEYEVENTF_KEYUP,
                         time: 0,
-                        dwExtraInfo: 0,
+                        dwExtraInfo: NEURONEST_INPUT_EXTRA_INFO,
                     },
                 },
             });
@@ -1960,7 +2152,7 @@ fn send_win32_unicode_text_safe(text: &str) -> Result<usize, String> {
                             wScan: code_unit,
                             dwFlags: KEYEVENTF_UNICODE,
                             time: 0,
-                            dwExtraInfo: 0,
+                            dwExtraInfo: NEURONEST_INPUT_EXTRA_INFO,
                         },
                     },
                 });
@@ -1972,7 +2164,7 @@ fn send_win32_unicode_text_safe(text: &str) -> Result<usize, String> {
                             wScan: code_unit,
                             dwFlags: KEYEVENTF_UNICODE | KEYEVENTF_KEYUP,
                             time: 0,
-                            dwExtraInfo: 0,
+                            dwExtraInfo: NEURONEST_INPUT_EXTRA_INFO,
                         },
                     },
                 });
@@ -1980,6 +2172,12 @@ fn send_win32_unicode_text_safe(text: &str) -> Result<usize, String> {
         }
         chars_sent += 1;
         if chunk.len() >= 8 {
+            if has_pending_physical_keyboard_takeover() {
+                release_all_held_input_state();
+                return Err(format!(
+                    "Typing paused for physical keyboard takeover after {chars_sent} char(s)"
+                ));
+            }
             if let (Some(init_h), Some((cur_h, _, _))) = (initial_fg, get_foreground_window_info()) {
                 if init_h != 0 && cur_h != 0 && cur_h != init_h {
                     return Err(format!(
@@ -1995,11 +2193,14 @@ fn send_win32_unicode_text_safe(text: &str) -> Result<usize, String> {
                 return Err("Windows accepted only part of a Unicode input batch".into());
             }
             chunk.clear();
-            std::thread::sleep(std::time::Duration::from_millis(16));
+            std::thread::sleep(std::time::Duration::from_millis(chunk_delay_ms));
         }
     }
     if !chunk.is_empty() {
-        if is_input_stop_gate_closed() || initial_fg != get_foreground_window_info().map(|(h, _, _)| h) {
+        if is_input_stop_gate_closed()
+            || has_pending_physical_keyboard_takeover()
+            || initial_fg != get_foreground_window_info().map(|(h, _, _)| h)
+        {
             return Err("Typing stopped before the final Unicode input batch".into());
         }
         super::telemetry_v6::record_os_input_dispatched("unicode_chunk");
@@ -2125,7 +2326,7 @@ fn send_win32_ctrl_v() -> Result<(), String> {
                     wScan: 0,
                     dwFlags: if up { KEYEVENTF_KEYUP } else { 0 },
                     time: 0,
-                    dwExtraInfo: 0,
+                    dwExtraInfo: NEURONEST_INPUT_EXTRA_INFO,
                 },
             },
         };
@@ -2454,6 +2655,7 @@ pub fn type_text_native(text: &str) -> Result<Value, String> {
         const VK_CONTROL: u16 = 0x11;
         const VK_MENU: u16 = 0x12;
 
+        let (ascii_delay_ms, unicode_delay_ms, _) = typing_char_delays_ms();
         let mk_vk = |vk: u16, up: bool| INPUT {
             r#type: INPUT_KEYBOARD,
             Anonymous: INPUT_0 {
@@ -2462,13 +2664,19 @@ pub fn type_text_native(text: &str) -> Result<Value, String> {
                     wScan: 0,
                     dwFlags: if up { KEYEVENTF_KEYUP } else { 0 },
                     time: 0,
-                    dwExtraInfo: 0,
+                    dwExtraInfo: NEURONEST_INPUT_EXTRA_INFO,
                 },
             },
         };
 
         let mut chars_sent = 0usize;
         for ch in text.chars() {
+            if is_input_stop_gate_closed() || has_pending_physical_keyboard_takeover() {
+                release_all_modifier_keys();
+                return Err(format!(
+                    "Typing interrupted cleanly after {chars_sent} char(s) (Stop or physical keyboard takeover)"
+                ));
+            }
             if ch == '\r' {
                 continue;
             }
@@ -2533,7 +2741,7 @@ pub fn type_text_native(text: &str) -> Result<Value, String> {
                     return Err(format!("Win32 SendInput failed at char {chars_sent}"));
                 }
                 chars_sent += 1;
-                std::thread::sleep(std::time::Duration::from_millis(6));
+                std::thread::sleep(std::time::Duration::from_millis(ascii_delay_ms));
             } else {
                 // Non-ASCII Unicode fallback (emojis, non-Latin scripts) via KEYEVENTF_UNICODE
                 let mut buf = [0u16; 2];
@@ -2546,7 +2754,7 @@ pub fn type_text_native(text: &str) -> Result<Value, String> {
                                 wScan: unit,
                                 dwFlags: KEYEVENTF_UNICODE,
                                 time: 0,
-                                dwExtraInfo: 0,
+                                dwExtraInfo: NEURONEST_INPUT_EXTRA_INFO,
                             },
                         },
                     };
@@ -2558,7 +2766,7 @@ pub fn type_text_native(text: &str) -> Result<Value, String> {
                                 wScan: unit,
                                 dwFlags: KEYEVENTF_UNICODE | KEYEVENTF_KEYUP,
                                 time: 0,
-                                dwExtraInfo: 0,
+                                dwExtraInfo: NEURONEST_INPUT_EXTRA_INFO,
                             },
                         },
                     };
@@ -2569,7 +2777,7 @@ pub fn type_text_native(text: &str) -> Result<Value, String> {
                     if sent != 2 {
                         return Err(format!("Win32 Unicode SendInput failed at char {chars_sent}"));
                     }
-                    std::thread::sleep(std::time::Duration::from_millis(24));
+                    std::thread::sleep(std::time::Duration::from_millis(unicode_delay_ms));
                 }
                 chars_sent += 1;
             }
@@ -2645,7 +2853,7 @@ pub fn release_all_modifier_keys() {
                         wScan: 0,
                         dwFlags: KEYEVENTF_KEYUP,
                         time: 0,
-                        dwExtraInfo: 0,
+                        dwExtraInfo: NEURONEST_INPUT_EXTRA_INFO,
                     },
                 },
             })
@@ -2675,7 +2883,7 @@ fn send_win32_vk(vk: u16) -> Result<Value, String> {
                 wScan: scan,
                 dwFlags: 0,
                 time: 0,
-                dwExtraInfo: 0,
+                dwExtraInfo: NEURONEST_INPUT_EXTRA_INFO,
             },
         },
     };
@@ -2687,7 +2895,7 @@ fn send_win32_vk(vk: u16) -> Result<Value, String> {
                 wScan: scan,
                 dwFlags: KEYEVENTF_KEYUP,
                 time: 0,
-                dwExtraInfo: 0,
+                dwExtraInfo: NEURONEST_INPUT_EXTRA_INFO,
             },
         },
     };
@@ -2698,6 +2906,139 @@ fn send_win32_vk(vk: u16) -> Result<Value, String> {
     } else {
         Err(format!("SendInput failed for virtual key 0x{vk:02X}"))
     }
+}
+
+/// Hold one or more movement keys simultaneously with RAII release on Stop, focus loss, or
+/// physical keyboard takeover, returning measured key-down/up timing (`G106`, `G107`).
+pub(super) fn hold_movement_keys(
+    vks: &[u16],
+    ms: u64,
+    hwnd: isize,
+    pid: u32,
+    cancelled: impl Fn() -> bool,
+) -> Result<String, String> {
+    #[cfg(not(target_os = "windows"))]
+    {
+        let _ = (vks, ms, hwnd, pid, cancelled);
+        Err("Movement holds require Windows".into())
+    }
+    #[cfg(target_os = "windows")]
+    {
+        use std::time::{Duration, Instant};
+        use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
+            GetAsyncKeyState, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_EXTENDEDKEY,
+            KEYEVENTF_KEYUP, MapVirtualKeyW, SendInput,
+        };
+
+        if vks.is_empty() {
+            return Err("No movement key specified".into());
+        }
+
+        struct HeldChord(Vec<u16>);
+        impl HeldChord {
+            fn send_key(vk: u16, up: bool) -> bool {
+                let ext = if matches!(vk, 0x25..=0x28) {
+                    KEYEVENTF_EXTENDEDKEY
+                } else {
+                    0
+                };
+                let flags = ext | if up { KEYEVENTF_KEYUP } else { 0 };
+                let input = INPUT {
+                    r#type: INPUT_KEYBOARD,
+                    Anonymous: INPUT_0 {
+                        ki: KEYBDINPUT {
+                            wVk: vk,
+                            wScan: unsafe { MapVirtualKeyW(vk as u32, 0) as u16 },
+                            dwFlags: flags,
+                            time: 0,
+                            dwExtraInfo: NEURONEST_INPUT_EXTRA_INFO,
+                        },
+                    },
+                };
+                unsafe { SendInput(1, &input, std::mem::size_of::<INPUT>() as i32) == 1 }
+            }
+
+            fn release_all(&mut self) -> bool {
+                let mut all_ok = true;
+                while let Some(vk) = self.0.pop() {
+                    if !Self::send_key(vk, true) {
+                        all_ok = false;
+                    }
+                }
+                all_ok
+            }
+        }
+        impl Drop for HeldChord {
+            fn drop(&mut self) {
+                let _ = self.release_all();
+            }
+        }
+
+        let interrupted = || {
+            cancelled()
+                || is_input_stop_gate_closed()
+                || has_pending_physical_keyboard_takeover()
+                || !matches!(get_foreground_window_info(), Some((h, p, _)) if h == hwnd && p == pid)
+        };
+
+        let mut conflict_check: Vec<u16> = vec![0x11, 0x12, 0x5B, 0x5C]; // Ctrl, Alt, Win
+        for &vk in vks {
+            conflict_check.push(vk);
+        }
+        if interrupted()
+            || conflict_check
+                .iter()
+                .any(|k| unsafe { GetAsyncKeyState(*k as i32) < 0 })
+        {
+            return Err("Movement interrupted or keyboard in use".into());
+        }
+
+        let mut held = HeldChord(Vec::with_capacity(vks.len()));
+        for &vk in vks {
+            if !HeldChord::send_key(vk, false) {
+                let _ = held.release_all();
+                return Err("Could not press movement key chord".into());
+            }
+            held.0.push(vk);
+        }
+
+        let pressed_at = Instant::now();
+        let end = pressed_at + Duration::from_millis(ms);
+        while Instant::now() < end {
+            if interrupted() {
+                let elapsed = pressed_at.elapsed().as_millis();
+                let _ = held.release_all();
+                return Err(format!(
+                    "Movement stopped or focus changed after {elapsed} ms (keys released)"
+                ));
+            }
+            std::thread::sleep(
+                end.saturating_duration_since(Instant::now())
+                    .min(Duration::from_millis(10)),
+            );
+        }
+        let elapsed_ms = pressed_at.elapsed().as_millis();
+        if !held.release_all() {
+            return Err("Movement key release failed".into());
+        }
+        Ok(format!(
+            "Held {} movement key(s) for {} ms (requested {} ms)",
+            vks.len(),
+            elapsed_ms,
+            ms
+        ))
+    }
+}
+
+#[allow(dead_code)]
+pub(super) fn hold_movement_key(
+    vk: u16,
+    ms: u64,
+    hwnd: isize,
+    pid: u32,
+    cancelled: impl Fn() -> bool,
+) -> Result<String, String> {
+    hold_movement_keys(&[vk], ms, hwnd, pid, cancelled)
 }
 
 /// Read current internal laptop display brightness percentage (0..=100) via Windows WMI

@@ -18,6 +18,7 @@ interface HomePageProps {
   checkpoints: SessionCheckpointRecord[];
   onRunExample: (instruction: string) => Promise<void>;
   onModeChange: (mode: InteractionMode) => Promise<void>;
+  onResumeCheckpoint: (checkpointId: string) => Promise<void>;
   onDismissCheckpoint: (checkpointId: string) => Promise<void>;
 }
 
@@ -43,6 +44,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   checkpoints,
   onRunExample,
   onModeChange,
+  onResumeCheckpoint,
   onDismissCheckpoint,
 }) => {
   const nvidiaActive = Boolean(nvidiaConfig?.enabled && nvidiaConfig?.key_configured);
@@ -122,30 +124,57 @@ export const HomePage: React.FC<HomePageProps> = ({
             <RotateCcw className="w-4 h-4" aria-hidden="true" />
             <span>Interrupted Tasks Available (Never Auto-Resumed)</span>
           </div>
-          {checkpoints.map((cp) => (
-            <div
-              key={cp.checkpoint_id}
-              className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[var(--nn-bg)] border border-[var(--nn-border)]"
-            >
-              <div className="min-w-0">
-                <div className="text-[13px] font-medium text-[var(--nn-text)] truncate">
-                  {cp.redacted_goal}
+          {checkpoints.map((cp) => {
+            let completedSteps: string[] = [];
+            try {
+              const parsed = JSON.parse(cp.verified_steps_json);
+              if (Array.isArray(parsed)) {
+                completedSteps = parsed.map(String).filter(Boolean);
+              }
+            } catch {
+              completedSteps = [];
+            }
+            return (
+              <div
+                key={cp.checkpoint_id}
+                className="flex items-start justify-between gap-3 p-3 rounded-xl bg-[var(--nn-bg)] border border-[var(--nn-border)]"
+              >
+                <div className="min-w-0 space-y-1">
+                  <div className="text-[13px] font-medium text-[var(--nn-text)]">
+                    {cp.redacted_goal}
+                  </div>
+                  {completedSteps.length > 0 && (
+                    <div className="text-[11px] text-[var(--nn-success)]">
+                      Completed ({completedSteps.length}): {completedSteps.join(" · ")}
+                    </div>
+                  )}
+                  <div className="text-[11px] text-[var(--nn-text-muted)]">
+                    Pending: {cp.pending_step} · Mode: {cp.mode}
+                  </div>
                 </div>
-                <div className="text-[11px] text-[var(--nn-text-muted)]">
-                  Pending: {cp.pending_step} · Mode: {cp.mode}
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => onResumeCheckpoint(cp.checkpoint_id)}
+                    aria-label={`Resume remaining steps for ${cp.redacted_goal}`}
+                    className="nn-target inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[var(--nn-accent-strong)] text-white text-[12px] font-medium cursor-pointer"
+                  >
+                    <Play className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Resume</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onDismissCheckpoint(cp.checkpoint_id)}
+                    aria-label={`Dismiss checkpoint for ${cp.redacted_goal}`}
+                    className="nn-target inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white/10 text-[12px] text-[var(--nn-text)] cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Dismiss</span>
+                  </button>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => onDismissCheckpoint(cp.checkpoint_id)}
-                aria-label={`Dismiss checkpoint for ${cp.redacted_goal}`}
-                className="nn-target inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white/10 text-[12px] text-[var(--nn-text)] cursor-pointer"
-              >
-                <X className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Dismiss</span>
-              </button>
-            </div>
-          ))}
+            );
+          })}
         </section>
       )}
 

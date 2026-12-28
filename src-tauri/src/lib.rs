@@ -12,7 +12,7 @@ use deskdive::neuronest::{
     files,
     hardware::{HardwareProfileInfo, LiveResourceMetrics},
     live_stream::{
-        detect_voice_control_signal, StreamedCommand, StreamingIntentTracker,
+        detect_voice_control_signal, StreamingIntentTracker,
         VoiceControlSignal,
     },
     memory::{self, LongTermMemoryItem},
@@ -60,6 +60,13 @@ type SharedPartialTranscriptCache = Arc<
     >,
 >;
 
+struct GlobalShortcutController {
+    rebind_tx: std::sync::mpsc::Sender<(
+        String,
+        std::sync::mpsc::Sender<Result<String, String>>,
+    )>,
+}
+
 struct AppState {
     engine: Arc<NeuroNestEngine>,
     voice_finishing: Arc<AtomicBool>,
@@ -72,6 +79,7 @@ struct AppState {
     active_voice_queue: Arc<Mutex<Option<SharedVoiceQueue>>>,
     partial_voice_cancel: Arc<Mutex<CancellationToken>>,
     latest_partial_cache: SharedPartialTranscriptCache,
+    shortcut_ctrl: Option<GlobalShortcutController>,
 }
 
 fn is_likely_whisper_hallucination(text: &str) -> bool {
@@ -217,7 +225,6 @@ fn start_live_continuous_voice(
         let mut clause_gate = deskdive::neuronest::duplex::StreamingClauseGate::default();
         let mut local_agreement = deskdive::neuronest::duplex::LocalAgreementTracker::default();
         let mut last_utt_id: u64 = 0;
-        let mut preopened_utt_keys: HashSet<String> = HashSet::new();
         let mut last_partial_decoded: Option<(
             u64,
             usize,
@@ -254,7 +261,6 @@ fn start_live_continuous_voice(
                 last_utt_id = chunk.utterance_id;
                 clause_gate.reset_utterance();
                 local_agreement.reset();
-                preopened_utt_keys.clear();
                 last_partial_decoded = None;
                 eng_c.prewarm_perception_for_speech();
             }
@@ -290,7 +296,19 @@ fn start_live_continuous_voice(
                     _ = cancelled.wait_for(|closed| *closed) => break,
                     result = transcription => match result {
                         Ok(pair) => pair,
-                        Err(_) => continue,
+                        Err(err) => {
+                            if chunk.is_final {
+                                eng_c.update_status(|st| {
+                                    st.partial_transcript.clear();
+                                    st.reply = format!("Offline voice transcription error: {err}");
+                                    st.status_message =
+                                        "Voice transcription failed — check Whisper or repeat"
+                                            .to_string();
+                                    st.current_action_summary = st.status_message.clone();
+                                });
+                            }
+                            continue;
+                        }
                     },
                 };
                 pair
@@ -335,10 +353,16 @@ fn start_live_continuous_voice(
                 continue;
             }
 
-            // Apply < 1 ms spoken self-correction & phonetic repair before routing!
-            let open_wins = deskdive::neuronest::automation::list_open_windows();
-            let corrected = self_correct::analyze_and_correct(&text, &eng_c.apps, &open_wins);
-            let clean_text = corrected.corrected;
+            // V6 SAY-01 / G035 Literal Dictation Preservation:
+            // When `literal_dictation_mode` is active, NEVER run command-level self-correction,
+            // filler stripping, or retraction — preserve the spoken text verbatim!
+            let literal_dictation = cfg_now.literal_dictation_mode;
+            let clean_text = if literal_dictation {
+                text.trim().to_string()
+            } else {
+                let open_wins = deskdive::neuronest::automation::list_open_windows();
+                self_correct::analyze_and_correct(&text, &eng_c.apps, &open_wins).corrected
+            };
 
             // Update live transcript display without interrupting active task state
             eng_c.update_status(|st| {
@@ -381,9 +405,6 @@ fn start_live_continuous_voice(
             // 1. High-priority hands-free voice control signals (Confirm / Deny / Stop / Pause / Resume)
             let waiting_confirm = eng_c.active_confirmation_token().is_some();
             let task_active = eng_c.is_task_running() || queue_len.load(Ordering::SeqCst) > 0;
-            // V6 SAY-01 Literal Dictation Guard: when literal dictation mode is active, quoted
-            // imperative words ("stop", "close", "delete") are treated as literal text until final!
-            let literal_dictation = cfg_now.literal_dictation_mode;
             if !literal_dictation {
                 if let Some(sig) = detect_voice_control_signal(&clean_text, waiting_confirm, task_active) {
                     handled_control_utt = chunk.utterance_id;
@@ -441,30 +462,8 @@ fn start_live_continuous_voice(
                     if agreed_prefix.is_empty() { &clean_text } else { &agreed_prefix },
                     std::time::Instant::now(),
                 );
-                let vetoed = matches!(
-                    verdict,
-                    deskdive::neuronest::duplex::ClauseGateVerdict::Vetoed(_)
-                );
                 if let deskdive::neuronest::duplex::ClauseGateVerdict::ReadyForReadOnlyPreview(stable) = verdict {
-                    eng_c.update_status(|st| {
-                        st.partial_transcript = stable;
-                    });
-                }
-                // Simultaneous Mid-Speech Pre-Open ("Open YouTube and...", "Open Spotify and..."):
-                // When the leading open/visit clause is complete (followed by "and"/"then"/verb)
-                // and NOT vetoed by self-correction/negation, launch or focus the target immediately
-                // while the user finishes speaking the rest of their command!
-                if !vetoed && !task_active && !literal_dictation {
-                    if let Some((key, summary)) =
-                        eng_c.try_preopen_while_speaking(&clean_text, &preopened_utt_keys).await
-                    {
-                        preopened_utt_keys.insert(key);
-                        let msg = format!("{summary} · listening…");
-                        eng_c.update_status(|st| {
-                            st.current_action_summary = msg.clone();
-                            st.status_message = msg;
-                        });
-                    }
+                    eng_c.update_status(|st| st.partial_transcript = stable);
                 }
                 continue;
             }
@@ -475,6 +474,7 @@ fn start_live_continuous_voice(
 
             // If a task is already running and not in literal dictation mode, route mid-task
             // speech through the unified full-duplex intervention handler (`W07`)!
+            let mut dispatch_generation = utterance_generation;
             if task_active && !literal_dictation {
                 let (dec, reply) = eng_c.handle_mid_task_intervention(&clean_text);
                 if dec.kind != deskdive::neuronest::duplex::InterventionKind::NewTask {
@@ -485,41 +485,43 @@ fn start_live_continuous_voice(
                 }
                 // Brand-new standalone spoken command: immediately preempt the older running task
                 // so the async worker executes this new command without FIFO queue lag!
-                queue_generation.fetch_add(1, Ordering::SeqCst);
+                dispatch_generation = queue_generation.fetch_add(1, Ordering::SeqCst) + 1;
                 queue_len.store(0, Ordering::SeqCst);
                 eng_c.preempt_for_new_voice_task(&clean_text);
             }
 
             if literal_dictation {
-                let literal_cmd = format!("Insert the exact literal text: \"{}\"", clean_text);
-                if let Ok(permit) = task_tx.try_reserve() {
-                    let new_len = queue_len.fetch_add(1, Ordering::SeqCst) + 1;
-                    eng_c.update_status(|st| st.live_queue_count = new_len);
-                    permit.send((utterance_generation, literal_cmd));
-                }
-                continue;
-            }
-
-            let cmds = tracker_c
-                .lock()
-                .unwrap_or_else(|e| e.into_inner())
-                .ingest_final(chunk.utterance_id, &clean_text, &eng_c.apps);
-            for cmd in cmds {
-                let next_instruction = match cmd {
-                    StreamedCommand::Instant { raw_clause, .. } => raw_clause,
-                    StreamedCommand::AgentTask { instruction } => instruction,
-                };
+                let quoted = serde_json::to_string(&clean_text)
+                    .unwrap_or_else(|_| format!("\"{}\"", clean_text.replace('"', "\\\"")));
+                let literal_cmd = format!("Insert the exact literal text: {quoted}");
                 match task_tx.try_reserve() {
                     Ok(permit) => {
                         let new_len = queue_len.fetch_add(1, Ordering::SeqCst) + 1;
                         eng_c.update_status(|st| st.live_queue_count = new_len);
-                        permit.send((utterance_generation, next_instruction));
+                        permit.send((dispatch_generation, literal_cmd));
                     }
                     Err(_) => eng_c.update_status(|st| {
-                        st.status_message = "Voice queue is full; please repeat the command".to_string();
+                        st.transcript = clean_text.clone();
+                        st.status_message =
+                            "Dictation queue is full — transcript preserved; pause briefly".to_string();
                         st.current_action_summary = st.status_message.clone();
                     }),
                 }
+                continue;
+            }
+
+            // Preserve the complete final utterance for the same planner used by typed commands.
+            // Splitting off an app launch loses dependencies and can reorder subsequent steps.
+            match task_tx.try_reserve() {
+                Ok(permit) => {
+                    let new_len = queue_len.fetch_add(1, Ordering::SeqCst) + 1;
+                    eng_c.update_status(|st| st.live_queue_count = new_len);
+                    permit.send((dispatch_generation, clean_text));
+                }
+                Err(_) => eng_c.update_status(|st| {
+                    st.status_message = "Voice queue is full; please repeat the command".to_string();
+                    st.current_action_summary = st.status_message.clone();
+                }),
             }
 
         }
@@ -592,8 +594,11 @@ fn get_hardware_profile(state: State<AppState>) -> HardwareProfileInfo {
 }
 
 #[tauri::command]
-fn get_live_metrics(state: State<AppState>) -> LiveResourceMetrics {
-    state.engine.live_metrics()
+async fn get_live_metrics(state: State<'_, AppState>) -> Result<LiveResourceMetrics, String> {
+    let engine = Arc::clone(&state.engine);
+    tokio::task::spawn_blocking(move || engine.live_metrics())
+        .await
+        .map_err(|error| error.to_string())
 }
 
 #[tauri::command]
@@ -789,6 +794,19 @@ fn save_settings(
     mut settings: AppSettings,
 ) -> Result<(), String> {
     let prev = state.engine.get_settings();
+    // Validate & dynamically rebind global shortcut if changed (`G015`) — fail closed without
+    // losing the previous active shortcut on invalid syntax or OS conflict!
+    if settings.global_shortcut.trim() != prev.global_shortcut.trim() {
+        let (_, _, canonical) = validate_and_parse_win32_shortcut(&settings.global_shortcut)?;
+        if let Some(ref ctrl) = state.shortcut_ctrl {
+            let (reply_tx, reply_rx) = std::sync::mpsc::channel();
+            let _ = ctrl.rebind_tx.send((canonical.clone(), reply_tx));
+            if let Ok(res) = reply_rx.recv_timeout(std::time::Duration::from_millis(800)) {
+                res?;
+            }
+        }
+        settings.global_shortcut = canonical;
+    }
     // Keep `continuous_listening` and `always_on_live_voice` synchronized cleanly
     if settings.always_on_live_voice != prev.always_on_live_voice {
         settings.continuous_listening = settings.always_on_live_voice;
@@ -819,8 +837,11 @@ fn save_settings(
 }
 
 #[tauri::command]
-fn list_audio_devices(state: State<AppState>) -> AudioDeviceList {
-    state.engine.list_audio_devices()
+async fn list_audio_devices(state: State<'_, AppState>) -> Result<AudioDeviceList, String> {
+    let engine = Arc::clone(&state.engine);
+    tokio::task::spawn_blocking(move || engine.list_audio_devices())
+        .await
+        .map_err(|error| error.to_string())
 }
 
 #[tauri::command]
@@ -925,6 +946,17 @@ fn list_pending_checkpoints(state: State<AppState>) -> Vec<SessionCheckpointReco
 }
 
 #[tauri::command]
+async fn resume_checkpoint(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    checkpoint_id: String,
+) -> Result<TaskRecord, String> {
+    let rec = state.engine.resume_session_checkpoint(&checkpoint_id).await?;
+    let _ = app.emit("neuronest://tasks-updated", ());
+    Ok(rec)
+}
+
+#[tauri::command]
 fn dismiss_checkpoint(state: State<AppState>, checkpoint_id: String) -> Result<(), String> {
     state
         .engine
@@ -1022,6 +1054,30 @@ async fn finish_voice_and_execute(
                 voice_finishing.store(false, Ordering::SeqCst);
                 return Ok(text);
             }
+            if cfg.literal_dictation_mode {
+                let raw_literal = text.trim().to_string();
+                let quoted = serde_json::to_string(&raw_literal)
+                    .unwrap_or_else(|_| format!("\"{}\"", raw_literal.replace('"', "\\\"")));
+                let literal_cmd = format!("Insert the exact literal text: {quoted}");
+                engine.update_status(|st| {
+                    st.transcript = raw_literal.clone();
+                    st.current_task_summary = format!("Dictate: \"{raw_literal}\"");
+                    st.current_action_summary = format!("Dictating literal text: \"{raw_literal}\"");
+                });
+                if let Err(err) = engine.execute_instruction(literal_cmd).await {
+                    engine.update_status(|st| {
+                        st.state = AssistantState::Error;
+                        st.status_message = "Literal dictation failed".to_string();
+                        st.current_action_summary = err.to_string();
+                        st.reply = err.to_string();
+                    });
+                    voice_finishing.store(false, Ordering::SeqCst);
+                    return Err(err.to_string());
+                }
+                let _ = app.emit("neuronest://tasks-updated", ());
+                voice_finishing.store(false, Ordering::SeqCst);
+                return Ok(raw_literal);
+            }
             let open_wins = deskdive::neuronest::automation::list_open_windows();
             let corrected = self_correct::analyze_and_correct(&text, &engine.apps, &open_wins);
             let final_text = corrected.corrected;
@@ -1054,7 +1110,16 @@ async fn finish_voice_and_execute(
                     }
                 }
             }
-            let _ = engine.execute_instruction(final_text.clone()).await;
+            if let Err(err) = engine.execute_instruction(final_text.clone()).await {
+                engine.update_status(|st| {
+                    st.state = AssistantState::Error;
+                    st.status_message = "Voice task failed".to_string();
+                    st.current_action_summary = err.to_string();
+                    st.reply = err.to_string();
+                });
+                voice_finishing.store(false, Ordering::SeqCst);
+                return Err(err.to_string());
+            }
             let _ = app.emit("neuronest://tasks-updated", ());
             Ok(final_text)
         }
@@ -1171,7 +1236,6 @@ fn start_voice_input(app: AppHandle, state: State<AppState>) -> Result<(), Strin
     // Skydive Live Partial Caption Worker with preemptive cancellation when final capture arrives!
     let eng_stream = state.engine.clone();
     let fin_stream = state.voice_finishing.clone();
-    let early_stream = state.voice_early_done.clone();
     let cache_stream = state.latest_partial_cache.clone();
     tauri::async_runtime::spawn(async move {
         let mut last_sample_count: usize = 0;
@@ -1220,43 +1284,7 @@ fn start_voice_input(app: AppHandle, state: State<AppState>) -> Result<(), Strin
                                     st.current_task_summary = partial.clone();
                                 }
                             });
-                            let done_snap = early_stream
-                                .lock()
-                                .unwrap_or_else(|e| e.into_inner())
-                                .clone();
-                            if let Some((key, summary)) =
-                                eng_stream.try_preopen_while_speaking(&partial, &done_snap).await
-                            {
-                                let is_new = early_stream
-                                    .lock()
-                                    .unwrap_or_else(|e| e.into_inner())
-                                    .insert(key);
-                                if is_new {
-                                    let msg = format!("{summary} · listening…");
-                                    eng_stream.update_status(|st| {
-                                        if st.mic_active {
-                                            st.current_action_summary = msg.clone();
-                                            st.status_message = msg;
-                                        }
-                                    });
-                                }
-                            } else if let Some(sim) =
-                                eng_stream.try_execute_simultaneous(&partial, &done_snap).await
-                            {
-                                let is_new = early_stream
-                                    .lock()
-                                    .unwrap_or_else(|e| e.into_inner())
-                                    .insert(sim.action_key.clone());
-                                if is_new {
-                                    let msg = format!("{} · listening…", sim.summary);
-                                    eng_stream.update_status(|st| {
-                                        if st.mic_active {
-                                            st.current_action_summary = msg.clone();
-                                            st.status_message = msg;
-                                        }
-                                    });
-                                }
-                            }
+
                         }
                     }
                 }
@@ -1273,9 +1301,9 @@ fn start_voice_input(app: AppHandle, state: State<AppState>) -> Result<(), Strin
         st.mic_active = true;
         st.transcript.clear();
         let hint = if auto_stop {
-            format!("Listening ({lang_badge}) — acts simultaneously as you speak…")
+            format!("Listening ({lang_badge}) — listening for your complete command…")
         } else {
-            format!("Listening ({lang_badge}) — acts live, tap mic to finish…")
+            format!("Listening ({lang_badge}) — tap mic to finish your command…")
         };
         st.status_message = hint.clone();
         st.current_action_summary = hint;
@@ -1433,6 +1461,89 @@ fn list_uncertain_operations(state: State<AppState>) -> Vec<deskdive::neuronest:
 #[tauri::command]
 fn clear_annotations() {
     deskdive::neuronest::overlay_bridge::clear_overlay();
+}
+
+#[tauri::command]
+fn list_annotations() -> Vec<deskdive::neuronest::overlay_bridge::ActiveAnnotationItem> {
+    deskdive::neuronest::overlay_bridge::list_active_annotations()
+}
+
+#[tauri::command]
+fn dismiss_annotation(annotation_id: String) -> bool {
+    deskdive::neuronest::overlay_bridge::dismiss_annotation_by_id(&annotation_id)
+}
+
+#[tauri::command]
+fn clear_annotations_matching(query: String) -> usize {
+    deskdive::neuronest::overlay_bridge::dismiss_annotations_matching(&query)
+}
+
+#[tauri::command]
+fn index_knowledge_folder(
+    state: State<AppState>,
+    folder_path: String,
+) -> Result<deskdive::neuronest::local_rag::IndexStats, String> {
+    let roots: Vec<PathBuf> = state
+        .engine
+        .get_settings()
+        .approved_folders
+        .iter()
+        .map(PathBuf::from)
+        .collect();
+    deskdive::neuronest::local_rag::index_approved_directory(
+        &state.engine.store,
+        std::path::Path::new(&folder_path),
+        &roots,
+        250,
+    )
+}
+
+#[tauri::command]
+fn search_local_knowledge(
+    state: State<AppState>,
+    query: String,
+    limit: Option<usize>,
+) -> deskdive::neuronest::local_rag::RetrievalReport {
+    deskdive::neuronest::local_rag::retrieve_hybrid(
+        &state.engine.store,
+        &query,
+        limit.unwrap_or(5),
+        &deskdive::neuronest::local_rag::RetrievalFilter::default(),
+    )
+}
+
+#[tauri::command]
+fn get_knowledge_stats(state: State<AppState>) -> Result<(usize, usize), String> {
+    state.engine.store.rag_stats()
+}
+
+#[tauri::command]
+fn clear_knowledge_index(state: State<AppState>) -> Result<usize, String> {
+    state.engine.store.rag_clear_all()
+}
+
+#[tauri::command]
+fn get_failure_clusters(
+    state: State<AppState>,
+    limit: Option<usize>,
+) -> Vec<deskdive::neuronest::experience_loop::FailureCluster> {
+    deskdive::neuronest::experience_loop::cluster_failures(&state.engine.store, limit.unwrap_or(100))
+}
+
+#[tauri::command]
+fn get_experience_calibration(
+    state: State<AppState>,
+) -> deskdive::neuronest::experience_loop::CalibrationMetrics {
+    let items = state
+        .engine
+        .store
+        .list_task_experiences(200)
+        .unwrap_or_default();
+    let pairs: Vec<(f32, bool)> = items
+        .into_iter()
+        .map(|e| (e.predicted_confidence, e.verified_success))
+        .collect();
+    deskdive::neuronest::experience_loop::compute_calibration_metrics(&pairs)
 }
 
 #[tauri::command]
@@ -1844,19 +1955,23 @@ fn spawn_cursor_head_tracker(app: AppHandle) {
         .name("nn-cursor-track".to_string())
         .spawn(move || {
             let mut last_cursor: Option<(i32, i32)> = None;
+            let mut interval_ms = 33;
             loop {
-                std::thread::sleep(std::time::Duration::from_millis(33));
+                std::thread::sleep(std::time::Duration::from_millis(interval_ms));
                 if let Some((cx, cy)) = deskdive::neuronest::automation::get_cursor_pos() {
                     if let Some((lx, ly)) = last_cursor {
                         if (cx - lx).abs() < 3 && (cy - ly).abs() < 3 {
                             continue;
                         }
                     }
-                    last_cursor = Some((cx, cy));
                     if let Some(win) = app.get_webview_window("assistant") {
                         if !win.is_visible().unwrap_or(false) {
+                            interval_ms = 250;
+                            last_cursor = None;
                             continue;
                         }
+                        interval_ms = 33;
+                        last_cursor = Some((cx, cy));
                         if let (Ok(pos), Ok(size)) = (win.outer_position(), win.outer_size()) {
                             let head_cx = pos.x as f64 + size.width as f64 * 0.5;
                             let head_cy = pos.y as f64 + size.height as f64 * 0.34;
@@ -1930,9 +2045,19 @@ fn acquire_single_instance_guard() -> Option<isize> {
     Some(handle)
 }
 
-/// Global double-Escape emergency stop monitor on Windows (zero polling overhead when idle).
+/// Global double-Escape emergency stop monitor on Windows (1,000 ms double-press window,
+/// clearing host voice/task queues as well as engine state; zero polling overhead when idle; `G005`, `G016`).
 #[cfg(target_os = "windows")]
-fn spawn_global_double_escape_monitor(engine: Arc<NeuroNestEngine>) {
+#[allow(clippy::too_many_arguments)]
+fn spawn_global_double_escape_monitor(
+    engine: Arc<NeuroNestEngine>,
+    queue_generation: Arc<AtomicU64>,
+    queue_len: Arc<AtomicUsize>,
+    voice_tracker: Arc<Mutex<StreamingIntentTracker>>,
+    active_voice_queue: Arc<Mutex<Option<SharedVoiceQueue>>>,
+    live_stream_running: Arc<AtomicBool>,
+    partial_voice_cancel: Arc<Mutex<CancellationToken>>,
+) {
     #[link(name = "user32")]
     unsafe extern "system" {
         fn GetAsyncKeyState(vkey: i32) -> i16;
@@ -1954,10 +2079,12 @@ fn spawn_global_double_escape_monitor(engine: Arc<NeuroNestEngine>) {
                     | AssistantState::Transcribing
                     | AssistantState::WaitingConfirmation
                     | AssistantState::WaitingAnswer
+                    | AssistantState::WaitingForApp
+                    | AssistantState::Paused
                     | AssistantState::Speaking
                     | AssistantState::ModelLoading
                     | AssistantState::ModelDownloading
-            );
+            ) || queue_len.load(Ordering::SeqCst) > 0;
             if !active {
                 prev_down = false;
                 last_press = None;
@@ -1968,7 +2095,26 @@ fn spawn_global_double_escape_monitor(engine: Arc<NeuroNestEngine>) {
             if down && !prev_down {
                 let now = Instant::now();
                 if let Some(prev) = last_press {
-                    if now.duration_since(prev).as_millis() <= 600 {
+                    if now.duration_since(prev).as_millis() <= 1000 {
+                        queue_generation.fetch_add(1, Ordering::SeqCst);
+                        queue_len.store(0, Ordering::SeqCst);
+                        voice_tracker
+                            .lock()
+                            .unwrap_or_else(|e| e.into_inner())
+                            .clear_all();
+                        if let Some(q) = active_voice_queue
+                            .lock()
+                            .unwrap_or_else(|e| e.into_inner())
+                            .take()
+                        {
+                            close_voice_queue(&q);
+                            q.1.notify_one();
+                        }
+                        live_stream_running.store(false, Ordering::SeqCst);
+                        partial_voice_cancel
+                            .lock()
+                            .unwrap_or_else(|e| e.into_inner())
+                            .cancel();
                         engine.emergency_stop();
                         last_press = None;
                     } else {
@@ -1979,8 +2125,8 @@ fn spawn_global_double_escape_monitor(engine: Arc<NeuroNestEngine>) {
                 }
             }
             prev_down = down;
-            // Only pause on physical mouse movement if user explicitly opted into takeover-pause
-            // (default false -> built-in laptop cursor stays 100% independent of the AI Cursor!)
+            // Manual user input priority (`pause_on_mouse_move = true` by default; `G006`, `G126`):
+            // yields immediately on physical mouse movement beyond deadband OR physical keyboard input.
             if engine.get_settings().pause_on_mouse_move {
                 let _ = engine.check_physical_mouse_takeover();
             }
@@ -1989,10 +2135,14 @@ fn spawn_global_double_escape_monitor(engine: Arc<NeuroNestEngine>) {
     });
 }
 
-/// Register real Win32 global shortcut (`settings.global_shortcut`, e.g. `Alt+Space`) so users
-/// can summon the floating NeuroNest assistant from any application without a mouse (F35, F48).
+/// Register & dynamically rebind Win32 global shortcut (`settings.global_shortcut`, default `Alt+Space`)
+/// with show/hide toggle + prior external HWND focus restore and OS conflict reporting (`G014`, `G015`).
 #[cfg(target_os = "windows")]
-fn spawn_global_shortcut_listener(app: AppHandle, shortcut: String) {
+fn spawn_global_shortcut_listener(
+    app: AppHandle,
+    engine: Arc<NeuroNestEngine>,
+    initial_shortcut: String,
+) -> GlobalShortcutController {
     #[repr(C)]
     struct Msg {
         hwnd: isize,
@@ -2007,62 +2157,201 @@ fn spawn_global_shortcut_listener(app: AppHandle, shortcut: String) {
     unsafe extern "system" {
         fn RegisterHotKey(hwnd: isize, id: i32, modifiers: u32, vk: u32) -> i32;
         fn UnregisterHotKey(hwnd: isize, id: i32) -> i32;
-        fn GetMessageW(msg: *mut Msg, hwnd: isize, min: u32, max: u32) -> i32;
+        fn PeekMessageW(msg: *mut Msg, hwnd: isize, min: u32, max: u32, remove: u32) -> i32;
+        fn GetForegroundWindow() -> isize;
+        fn SetForegroundWindow(hwnd: isize) -> i32;
     }
     const MOD_ALT: u32 = 0x0001;
     const MOD_NOREPEAT: u32 = 0x4000;
     const WM_HOTKEY: u32 = 0x0312;
+    const PM_REMOVE: u32 = 0x0001;
 
-    let (mods, vk) = parse_win32_shortcut(&shortcut).unwrap_or((MOD_ALT | MOD_NOREPEAT, 0x20));
+    let (rebind_tx, rebind_rx) = std::sync::mpsc::channel::<(
+        String,
+        std::sync::mpsc::Sender<Result<String, String>>,
+    )>();
+
     std::thread::spawn(move || {
-        let ok = unsafe { RegisterHotKey(0, 101, mods | MOD_NOREPEAT, vk) };
-        if ok == 0 {
-            return;
+        let (mut active_mods, mut active_vk, mut active_label) =
+            validate_and_parse_win32_shortcut(&initial_shortcut).unwrap_or_else(|_| {
+                (MOD_ALT, 0x20, "Alt+Space".to_string())
+            });
+        let mut registered =
+            unsafe { RegisterHotKey(0, 101, active_mods | MOD_NOREPEAT, active_vk) } != 0;
+        if !registered {
+            engine.update_status(|st| {
+                st.status_message = format!(
+                    "Global shortcut '{active_label}' is already in use by another app — change it in Settings"
+                );
+            });
         }
+        let mut prior_external_hwnd: isize = 0;
         let mut msg: Msg = unsafe { std::mem::zeroed() };
-        while unsafe { GetMessageW(&mut msg, 0, 0, 0) } > 0 {
-            if msg.message == WM_HOTKEY && msg.wparam == 101 {
-                if let Some(win) = app.get_webview_window("assistant") {
-                    let _ = win.show();
-                    let _ = win.set_focus();
+
+        loop {
+            while let Ok((new_raw, reply_tx)) = rebind_rx.try_recv() {
+                match validate_and_parse_win32_shortcut(&new_raw) {
+                    Err(e) => {
+                        let _ = reply_tx.send(Err(e));
+                    }
+                    Ok((next_mods, next_vk, next_label)) => {
+                        if registered {
+                            unsafe {
+                                let _ = UnregisterHotKey(0, 101);
+                            }
+                        }
+                        let ok = unsafe {
+                            RegisterHotKey(0, 101, next_mods | MOD_NOREPEAT, next_vk)
+                        } != 0;
+                        if ok {
+                            active_mods = next_mods;
+                            active_vk = next_vk;
+                            active_label = next_label.clone();
+                            registered = true;
+                            let _ = reply_tx.send(Ok(next_label));
+                        } else {
+                            // Restore previous working shortcut so the user is never left without one!
+                            registered = unsafe {
+                                RegisterHotKey(0, 101, active_mods | MOD_NOREPEAT, active_vk)
+                            } != 0;
+                            let _ = reply_tx.send(Err(format!(
+                                "Shortcut '{next_label}' is already registered by Windows or another application. Kept '{active_label}'."
+                            )));
+                        }
+                    }
                 }
             }
-        }
-        unsafe {
-            let _ = UnregisterHotKey(0, 101);
+
+            while unsafe { PeekMessageW(&mut msg, 0, 0, 0, PM_REMOVE) } != 0 {
+                if msg.message == WM_HOTKEY && msg.wparam == 101 {
+                    if let Some(win) = app.get_webview_window("assistant") {
+                        let is_vis = win.is_visible().unwrap_or(false);
+                        let fg = unsafe { GetForegroundWindow() };
+                        let pill_hwnd = win.hwnd().map(|h| h.0 as isize).unwrap_or(0);
+                        if is_vis && (fg == pill_hwnd || deskdive::neuronest::overlay_bridge::is_neuronest_hwnd(fg)) {
+                            let _ = win.hide();
+                            if prior_external_hwnd != 0
+                                && !deskdive::neuronest::overlay_bridge::is_neuronest_hwnd(prior_external_hwnd)
+                            {
+                                unsafe {
+                                    let _ = SetForegroundWindow(prior_external_hwnd);
+                                }
+                            }
+                        } else {
+                            if fg != 0 && !deskdive::neuronest::overlay_bridge::is_neuronest_hwnd(fg) {
+                                prior_external_hwnd = fg;
+                            }
+                            let _ = win.show();
+                            let _ = win.unminimize();
+                            let _ = win.set_focus();
+                        }
+                    }
+                }
+            }
+            std::thread::sleep(std::time::Duration::from_millis(25));
         }
     });
+
+    GlobalShortcutController { rebind_tx }
 }
 
-#[cfg(target_os = "windows")]
-fn parse_win32_shortcut(raw: &str) -> Option<(u32, u32)> {
+pub(crate) fn validate_and_parse_win32_shortcut(raw: &str) -> Result<(u32, u32, String), String> {
     const MOD_ALT: u32 = 0x0001;
     const MOD_CONTROL: u32 = 0x0002;
     const MOD_SHIFT: u32 = 0x0004;
     const MOD_WIN: u32 = 0x0008;
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return Err("Global shortcut cannot be empty (example: Alt+Space or Ctrl+Shift+Space)".to_string());
+    }
     let mut mods = 0u32;
+    let mut mod_names: Vec<&'static str> = Vec::new();
     let mut vk = 0u32;
-    for part in raw.split('+').map(|s| s.trim().to_lowercase()) {
-        match part.as_str() {
-            "alt" => mods |= MOD_ALT,
-            "ctrl" | "control" => mods |= MOD_CONTROL,
-            "shift" => mods |= MOD_SHIFT,
-            "win" | "super" | "meta" => mods |= MOD_WIN,
-            "space" => vk = 0x20,
-            s if s.len() == 1 => {
-                let b = s.as_bytes()[0].to_ascii_uppercase();
-                if b.is_ascii_alphanumeric() {
-                    vk = b as u32;
+    let mut key_name = String::new();
+
+    for part in trimmed.split('+').map(|s| s.trim()).filter(|s| !s.is_empty()) {
+        let low = part.to_ascii_lowercase();
+        match low.as_str() {
+            "ctrl" | "control" => {
+                if (mods & MOD_CONTROL) == 0 {
+                    mods |= MOD_CONTROL;
+                    mod_names.push("Ctrl");
                 }
             }
-            _ => {}
+            "alt" => {
+                if (mods & MOD_ALT) == 0 {
+                    mods |= MOD_ALT;
+                    mod_names.push("Alt");
+                }
+            }
+            "shift" => {
+                if (mods & MOD_SHIFT) == 0 {
+                    mods |= MOD_SHIFT;
+                    mod_names.push("Shift");
+                }
+            }
+            "win" | "super" | "meta" => {
+                if (mods & MOD_WIN) == 0 {
+                    mods |= MOD_WIN;
+                    mod_names.push("Win");
+                }
+            }
+            "space" => {
+                if vk != 0 {
+                    return Err(format!("Invalid shortcut '{trimmed}': multiple non-modifier keys"));
+                }
+                vk = 0x20;
+                key_name = "Space".to_string();
+            }
+            "tab" => {
+                if vk != 0 {
+                    return Err(format!("Invalid shortcut '{trimmed}': multiple non-modifier keys"));
+                }
+                vk = 0x09;
+                key_name = "Tab".to_string();
+            }
+            "`" | "backquote" | "grave" => {
+                if vk != 0 {
+                    return Err(format!("Invalid shortcut '{trimmed}': multiple non-modifier keys"));
+                }
+                vk = 0xC0;
+                key_name = "`".to_string();
+            }
+            s if s.starts_with('f') && s[1..].parse::<u32>().ok().is_some_and(|n| (1..=12).contains(&n)) => {
+                if vk != 0 {
+                    return Err(format!("Invalid shortcut '{trimmed}': multiple non-modifier keys"));
+                }
+                let n: u32 = s[1..].parse().unwrap_or(1);
+                vk = 0x6F + n;
+                key_name = format!("F{n}");
+            }
+            s if s.len() == 1 && s.as_bytes()[0].is_ascii_alphanumeric() => {
+                if vk != 0 {
+                    return Err(format!("Invalid shortcut '{trimmed}': multiple non-modifier keys"));
+                }
+                let ch = s.as_bytes()[0].to_ascii_uppercase();
+                vk = ch as u32;
+                key_name = (ch as char).to_string();
+            }
+            other => {
+                return Err(format!(
+                    "Unsupported key '{other}' in shortcut '{trimmed}'. Use Ctrl/Alt/Shift + Space, A-Z, 0-9, or F1-F12."
+                ));
+            }
         }
     }
-    if mods != 0 && vk != 0 {
-        Some((mods, vk))
-    } else {
-        None
+    if mods == 0 {
+        return Err(format!(
+            "Shortcut '{trimmed}' must include at least one modifier (Alt, Ctrl, Shift, or Win)."
+        ));
     }
+    if vk == 0 {
+        return Err(format!(
+            "Shortcut '{trimmed}' must include an action key (such as Space, A-Z, or F1-F12)."
+        ));
+    }
+    let canonical = format!("{}+{key_name}", mod_names.join("+"));
+    Ok((mods, vk, canonical))
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -2077,9 +2366,6 @@ pub fn run() {
         NeuroNestEngine::init().expect("Failed to initialize NeuroNest core engine"),
     );
 
-    #[cfg(target_os = "windows")]
-    spawn_global_double_escape_monitor(engine.clone());
-
     let engine_for_exit = engine.clone();
     let (task_tx, mut task_rx) = tokio::sync::mpsc::channel::<(u64, String)>(16);
     let queue_len = Arc::new(AtomicUsize::new(0));
@@ -2087,9 +2373,30 @@ pub fn run() {
     let voice_tracker = Arc::new(Mutex::new(StreamingIntentTracker::new()));
     let live_stream_running = Arc::new(AtomicBool::new(false));
     let active_voice_queue: Arc<Mutex<Option<SharedVoiceQueue>>> = Arc::new(Mutex::new(None));
+    let partial_voice_cancel = Arc::new(Mutex::new(CancellationToken::new()));
+
+    #[cfg(target_os = "windows")]
+    spawn_global_double_escape_monitor(
+        engine.clone(),
+        queue_generation.clone(),
+        queue_len.clone(),
+        voice_tracker.clone(),
+        active_voice_queue.clone(),
+        live_stream_running.clone(),
+        partial_voice_cancel.clone(),
+    );
 
     let qlen_for_worker = queue_len.clone();
     let qgen_for_worker = queue_generation.clone();
+
+    #[cfg(target_os = "windows")]
+    let (shortcut_rebind_tx_early, shortcut_rebind_rx_early) = std::sync::mpsc::channel();
+    #[cfg(target_os = "windows")]
+    let shortcut_ctrl_init = Some(GlobalShortcutController {
+        rebind_tx: shortcut_rebind_tx_early,
+    });
+    #[cfg(not(target_os = "windows"))]
+    let shortcut_ctrl_init: Option<GlobalShortcutController> = None;
 
     tauri::Builder::default()
         .manage(AppState {
@@ -2102,8 +2409,9 @@ pub fn run() {
             live_stream_running,
             active_voice_queue,
             voice_early_done: Arc::new(Mutex::new(HashSet::new())),
-            partial_voice_cancel: Arc::new(Mutex::new(CancellationToken::new())),
+            partial_voice_cancel,
             latest_partial_cache: Arc::new(Mutex::new(None)),
+            shortcut_ctrl: shortcut_ctrl_init,
         })
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
@@ -2165,7 +2473,14 @@ pub fn run() {
                     worker_engine.update_status(|st| {
                         st.live_queue_count = remaining;
                     });
-                    let _ = worker_engine.execute_instruction(instruction).await;
+                    if let Err(error) = worker_engine.execute_instruction(instruction).await {
+                        worker_engine.update_status(|st| {
+                            st.state = AssistantState::Error;
+                            st.status_message = "Voice task failed".to_string();
+                            st.current_action_summary = error.to_string();
+                            st.reply = error.to_string();
+                        });
+                    }
                     let _ = worker_app.emit("neuronest://tasks-updated", ());
                     let cont = worker_engine.voice.is_continuous_active();
                     if cont
@@ -2271,10 +2586,21 @@ pub fn run() {
             deskdive::neuronest::custom_cursor::show_persistent_cursor();
 
             #[cfg(target_os = "windows")]
-            spawn_global_shortcut_listener(
-                app.handle().clone(),
-                engine.get_settings().global_shortcut,
-            );
+            {
+                let ctrl = spawn_global_shortcut_listener(
+                    app.handle().clone(),
+                    engine.clone(),
+                    engine.get_settings().global_shortcut,
+                );
+                let bridge_tx = ctrl.rebind_tx;
+                std::thread::spawn(move || {
+                    while let Ok(req) = shortcut_rebind_rx_early.recv() {
+                        if bridge_tx.send(req).is_err() {
+                            break;
+                        }
+                    }
+                });
+            }
 
             #[cfg(target_os = "windows")]
             spawn_cursor_head_tracker(app.handle().clone());
@@ -2329,6 +2655,7 @@ pub fn run() {
             respond_confirmation,
             renew_confirmation,
             list_pending_checkpoints,
+            resume_checkpoint,
             dismiss_checkpoint,
             toggle_observation_pause,
             get_session_telemetry,
@@ -2349,6 +2676,15 @@ pub fn run() {
             delete_user_preference,
             list_uncertain_operations,
             clear_annotations,
+            list_annotations,
+            dismiss_annotation,
+            clear_annotations_matching,
+            index_knowledge_folder,
+            search_local_knowledge,
+            get_knowledge_stats,
+            clear_knowledge_index,
+            get_failure_clusters,
+            get_experience_calibration,
             verify_multimodal_readiness,
             get_active_draft,
             revise_active_draft_section,

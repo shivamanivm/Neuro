@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from "react";
-import { Accessibility, Brain, Mic, Shield, Trash2, Volume2 } from "lucide-react";
+import { Accessibility, Brain, Mic, Shield, Sliders, Trash2, Volume2 } from "lucide-react";
+import { invoke } from "@tauri-apps/api/core";
 import type {
   AppSettings,
   AudioDeviceList,
   LongTermMemoryItem,
   MicrophoneDiagnosticReport,
+  UserPreferenceRecord,
 } from "../types";
 
 interface SettingsPageProps {
@@ -34,6 +36,11 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   const [newFolder, setNewFolder] = useState("");
   const [newSurface, setNewSurface] = useState("");
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [shortcutDraft, setShortcutDraft] = useState(settings.global_shortcut);
+  const [userPrefs, setUserPrefs] = useState<UserPreferenceRecord[]>([]);
+  const [prefKey, setPrefKey] = useState("standing_instruction");
+  const [prefValue, setPrefValue] = useState("");
   const [micDiagRunning, setMicDiagRunning] = useState(false);
   const [micDiagReport, setMicDiagReport] = useState<MicrophoneDiagnosticReport | null>(null);
   const [micDiagError, setMicDiagError] = useState<string | null>(null);
@@ -53,14 +60,62 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 
   useEffect(() => {
     setDraft(settings);
+    setShortcutDraft(settings.global_shortcut);
   }, [settings]);
 
+  useEffect(() => {
+    invoke<UserPreferenceRecord[]>("list_user_preferences")
+      .then((items) => setUserPrefs(Array.isArray(items) ? items : []))
+      .catch(() => {});
+  }, []);
+
   const patch = async (partial: Partial<AppSettings>) => {
+    setSaveError(null);
     const next = { ...draft, ...partial };
     setDraft(next);
-    await onSave(next);
-    setSavedNotice("Settings saved locally.");
-    window.setTimeout(() => setSavedNotice(null), 2200);
+    try {
+      await onSave(next);
+      setSavedNotice("Settings saved locally.");
+      window.setTimeout(() => setSavedNotice(null), 2200);
+    } catch (err) {
+      setDraft(settings);
+      setShortcutDraft(settings.global_shortcut);
+      setSaveError(String(err));
+    }
+  };
+
+  const addOrUpdatePreference = async () => {
+    const key = prefKey.trim();
+    const val = prefValue.trim();
+    if (!key || !val) return;
+    setSaveError(null);
+    try {
+      const scope = key.startsWith("standing_instruction") ? "standing" : "global";
+      const finalKey =
+        key === "standing_instruction"
+          ? `standing_instruction:${Date.now()}`
+          : key;
+      await invoke("upsert_user_preference", {
+        prefKey: finalKey,
+        prefValue: val,
+        scope,
+        provenance: "settings_ui",
+        expiresAt: null,
+      });
+      setPrefValue("");
+      const refreshed = await invoke<UserPreferenceRecord[]>("list_user_preferences").catch(() => []);
+      setUserPrefs(Array.isArray(refreshed) ? refreshed : []);
+      setSavedNotice("Saved standing preference.");
+      window.setTimeout(() => setSavedNotice(null), 2200);
+    } catch (err) {
+      setSaveError(String(err));
+    }
+  };
+
+  const removePreference = async (targetKey: string) => {
+    await invoke("delete_user_preference", { prefKey: targetKey }).catch(() => {});
+    const refreshed = await invoke<UserPreferenceRecord[]>("list_user_preferences").catch(() => []);
+    setUserPrefs(Array.isArray(refreshed) ? refreshed : []);
   };
 
   const addFolder = async () => {
@@ -94,6 +149,11 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           </span>
         )}
       </div>
+      {saveError && (
+        <div role="alert" className="rounded-xl border border-[var(--nn-danger)]/50 bg-[var(--nn-danger)]/15 px-3.5 py-2.5 text-[12px] text-[var(--nn-danger)]">
+          {saveError}
+        </div>
+      )}
 
       {/* Accessibility & Motor / Visual Coaching (F36, F37, A2) */}
       <section className="rounded-2xl bg-[var(--nn-surface)] border border-[var(--nn-border)] p-4 space-y-3 text-[12px]">
@@ -234,13 +294,23 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
             </select>
           </label>
           <label className="space-y-1">
-            <span className="text-[var(--nn-text-muted)] block">Global Shortcut (Win32)</span>
-            <input
-              type="text"
-              value={draft.global_shortcut}
-              onChange={(e) => patch({ global_shortcut: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-[var(--nn-bg)] border border-[var(--nn-border)] text-[var(--nn-text)]"
-            />
+            <span className="text-[var(--nn-text-muted)] block">Global Shortcut (Win32 Show/Hide Toggle)</span>
+            <div className="flex gap-1.5">
+              <input
+                type="text"
+                value={shortcutDraft}
+                onChange={(e) => setShortcutDraft(e.target.value)}
+                placeholder="Alt+Space"
+                className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[var(--nn-bg)] border border-[var(--nn-border)] text-[var(--nn-text)]"
+              />
+              <button
+                type="button"
+                onClick={() => patch({ global_shortcut: shortcutDraft.trim() })}
+                className="nn-target px-3 py-2 rounded-xl bg-[var(--nn-accent-strong)] text-white font-medium cursor-pointer"
+              >
+                Bind
+              </button>
+            </div>
           </label>
           <label className="space-y-1">
             <span className="text-[var(--nn-text-muted)] block">Action Speed</span>
@@ -588,6 +658,81 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
             </div>
           ))}
         </div>
+      </section>
+
+      {/* Standing Instructions & Preferred Applications (`G012`, `G069`) */}
+      <section className="rounded-2xl bg-[var(--nn-surface)] border border-[var(--nn-border)] p-4 space-y-3 text-[12px]">
+        <div className="flex items-center gap-2">
+          <Sliders className="w-4 h-4 text-[var(--nn-accent)]" aria-hidden="true" />
+          <div>
+            <h2 className="text-[13px] font-semibold text-[var(--nn-text)]">
+              Standing Instructions &amp; Preferred Applications ({userPrefs.length})
+            </h2>
+            <p className="text-[11px] text-[var(--nn-text-muted)]">
+              Applied automatically across tasks unless you explicitly name another app in a request.
+            </p>
+          </div>
+        </div>
+        <div className="flex gap-2 flex-wrap">
+          <select
+            value={prefKey}
+            onChange={(e) => setPrefKey(e.target.value)}
+            aria-label="Preference category"
+            className="px-3 py-2 rounded-xl bg-[var(--nn-bg)] border border-[var(--nn-border)] text-[var(--nn-text)]"
+          >
+            <option value="standing_instruction">Standing Instruction</option>
+            <option value="preferred_browser">Preferred Browser</option>
+            <option value="preferred_mail_app">Preferred Mail App</option>
+            <option value="preferred_editor">Preferred Document Editor</option>
+            <option value="preferred_music_app">Preferred Music App</option>
+          </select>
+          <input
+            type="text"
+            value={prefValue}
+            onChange={(e) => setPrefValue(e.target.value)}
+            placeholder={
+              prefKey === "standing_instruction"
+                ? "e.g., Keep summaries concise and bulleted"
+                : "e.g., Google Chrome / Notepad / Outlook"
+            }
+            aria-label="Preference value"
+            className="flex-1 min-w-[200px] px-3 py-2 rounded-xl bg-[var(--nn-bg)] border border-[var(--nn-border)] text-[var(--nn-text)]"
+          />
+          <button
+            type="button"
+            onClick={addOrUpdatePreference}
+            className="nn-target px-4 py-2 rounded-xl bg-[var(--nn-accent-strong)] text-white font-medium cursor-pointer"
+          >
+            Save Rule
+          </button>
+        </div>
+        {userPrefs.length > 0 && (
+          <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
+            {userPrefs.map((p) => (
+              <div
+                key={p.pref_key}
+                className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-[var(--nn-bg)] border border-[var(--nn-border)]"
+              >
+                <div className="min-w-0">
+                  <div className="font-medium text-[var(--nn-text)] truncate">{p.pref_value}</div>
+                  <div className="text-[11px] text-[var(--nn-text-muted)] truncate">
+                    {p.pref_key.startsWith("standing_instruction")
+                      ? "Standing instruction"
+                      : p.pref_key.replace(/_/g, " ")}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => removePreference(p.pref_key)}
+                  aria-label={`Remove preference ${p.pref_value}`}
+                  className="nn-target px-2.5 py-1 text-[11px] text-[var(--nn-text-muted)] hover:text-[var(--nn-danger)] cursor-pointer"
+                >
+                  Remove
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Long-Term Memory Privacy Controls (V3) */}

@@ -99,6 +99,7 @@ impl TaskGraph {
                 RequiredOutcomeKind::RecipientSelected { .. } => ("select_recipient", false),
                 RequiredOutcomeKind::DraftPrepared => ("compose_message", false),
                 RequiredOutcomeKind::ExternalCommitSent => ("external_commit_send", true),
+                RequiredOutcomeKind::MailMessageInspected => ("inspect_mail_message", false),
                 RequiredOutcomeKind::MediaPlaybackActive => ("verify_media_playback", false),
                 RequiredOutcomeKind::InstallOrDownloadInitiated => ("install_or_download", true),
                 RequiredOutcomeKind::SettingChanged => ("system_setting", false),

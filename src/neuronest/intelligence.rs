@@ -907,3 +907,155 @@ fn trailing_prefix_match(text: &str, tag: &str) -> usize {
     }
     0
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 9. ADAPTIVE 4-LEVEL REASONING DEPTH, CONTRADICTION CHECK & SECRET GUARD
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Adaptive computational depth tier allocating minimal latency for routine commands and
+/// deeper planning, retrieval, and verification for complex or failing tasks (`Section 1 & 10`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AdaptiveReasoningDepth {
+    Level1Deterministic,
+    Level2Contextual,
+    Level3Complex,
+    Level4Intensive,
+}
+
+impl AdaptiveReasoningDepth {
+    pub fn recommended_max_turns(self) -> usize {
+        match self {
+            Self::Level1Deterministic => 8,
+            Self::Level2Contextual => 18,
+            Self::Level3Complex => 32,
+            Self::Level4Intensive => 48,
+        }
+    }
+
+    pub fn enable_rag_and_memory(self) -> bool {
+        !matches!(self, Self::Level1Deterministic)
+    }
+
+    pub fn enable_structured_plan(self) -> bool {
+        matches!(self, Self::Level3Complex | Self::Level4Intensive)
+    }
+}
+
+/// Select optimal reasoning depth from query complexity, prior failures, unfamiliarity,
+/// and hardware memory pressure (never over-thinking routine commands!).
+pub fn select_reasoning_depth(
+    query: &str,
+    prior_failures: u32,
+    unfamiliar_app: bool,
+    low_memory_pressure: bool,
+) -> AdaptiveReasoningDepth {
+    let cx = score_complexity(query);
+    let low_q = query.to_ascii_lowercase();
+    let has_and_clause = low_q.contains(" and ") || low_q.contains(" then ") || low_q.contains(',');
+    if prior_failures == 0 && !unfamiliar_app && cx.score < 0.18 && !cx.has_multi_step && !has_and_clause {
+        return AdaptiveReasoningDepth::Level1Deterministic;
+    }
+    let mut eff = cx.score;
+    if prior_failures >= 2 {
+        eff += 0.30;
+    }
+    if unfamiliar_app {
+        eff += 0.20;
+    }
+    if low_memory_pressure && prior_failures == 0 {
+        eff = (eff - 0.15).max(0.0);
+    }
+    if eff >= 0.72 {
+        AdaptiveReasoningDepth::Level4Intensive
+    } else if eff >= 0.42 || cx.has_multi_step {
+        AdaptiveReasoningDepth::Level3Complex
+    } else {
+        AdaptiveReasoningDepth::Level2Contextual
+    }
+}
+
+/// Detect direct logical contradictions inside a single user instruction (e.g.,
+/// `"send the email and do not send it"`, `"open Chrome without opening Chrome"`),
+/// strictly outside quotation marks so literal dictated text never triggers false positives!
+pub fn detect_instruction_contradictions(input: &str) -> Vec<String> {
+    let mut unquoted = String::with_capacity(input.len());
+    let mut in_q = false;
+    for ch in input.chars() {
+        if ch == '"' {
+            in_q = !in_q;
+            unquoted.push(' ');
+        } else if !in_q {
+            unquoted.push(ch);
+        }
+    }
+    let low = unquoted.to_ascii_lowercase();
+    let mut found = Vec::new();
+    let pairs: &[(&[&str], &[&str], &str)] = &[
+        (&["send ", "email "], &["do not send", "don't send", "never send", "without sending"], "Requested both sending and not sending"),
+        (&["save "], &["do not save", "don't save", "without saving"], "Requested both saving and not saving"),
+        (&["delete ", "remove "], &["do not delete", "don't delete", "without deleting", "keep all"], "Requested both deleting and preserving"),
+        (&["click "], &["do not click", "without clicking", "no clicking"], "Requested both clicking and no clicking"),
+        (&["type ", "write "], &["do not type", "without typing", "no typing"], "Requested both typing and no typing"),
+        (&["mute"], &["unmute"], "Requested both mute and unmute in one step"),
+        (&["maximize"], &["minimize"], "Requested both maximize and minimize simultaneously"),
+    ];
+    // Only flag mute+unmute or maximize+minimize as contradictions when NOT separated by sequential `then`/`and then`
+    let has_seq = low.contains(" then ") || low.contains(" and then ") || low.contains(" after ");
+    for (pos_cues, neg_cues, desc) in pairs {
+        if has_seq && (*desc == "Requested both mute and unmute in one step" || *desc == "Requested both maximize and minimize simultaneously") {
+            continue;
+        }
+        let has_pos = pos_cues.iter().any(|p| low.contains(p));
+        let has_neg = neg_cues.iter().any(|n| low.contains(n));
+        if has_pos && has_neg {
+            // Note: `"draft an email ... do not send"` is NOT contradictory!
+            if desc.contains("sending") && (low.contains("draft") || low.contains("compose") || low.contains("prepare")) {
+                continue;
+            }
+            // Note: `"don't click"` alone contains `"click"` as substring — check positive verb outside negative phrase!
+            if neg_cues.iter().any(|n| low.contains(n)) {
+                let mut scrubbed = low.clone();
+                for n in *neg_cues {
+                    scrubbed = scrubbed.replace(n, " ");
+                }
+                if pos_cues.iter().any(|p| scrubbed.contains(p)) {
+                    found.push((*desc).to_string());
+                }
+            }
+        }
+    }
+    found
+}
+
+/// Detect likely API keys, bearer tokens, passwords, or private keys so they NEVER enter
+/// RAG indices, episodic/procedural memory, or training exports (`Section 3 & 14`).
+pub fn contains_secret_or_token(raw: &str) -> bool {
+    let low = raw.to_ascii_lowercase();
+    low.contains("nvapi-")
+        || low.contains("sk-")
+        || low.contains("ghp_")
+        || low.contains("glpat-")
+        || low.contains("akia")
+        || low.contains("begin private key")
+        || low.contains("begin rsa private key")
+        || low.contains("password=")
+        || low.contains("password:")
+        || low.contains("api_key=")
+        || low.contains("api-key:")
+        || low.contains("access_token=")
+        || low.contains("bearer ")
+}
+
+/// Epistemic claim tag separating observed facts, retrieved data, verified results,
+/// inferred assumptions, uncertain predictions, and unknowns (`Section 11`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum EpistemicClaimTag {
+    Observed,
+    Retrieved,
+    Verified,
+    Inferred,
+    Uncertain,
+    Unknown,
+}

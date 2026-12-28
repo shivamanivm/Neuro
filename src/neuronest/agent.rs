@@ -1477,7 +1477,7 @@ fn parse_json_step(json_slice: &str) -> Result<AgentStepDecision, String> {
                 .split_whitespace()
                 .collect::<Vec<_>>()
                 .join("+");
-            if keys.is_empty() || !super::dispatcher::is_valid_keyboard_chord(&keys) {
+            if !super::dispatcher::is_valid_keyboard_chord(&keys) && super::dispatcher::movement_hold(&keys).is_none() {
                 return Err(format!("Rejected invalid or unsupported chord '{keys}'"));
             }
             HumanAction::Press { keys }

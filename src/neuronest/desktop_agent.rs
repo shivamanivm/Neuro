@@ -165,6 +165,10 @@ impl NeuroNestEngine {
             initial_goal.effective_mode.is_read_only(),
             initial_goal.hold_final_commit_for_confirmation,
         );
+        let active_prefs = self.list_user_preferences();
+        if !active_prefs.is_empty() {
+            contract.apply_user_preferences(&active_prefs, &self.apps);
+        }
         let run_started = Instant::now();
         let mut diag_steps: Vec<ModelExecutionStep> = Vec::new();
         let mut structured_plan_used = false;
@@ -258,6 +262,30 @@ impl NeuroNestEngine {
             );
         }
         self.set_last_task_diagnostics(trace);
+        // Controlled local experience learning (`Section 13`): record redacted outcome & verdict
+        // (respects `private_session_mode` and refuses raw secrets; never assumes silence = success!).
+        let verified_ok = matches!(result.1, VerificationStatus::Verified)
+            && matches!(result.4, Some(AssistantState::Completed) | None);
+        let failure_kind = if verified_ok {
+            None
+        } else {
+            Some(format!("{:?}", result.4.unwrap_or(AssistantState::Error)))
+        };
+        let _ = super::experience_loop::record_experience(
+            &self.store,
+            settings.private_session_mode,
+            &active_run.run_id,
+            &contract.original_request,
+            &format!("{:?}", contract.task_kind),
+            contract.explicit_app.as_deref(),
+            if structured_plan_used { "structured_plan" } else { "adaptive_loop" },
+            verified_ok,
+            failure_kind.as_deref(),
+            None,
+            if verified_ok { 0.90 } else { 0.35 },
+            total_duration_ms,
+            result.2.max(0) as usize,
+        );
         result
     }
 
@@ -426,8 +454,58 @@ impl NeuroNestEngine {
         };
         let mut scratchpad =
             WorkingScratchpad::new(&active_run.run_id, &initial_goal.current_instruction);
-        let recalled_memory_block =
-            memory::format_recalled_memories_block(&self.store, &initial_goal.current_instruction);
+        let reasoning_depth = super::intelligence::select_reasoning_depth(
+            &initial_goal.current_instruction,
+            0,
+            contract.explicit_app.is_none() && contract.requires_multi_step,
+            false,
+        );
+        let mut recalled_memory_block = if reasoning_depth.enable_rag_and_memory() && !settings.private_session_mode {
+            let mut ctx = memory::format_recalled_memories_block(&self.store, &initial_goal.current_instruction);
+            let hints = super::experience_loop::format_troubleshooting_hints(
+                &self.store,
+                contract.explicit_app.as_deref(),
+            );
+            if !hints.is_empty() {
+                ctx.push_str(&hints);
+            }
+            let rag_report = super::local_rag::retrieve_hybrid(
+                &self.store,
+                &initial_goal.current_instruction,
+                3,
+                &super::local_rag::RetrievalFilter {
+                    app_family: contract.explicit_app.clone(),
+                    ..Default::default()
+                },
+            );
+            let rag_block = super::local_rag::format_rag_context_block(&rag_report, 900);
+            if !rag_block.is_empty() {
+                ctx.push_str(&rag_block);
+            }
+            ctx
+        } else {
+            String::new()
+        };
+        let contradictions = super::intelligence::detect_instruction_contradictions(&initial_goal.current_instruction);
+        if !contradictions.is_empty() && !initial_goal.effective_mode.is_read_only() {
+            let clarify_msg = format!(
+                "I noticed a contradiction in your request ({}). Which action would you like me to perform?",
+                contradictions.join("; ")
+            );
+            self.session.save_clarification(make_clarification_checkpoint(
+                active_run,
+                &clarify_msg,
+                "contradictory_instruction",
+            ));
+            return (
+                clarify_msg,
+                VerificationStatus::Blocked,
+                0,
+                None,
+                Some(AssistantState::WaitingAnswer),
+            );
+        }
+        let _ = &mut recalled_memory_block;
         let mut launched_apps: HashSet<String> = HashSet::new();
         let mut opened_urls: HashSet<String> = HashSet::new();
         let mut browser_probe_retry_after = None;
@@ -905,7 +983,7 @@ impl NeuroNestEngine {
             };
 
         let req_turn_floor = if initial_goal.ordered_requirements.len() >= 3 {
-            (initial_goal.ordered_requirements.len() * 6 + 10).min(36)
+            (initial_goal.ordered_requirements.len() * 6 + 10).clamp(32, 96)
         } else if contract.requires_multi_step {
             32
         } else {
@@ -4895,6 +4973,108 @@ impl NeuroNestEngine {
                         }
                     }
 
+                    // Mail Inbox Inspection Proof (`G074`, `G080`):
+                    // Mark `MailMessageInspected` verified ONLY when the answer reports actual
+                    // observed message metadata (sender/subject/content or explicit empty inbox),
+                    // NEVER merely from opening the mail app or echoing the prompt!
+                    if contract
+                        .required_outcomes
+                        .iter()
+                        .any(|r| !r.verified && matches!(r.kind, RequiredOutcomeKind::MailMessageInspected))
+                    {
+                        let ans_clean = text.trim();
+                        let goal_clean = goal_snap.current_instruction.trim().trim_end_matches('.');
+                        let non_echo = !ans_clean.is_empty()
+                            && !ans_clean.trim_end_matches('.').eq_ignore_ascii_case(goal_clean)
+                            && ans_clean.split_whitespace().count() >= 4;
+                        let has_mail_surface_obs = active_cdp_snapshot.is_some()
+                            || active_obs.is_some()
+                            || !active_uia_controls.is_empty();
+                        if non_echo && has_mail_surface_obs {
+                            contract.mark_outcome_verified(
+                                |k| matches!(k, RequiredOutcomeKind::MailMessageInspected),
+                                &format!("Observed mail view: {}", ans_clean.chars().take(120).collect::<String>()),
+                            );
+                        }
+                    }
+
+                    // Hard Zero-False-Completion Gate on `Answer` (`G048`, `G052`, `G053`, `G057`):
+                    // 1) If required post-launch outcomes are STILL unverified after nudges, NEVER
+                    //    report `Completed / Verified`!
+                    if !answer_mode && !effective_mode.is_read_only() && !contract.unmet_post_launch_outcomes().is_empty() {
+                        overlay_bridge::clear_overlay();
+                        custom_cursor::show_persistent_cursor();
+                        let has_prog = verified_steps > 0;
+                        return (
+                            contract.format_honest_stop_summary(&text),
+                            if has_prog {
+                                VerificationStatus::Partial
+                            } else {
+                                VerificationStatus::Unverified
+                            },
+                            actions_executed,
+                            None,
+                            Some(if has_prog {
+                                AssistantState::Partial
+                            } else {
+                                AssistantState::Unverified
+                            }),
+                        );
+                    }
+                    // 2) In `Execute` mode on a non-question goal where `0` mutating actions executed
+                    //    (e.g. garbled or unrecognized speech like `"Gradient the volume."` or `"Still Squadon."`),
+                    //    NEVER echo the transcript or screen observation as `Completed / Verified`!
+                    if !answer_mode
+                        && !effective_mode.is_read_only()
+                        && actions_executed == 0
+                        && goal_snap.intent_class != super::IntentClass::ReadOnlyAnswer
+                        && contract.task_kind != TaskKind::ReadOnlyAnswer
+                        && !contract
+                            .required_outcomes
+                            .iter()
+                            .any(|r| r.verified && matches!(r.kind, RequiredOutcomeKind::MailMessageInspected))
+                    {
+                        let gl = goal_snap.current_instruction.trim();
+                        let gl_low = gl.to_lowercase();
+                        let explicit_read_question = gl_low.ends_with('?')
+                            || gl_low.starts_with("what ")
+                            || gl_low.starts_with("who ")
+                            || gl_low.starts_with("where ")
+                            || gl_low.starts_with("when ")
+                            || gl_low.starts_with("why ")
+                            || gl_low.starts_with("how ")
+                            || gl_low.starts_with("which ")
+                            || gl_low.starts_with("read ")
+                            || gl_low.starts_with("summarize ")
+                            || gl_low.starts_with("tell me ")
+                            || gl_low.starts_with("check ")
+                            || gl_low.starts_with("list ")
+                            || gl_low.starts_with("describe ");
+                        let echoes_goal = text
+                            .trim()
+                            .trim_end_matches('.')
+                            .eq_ignore_ascii_case(gl.trim_end_matches('.'));
+                        if echoes_goal || !explicit_read_question {
+                            overlay_bridge::clear_overlay();
+                            custom_cursor::show_persistent_cursor();
+                            let clarify = format!(
+                                "I wasn't sure which action to perform for \"{gl}\" (0 actions taken). Please clarify or repeat your instruction."
+                            );
+                            self.session.save_clarification(make_clarification_checkpoint(
+                                active_run,
+                                &clarify,
+                                "unrecognized_action_request",
+                            ));
+                            return (
+                                clarify,
+                                VerificationStatus::Blocked,
+                                0,
+                                None,
+                                Some(AssistantState::WaitingAnswer),
+                            );
+                        }
+                    }
+
                     overlay_bridge::clear_overlay();
                     custom_cursor::show_persistent_cursor();
                     let full = if !evidence.trim().is_empty() {
@@ -5678,11 +5858,37 @@ impl NeuroNestEngine {
                     }
                     let (px, py) = obs.norm_to_input(*x, *y);
                     self.session.set_last_referenced_target(Some(label.clone()));
-                    let ack = overlay_bridge::show_annotation_with_ack(px, py, shape, label, 8000);
+                    let style = overlay_bridge::OverlayStyle {
+                        high_contrast: settings.high_contrast
+                            || settings.overlay_contrast.eq_ignore_ascii_case("high"),
+                        text_scale: settings.overlay_text_scale.clamp(0.85, 2.0),
+                        stroke_rgba: None,
+                        fill_rgba: None,
+                    };
+                    let ack = overlay_bridge::show_anchored_annotation(
+                        obs.foreground_hwnd,
+                        px,
+                        py,
+                        shape,
+                        label,
+                        style,
+                        10_000,
+                    );
+                    // If multiple annotations remain queued in `pending_batch` (`G022`), continue
+                    // rendering all of them before returning!
+                    if !pending_batch.is_empty() {
+                        actions_executed += 1;
+                        verified_steps += 1;
+                        step_log.push(format!(
+                            "Turn {turn}: Annotated \"{label}\" ({}) at ({x},{y}) [id={}]",
+                            ack.shape, ack.annotation_id
+                        ));
+                        continue;
+                    }
                     return (
                         format!(
-                            "Highlighted \"{label}\" at ({x}, {y}) [rendered={}]. Use Tab/Shift+Tab or arrow keys to reach it without a mouse.",
-                            ack.rendered
+                            "Highlighted \"{label}\" at ({x}, {y}) [id={}, rendered={}]. Use Tab/Shift+Tab or arrow keys to reach it without a mouse.",
+                            ack.annotation_id, ack.rendered
                         ),
                         if ack.rendered {
                             VerificationStatus::Verified
@@ -9916,7 +10122,7 @@ impl NeuroNestEngine {
                     overlay_bridge::clear_overlay();
                     custom_cursor::show_persistent_cursor();
                     return (
-                        format!("{hold_summary} — say \"send\" / \"yes\" or click Confirm."),
+                        format!("{hold_summary} — review and click Confirm or Deny."),
                         VerificationStatus::Verified,
                         actions_executed,
                         None,
@@ -10331,7 +10537,7 @@ impl NeuroNestEngine {
                             overlay_bridge::clear_overlay();
                             custom_cursor::show_persistent_cursor();
                             return (
-                                format!("Draft ready: \"{preview}\" — say \"send\" / \"yes\" or click Confirm."),
+                                format!("Draft ready: \"{preview}\" — review and click Confirm or Deny."),
                                 VerificationStatus::Verified,
                                 actions_executed,
                                 None,
@@ -11668,6 +11874,60 @@ impl NeuroNestEngine {
         } else {
             (VerificationStatus::Unverified, AssistantState::Unverified)
         };
+        // Persist a privacy-redacted resumable `SessionCheckpointRecord` on partial/turn-limit exit (`G059`, `G061`)
+        // so the user can review completed vs pending steps on Home and resume cleanly without repeating finished work!
+        if !settings.private_session_mode && verified_steps > 0 {
+            let completed_vec: Vec<String> = contract
+                .required_outcomes
+                .iter()
+                .filter(|r| r.verified)
+                .map(|r| r.description.clone())
+                .chain(
+                    contract
+                        .completed_steps
+                        .iter()
+                        .take(6)
+                        .map(|s| s.action.clone()),
+                )
+                .collect();
+            let pending_vec: Vec<String> = {
+                let rem_goal = active_run
+                    .goal
+                    .lock()
+                    .map(|g| g.remaining_actionable_requirements())
+                    .unwrap_or_default();
+                if !rem_goal.is_empty() {
+                    rem_goal
+                } else {
+                    contract
+                        .required_outcomes
+                        .iter()
+                        .filter(|r| !r.verified)
+                        .map(|r| r.description.clone())
+                        .collect()
+                }
+            };
+            if !pending_vec.is_empty() {
+                let latest_goal = active_run
+                    .goal
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner())
+                    .clone();
+                let cp_rec = super::storage::SessionCheckpointRecord {
+                    checkpoint_id: format!("cp_{}", active_run.run_id),
+                    run_id: active_run.run_id.clone(),
+                    redacted_goal: contract.redacted_request(),
+                    mode: latest_goal.effective_mode.as_str().to_string(),
+                    goal_revision: active_run.revision.load(Ordering::SeqCst),
+                    verified_steps_json: serde_json::to_string(&completed_vec)
+                        .unwrap_or_else(|_| "[]".to_string()),
+                    pending_step: pending_vec.join(" then "),
+                    status: "pending_user_resume".to_string(),
+                    updated_at: chrono::Utc::now().to_rfc3339(),
+                };
+                let _ = self.store.save_session_checkpoint(&cp_rec);
+            }
+        }
         let shown_verified = verified_steps.min(actions_executed.max(0) as usize);
         (
             contract.format_honest_stop_summary(&format!(

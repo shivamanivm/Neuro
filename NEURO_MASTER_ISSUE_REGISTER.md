@@ -88,3 +88,18 @@ The local SSE comparison used three observed early disconnects and three drained
 ## 2026-12-28 qualification from 89a326f
 
 The approval, unsafe undo, sparse worksheet, disabled planner and missing interface issues have targeted regression evidence. The legacy default mouse takeover assertion still conflicts with V6. Keep manual priority enabled. See the [qualification report](qa/qualification/REPORT.md) and [inventory](qa/qualification/matrix.csv).
+
+
+## 2026-12-28 | Assistant animation and responsiveness
+
+The assistant fetched dashboard data, both windows polled metrics and animation timing depended on display refresh. Fixed by scoping requests to their consumers, passing audio levels through a ref and using elapsed time for animation. Chrome verified hidden and reduced-motion behavior. Full-machine resource savings remain unmeasured.
+
+
+## 2026-12-28 | Voice routing
+
+Continuous voice previously split a single final utterance into independently executed tasks and could discard a preempting command with an outdated generation. Routing and error reporting were corrected. Recognition and end-to-end execution still require live verification.
+
+
+## 2026-12-28 | Mail, task ordering and movement
+
+Fixed address truncation, draft-only handling, quoted checklist splitting and loss of steps beyond 12. Direct play requests now check installed titles before media routing. End-to-end mailbox operation, vision accuracy and game performance remain open.

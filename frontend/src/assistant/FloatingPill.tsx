@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Clock, ShieldAlert } from "lucide-react";
+import { Check, ChevronDown, ChevronUp, Clock, Copy, ShieldAlert, SlidersHorizontal, Square, VolumeX, X } from "lucide-react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
@@ -7,7 +7,7 @@ import type { AssistantStatusPayload, InteractionMode } from "../types";
 
 interface FloatingPillProps {
   status: AssistantStatusPayload;
-  audioLevel: number;
+  audioLevel: React.RefObject<number>;
   observationPaused: boolean;
   stablePanelMode: boolean;
   switchScanEnabled: boolean;
@@ -15,6 +15,7 @@ interface FloatingPillProps {
   voiceLanguage: "auto" | "en" | "hi" | "te" | "kn";
   onVoiceLanguageChange: (lang: "auto" | "en" | "hi" | "te" | "kn") => Promise<void>;
   onSubmit: (text: string) => Promise<void>;
+  onSteer: (text: string) => Promise<void>;
   onModeChange: (mode: InteractionMode) => Promise<void>;
   onStop: () => Promise<void>;
   onPause: () => Promise<void>;
@@ -40,7 +41,6 @@ interface VoxelQuad {
   pts: [Vec3, Vec3, Vec3, Vec3];
   color: string;
   depth: number;
-  stroke: string;
 }
 
 interface PixelParticle {
@@ -72,13 +72,14 @@ const PAL = {
   eyeGlow: [74, 240, 255] as RGB,
   eyeListen: [255, 110, 150] as RGB,
   mouth: [122, 74, 52] as RGB,
-  shirtMain: [18, 172, 184] as RGB,
-  shirtAlt: [14, 148, 162] as RGB,
-  shirtTrim: [110, 242, 245] as RGB,
+  rim: [13, 50, 84] as RGB,
+  deep: [9, 108, 153] as RGB,
+  aqua: [21, 202, 221] as RGB,
+  facet: [95, 246, 247] as RGB,
+  glint: [218, 255, 255] as RGB,
   pants: [58, 68, 148] as RGB,
   pantsDark: [44, 52, 122] as RGB,
-  boot: [88, 92, 102] as RGB,
-  bootSole: [60, 64, 72] as RGB,
+  bootSole: [17, 42, 71] as RGB,
   // Authentic pixelated Minecraft Diamond Sword colors
   hiltDark: [78, 52, 24] as RGB,
   hiltMid: [118, 82, 42] as RGB,
@@ -119,10 +120,6 @@ function rotateY(p: Vec3, a: number): Vec3 {
   return [p[0] * c + p[2] * s, p[1], -p[0] * s + p[2] * c];
 }
 
-function add3(a: Vec3, b: Vec3): Vec3 {
-  return [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
-}
-
 // Deterministic pixel hash for crisp Minecraft noise shading
 function pixHash(u: number, v: number, seed: number): number {
   const n = Math.sin(u * 127.1 + v * 311.7 + seed * 74.7) * 43758.5453;
@@ -131,6 +128,12 @@ function pixHash(u: number, v: number, seed: number): number {
 
 // Build a pixelated 3D box partitioned into sharp sub-grid quads on each visible face.
 // Using local pivot transforms gives smooth Minecraft shoulder/hip/neck articulation!
+// Project each shared grid vertex once, retaining camera depth for sorting.
+function project(p: Vec3): Vec3 {
+  const scale = (3.1 * 84) / Math.max(18, 84 - p[2]);
+  return [180 * 0.46 + p[0] * scale, 160 * 0.56 + p[1] * scale, p[2]];
+}
+
 function pushBox(
   out: VoxelQuad[],
   w: number,
@@ -153,23 +156,32 @@ function pushBox(
   const z0 = -d / 2;
   const z1 = d / 2;
 
+  // All vertices on the same limb share this rotation and pivot.
+  const rotate = (p: Vec3) => {
+    if (jointYaw) p = rotateY(p, jointYaw);
+    if (jointPitch) p = rotateX(p, jointPitch);
+    return rotateX(rotateY(p, bodyYaw), bodyPitch);
+  };
+  const xAxis = rotate([1, 0, 0]);
+  const yAxis = rotate([0, 1, 0]);
+  const zAxis = rotate([0, 0, 1]);
+  const origin = rotateX(rotateY([
+    jointOrigin[0], jointOrigin[1] + bodyBobY, jointOrigin[2],
+  ], bodyYaw), bodyPitch);
   const xform = (pt: Vec3): Vec3 => {
-    // 1. Box local offset relative to joint pivot
-    let p = add3(pt, localOffset);
-    // 2. Joint rotation (arms/legs swing around shoulder/hip, head turns at neck)
-    if (jointYaw !== 0) p = rotateY(p, jointYaw);
-    if (jointPitch !== 0) p = rotateX(p, jointPitch);
-    // 3. Move joint into character space + breathing bob
-    p = add3(p, [jointOrigin[0], jointOrigin[1] + bodyBobY, jointOrigin[2]]);
-    // 4. Whole-character 3D yaw & slight downward perspective pitch
-    p = rotateY(p, bodyYaw);
-    p = rotateX(p, bodyPitch);
-    return p;
+    const x = pt[0] + localOffset[0];
+    const y = pt[1] + localOffset[1];
+    const z = pt[2] + localOffset[2];
+    return [
+      origin[0] + x * xAxis[0] + y * yAxis[0] + z * zAxis[0],
+      origin[1] + x * xAxis[1] + y * yAxis[1] + z * zAxis[1],
+      origin[2] + x * xAxis[2] + y * yAxis[2] + z * zAxis[2],
+    ];
   };
 
   const faces: Array<{
     id: FaceId;
-    normal: Vec3;
+    facing: number;
     shade: number;
     gw: number;
     gh: number;
@@ -177,7 +189,7 @@ function pushBox(
   }> = [
     {
       id: "front",
-      normal: [0, 0, 1],
+      facing: zAxis[2],
       shade: 1.0,
       gw: Math.max(1, Math.round(w / gridUnit)),
       gh: Math.max(1, Math.round(h / gridUnit)),
@@ -185,7 +197,7 @@ function pushBox(
     },
     {
       id: "back",
-      normal: [0, 0, -1],
+      facing: -zAxis[2],
       shade: 0.72,
       gw: Math.max(1, Math.round(w / gridUnit)),
       gh: Math.max(1, Math.round(h / gridUnit)),
@@ -193,7 +205,7 @@ function pushBox(
     },
     {
       id: "right",
-      normal: [1, 0, 0],
+      facing: xAxis[2],
       shade: 0.86,
       gw: Math.max(1, Math.round(d / gridUnit)),
       gh: Math.max(1, Math.round(h / gridUnit)),
@@ -201,7 +213,7 @@ function pushBox(
     },
     {
       id: "left",
-      normal: [-1, 0, 0],
+      facing: -xAxis[2],
       shade: 0.78,
       gw: Math.max(1, Math.round(d / gridUnit)),
       gh: Math.max(1, Math.round(h / gridUnit)),
@@ -209,7 +221,7 @@ function pushBox(
     },
     {
       id: "top",
-      normal: [0, -1, 0],
+      facing: -yAxis[2],
       shade: 1.12,
       gw: Math.max(1, Math.round(w / gridUnit)),
       gh: Math.max(1, Math.round(d / gridUnit)),
@@ -217,7 +229,7 @@ function pushBox(
     },
     {
       id: "bottom",
-      normal: [0, 1, 0],
+      facing: yAxis[2],
       shade: 0.56,
       gw: Math.max(1, Math.round(w / gridUnit)),
       gh: Math.max(1, Math.round(d / gridUnit)),
@@ -226,30 +238,26 @@ function pushBox(
   ];
 
   for (const f of faces) {
-    // Rotate normal for backface culling
-    let n = f.normal;
-    if (jointYaw !== 0) n = rotateY(n, jointYaw);
-    if (jointPitch !== 0) n = rotateX(n, jointPitch);
-    n = rotateY(n, bodyYaw);
-    n = rotateX(n, bodyPitch);
-    if (n[2] <= -0.02) continue;
-
-    // Emit crisp pixel cells across the face
+    if (f.facing <= 0) continue;
+    const row = (y: number) => {
+      const points: Vec3[] = [];
+      for (let x = 0; x <= f.gw; x++) {
+        points.push(project(xform(f.corner(x / f.gw, y / f.gh))));
+      }
+      return points;
+    };
+    let upper = row(0);
     for (let vy = 0; vy < f.gh; vy++) {
+      const lower = row(vy + 1);
       for (let ux = 0; ux < f.gw; ux++) {
-        const u0 = ux / f.gw;
-        const u1 = (ux + 1) / f.gw;
-        const v0 = vy / f.gh;
-        const v1 = (vy + 1) / f.gh;
-        const p0 = xform(f.corner(u0, v0));
-        const p1 = xform(f.corner(u1, v0));
-        const p2 = xform(f.corner(u1, v1));
-        const p3 = xform(f.corner(u0, v1));
+        const p0 = upper[ux], p1 = upper[ux + 1];
+        const p2 = lower[ux + 1], p3 = lower[ux];
         const depth = (p0[2] + p1[2] + p2[2] + p3[2]) * 0.25;
         const rgb = faceGridColor(f.id, ux, vy, f.gw, f.gh);
         const col = shade(rgb, f.shade);
-        out.push({ pts: [p0, p1, p2, p3], color: col, depth, stroke: col });
+        out.push({ pts: [p0, p1, p2, p3], color: col, depth });
       }
+      upper = lower;
     }
   }
 }
@@ -261,10 +269,15 @@ export const FloatingPill: React.FC<FloatingPillProps> = ({
   switchScanEnabled,
   scanIntervalMs,
   observationPaused,
+  voiceLanguage,
+  onVoiceLanguageChange,
+  onModeChange,
   onToggleObservationPause,
   onDock,
+  onHideBar,
   onQuit,
   onSubmit,
+  onSteer,
   onStop,
   onConfirm,
   onRenewConfirmation,
@@ -274,7 +287,12 @@ export const FloatingPill: React.FC<FloatingPillProps> = ({
   onOpenMain,
 }) => {
   const panelRef = useRef<HTMLDivElement>(null);
-  const showPanel = stablePanelMode || switchScanEnabled;
+  const [quickOpen, setQuickOpen] = useState(false);
+  const [dismissedReply, setDismissedReply] = useState("");
+  const [replyExpanded, setReplyExpanded] = useState(false);
+  const [copiedReply, setCopiedReply] = useState(false);
+  const [confirmExpanded, setConfirmExpanded] = useState(false);
+  const showPanel = stablePanelMode || switchScanEnabled || quickOpen;
   const [input, setInput] = useState("");
   const [submissionFailed, setSubmissionFailed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -282,8 +300,8 @@ export const FloatingPill: React.FC<FloatingPillProps> = ({
   const denyBtnRef = useRef<HTMLButtonElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const energyRef = useRef(0);
-  const targetEnergyRef = useRef(0);
-  const audioLevelRef = useRef(0);
+  const wakeRenderer = useRef(() => {});
+  const saluteAt = useRef(-Infinity);
   const isListeningRef = useRef(false);
   const isBusyRef = useRef(false);
   const pointerYawRef = useRef(0);
@@ -321,11 +339,9 @@ export const FloatingPill: React.FC<FloatingPillProps> = ({
   useEffect(() => {
     isBusyRef.current = isBusy;
     isListeningRef.current = Boolean(status.mic_active);
-    audioLevelRef.current = audioLevel;
-    const voiceBoost = status.mic_active ? Math.min(1, audioLevel * 1.45) : 0;
-    const busyBoost = isBusy ? 0.85 : 0;
-    targetEnergyRef.current = Math.min(1, Math.max(voiceBoost, busyBoost));
-  }, [audioLevel, status.mic_active, isBusy]);
+    if (status.state === "completed") saluteAt.current = performance.now();
+    wakeRenderer.current();
+  }, [status.mic_active, status.state, isBusy]);
 
   // F37: Confirmation dialog focuses Deny first when a safety confirmation token is active
   useEffect(() => {
@@ -349,14 +365,46 @@ export const FloatingPill: React.FC<FloatingPillProps> = ({
     return () => window.clearInterval(timer);
   }, [switchScanEnabled, scanIntervalMs, status.pending_confirmation]);
 
-  // Compact transparent window centered right below the laptop camera
+  const isSteerableTaskActive =
+    status.state === "thinking" ||
+    status.state === "planning" ||
+    status.state === "executing" ||
+    status.state === "recovering" ||
+    status.state === "paused" ||
+    status.state === "waiting_for_app";
+
+  const isStoppableState =
+    isSteerableTaskActive ||
+    status.state === "listening" ||
+    status.state === "transcribing" ||
+    status.state === "speaking" ||
+    status.state === "waiting_confirmation" ||
+    status.state === "waiting_answer" ||
+    status.state === "model_loading" ||
+    status.state === "model_downloading" ||
+    Boolean(status.mic_active) ||
+    Boolean(status.tts_active);
+
+  const replyText = (status.reply ?? "").trim();
+  const hasVisibleReply = Boolean(replyText && replyText !== dismissedReply && !status.pending_confirmation);
+
+  const hasConfirm = Boolean(status.pending_confirmation);
+  // Compact transparent window centered right below the laptop camera, expanding smoothly for
+  // in-place selectable replies (`G010`), quick controls (`G018`, `G050`), or confirmations (`G121`).
   useEffect(() => {
-    const hasConfirm = Boolean(status.pending_confirmation);
+    const wide = hasConfirm || showPanel || hasVisibleReply;
+    const height = hasConfirm
+      ? confirmExpanded ? 410 : 324
+      : showPanel
+      ? 340
+      : hasVisibleReply
+      ? replyExpanded ? 340 : 254
+      : 168;
     invoke("resize_assistant_window", {
-      width: hasConfirm || showPanel ? 440 : 184,
-      height: hasConfirm ? 320 : showPanel ? 286 : 164,
+      width: wide ? 440 : 196,
+      height,
     }).catch(() => {});
-  }, [status.pending_confirmation, showPanel]);
+  }, [hasConfirm, confirmExpanded, showPanel, hasVisibleReply, replyExpanded]);
 
   // Real-time 60 FPS 3D Pixelated Living Minecraft Character Renderer
   useEffect(() => {
@@ -372,38 +420,59 @@ export const FloatingPill: React.FC<FloatingPillProps> = ({
     canvas.height = Math.round(cssH * dpr);
 
     let rafId = 0;
-    const tStart = performance.now();
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let last = 0;
+    let due = 0;
+    let t = 0;
+    let stride = 0;
+    let breath = 0;
+    let activity = 0;
+    let attention = 0;
     let nextBlink = 2.4;
     let blinkEnd = 0;
     const particles: PixelParticle[] = [];
     let lastParticle = 0;
 
-    const project = (p: Vec3): [number, number] => {
-      const fov = 84;
-      const zCam = fov - p[2];
-      const scale = (3.1 * fov) / Math.max(18, zCam);
-      return [cssW * 0.46 + p[0] * scale, cssH * 0.56 + p[1] * scale];
-    };
-
     const render = (now: number) => {
-      const t = (now - tStart) * 0.001;
-      energyRef.current += (targetEnergyRef.current - energyRef.current) * 0.1;
-      const e = energyRef.current;
+      rafId = 0;
+      if (document.hidden) return;
+      const still = reduced.matches;
+      if (!still) rafId = window.requestAnimationFrame(render);
+      if (now + 1 < due) return;
       const busy = isBusyRef.current;
       const listening = isListeningRef.current;
-
-      // Smooth spring interpolation toward the global desktop cursor position
-      const targetHeadYaw = pointerYawRef.current * 0.72;
-      const targetHeadPitch = pointerPitchRef.current * 0.42;
-      smoothHeadYawRef.current += (targetHeadYaw - smoothHeadYawRef.current) * 0.16;
-      smoothHeadPitchRef.current += (targetHeadPitch - smoothHeadPitchRef.current) * 0.16;
+      const dt = still || !last ? 0 : Math.min(0.08, (now - last) / 1000);
+      last = now;
+      t += dt;
+      const age = (now - saluteAt.current) / 1000;
+      const salute = still || busy || listening || age < 0 || age >= 0.95
+        ? 0 : Math.sin(Math.PI * age / 0.95) ** 2;
+      const yaw = still ? 0 : pointerYawRef.current * 0.72;
+      const pitch = still ? 0 : pointerPitchRef.current * 0.42;
+      const dx = yaw - smoothHeadYawRef.current;
+      const dy = pitch - smoothHeadPitchRef.current;
+      const active = busy || listening || salute > 0 || activity > 0.02 ||
+        Math.abs(dx) + Math.abs(dy) > 0.01;
+      const interval = 1000 / (active ? 60 : 24);
+      due = (now - due > interval ? now : due) + interval;
+      const ease = still ? 1 : 1 - Math.exp(-12 * dt);
+      smoothHeadYawRef.current += dx * ease;
+      smoothHeadPitchRef.current += dy * ease;
+      activity += (Number(busy) - activity) * ease;
+      attention += (Number(listening) - attention) * ease;
+      const level = listening && !still ? audioLevel.current : 0;
+      const target = Math.min(1, Math.max(level * 1.45, activity * 0.85));
+      energyRef.current += (target - energyRef.current) * ease;
+      const e = energyRef.current;
+      stride += dt * (2.1 + activity * 5.7);
+      breath += dt * (2.6 + e * 3.8);
 
       // Natural blinking cycle
       if (t >= nextBlink) {
         blinkEnd = t + 0.13;
         nextBlink = t + 2.6 + (Math.sin(t * 7.3) * 0.5 + 0.5) * 2.8;
       }
-      const blinking = t < blinkEnd;
+      const blinking = !still && t < blinkEnd;
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, cssW, cssH);
@@ -411,18 +480,18 @@ export const FloatingPill: React.FC<FloatingPillProps> = ({
 
       // Living character pose: torso subtly leans toward the cursor while head locks on tightly!
       // Note canvas +Y is downward: negative rotateX tilts top/front DOWN toward +Y cursor!
-      const bob = Math.sin(t * (2.6 + e * 3.8)) * (0.45 + e * 0.65) - (busy ? 0.8 : 0);
+      const bob = Math.sin(breath) * (0.45 + e * 0.65) - activity * 0.8 - salute * 1.6;
       const bodyYaw = -0.18 + smoothHeadYawRef.current * 0.24 + Math.sin(t * 0.7) * 0.08;
       const bodyPitch = -0.10;
       const headYaw = smoothHeadYawRef.current * 0.92;
-      const headPitch = -smoothHeadPitchRef.current * 0.9 + (listening ? 0.06 : 0);
-      const swingSpeed = busy ? 7.8 : 2.1;
-      const swingAmp = busy ? 0.55 : 0.11 + e * 0.22;
-      const armLeftPitch = -Math.sin(t * swingSpeed) * swingAmp;
-      // Right arm holds the Diamond Sword forward toward the viewer, swinging smoothly!
-      const armRightPitch = 0.36 + Math.sin(t * swingSpeed) * (busy ? 0.55 : 0.14) + (listening ? 0.20 : 0);
-      const legLeftPitch = Math.sin(t * swingSpeed) * (swingAmp * 0.55);
-      const legRightPitch = -Math.sin(t * swingSpeed) * (swingAmp * 0.55);
+      const headPitch = -smoothHeadPitchRef.current * 0.9 + attention * 0.12 - salute * 0.15;
+      const swing = Math.sin(stride);
+      const swingAmp = 0.11 + activity * 0.26 + e * 0.22;
+      const armLeftPitch = -swing * swingAmp - salute * 0.32;
+      const armRightPitch = 0.36 + swing * (0.14 + activity * 0.41)
+        + attention * 0.3 + salute * 1.05;
+      const legLeftPitch = swing * swingAmp * 0.55;
+      const legRightPitch = -legLeftPitch;
 
       // Soft grounded 3D contact shadow under boots (+ pixel voice ring when mic is active!)
       const shadowScale = 1 - Math.max(-1, Math.min(1, bob)) * 0.08;
@@ -433,7 +502,7 @@ export const FloatingPill: React.FC<FloatingPillProps> = ({
       ctx.fill();
       if (listening) {
         const pulse = 0.5 + 0.5 * Math.sin(t * 5.2);
-        const lvl = Math.min(1, audioLevelRef.current * 2.2);
+        const lvl = Math.min(1, level * 2.2);
         ctx.strokeStyle = `rgba(74, 240, 255, ${(0.45 + pulse * 0.35).toFixed(2)})`;
         ctx.lineWidth = 2;
         ctx.beginPath();
@@ -502,92 +571,76 @@ export const FloatingPill: React.FC<FloatingPillProps> = ({
         1,
       );
 
-      // 2. TORSO (8 x 12 x 4 voxels — teal hoodie with glowing pixel core emblem!)
-      pushBox(
-        quads,
-        8,
-        12,
-        4,
-        [0, 0, 0],
-        0,
-        0,
-        [0, -0.2, 0],
-        bodyYaw,
-        bodyPitch,
-        bob,
-        (face, u, v, _gw, _gh) => {
-          const weave = pixHash(u, v, 5) > 0.62 ? PAL.shirtAlt : PAL.shirtMain;
-          if (face === "front" && v === 0 && (u === 3 || u === 4)) return PAL.skinShadow;
-          if (face === "front" && v >= 3 && v <= 4 && u >= 3 && u <= 4) {
-            return listening ? PAL.eyeListen : PAL.shirtTrim;
-          }
-          if (face === "front" && v === 11) return PAL.pantsDark;
-          return weave;
-        },
-        2,
-      );
+      // A traveling reflection crosses the crown, shoulder plates and chest.
+      const sweep = still ? -10 : (t * 17) % 84 - 7;
+      const metal = (x: number, y: number, color: RGB) =>
+        Math.abs(x + y * 0.55 - sweep) < 0.7 ? PAL.glint : color;
+      pushBox(quads, 9, 3.6, 9, [0, -6.75, 0], headPitch, headYaw, [0, -6.2, 0],
+        bodyYaw, bodyPitch, bob, (face, u, v, width, height) => {
+          if (face === "bottom") return PAL.rim;
+          if (face === "top") return u < 2 ? PAL.facet : PAL.aqua;
+          if (face === "front" && u === 4) return v === 2 ? eyeRgb : PAL.glint;
+          if (v === height - 1) return PAL.deep;
+          return metal(u, v, u === 0 || u === width - 1 ? PAL.deep :
+            v === 0 || u === 2 ? PAL.facet : PAL.aqua);
+        });
 
-      // 3. LEFT ARM (4 x 12 x 4, pivoted at shoulder [-6, -5.2, 0])
-      pushBox(
-        quads,
-        3.6,
-        11.2,
-        3.6,
-        [0, 4.8, 0],
-        armLeftPitch,
-        0,
-        [-5.9, -5.0, 0],
-        bodyYaw,
-        bodyPitch,
-        bob,
-        (_face, u, v) => {
-          if (v < 2) return u % 2 === 0 ? PAL.shirtMain : PAL.shirtAlt;
-          return pixHash(u, v, 9) > 0.6 ? PAL.skinShadow : PAL.skin;
-        },
-        2,
-      );
+      // The dark inset frames a diamond that changes color with voice and work.
+      pushBox(quads, 8, 12, 5, [0, 0, 0], 0, 0, [0, -0.2, 0],
+        bodyYaw, bodyPitch, bob, (face, u, v) => {
+          if (face !== "front") return face === "top" ? PAL.facet : PAL.deep;
+          const x = Math.abs(u - 3.5);
+          const radius = x + Math.abs(v - 4.5);
+          if (v >= 10) return x < 1 && v === 10 ? PAL.facet : PAL.rim;
+          if (radius === 1) return listening || busy ? eyeRgb : PAL.glint;
+          if (radius === 2 || v < 2 - x) return PAL.rim;
+          if (v === 9 || v === 7 - x + 0.5) return PAL.deep;
+          return metal(u, v + 8, x === 3.5 || v < 2 ? PAL.facet : PAL.aqua);
+        });
 
-      // 4. RIGHT ARM (4 x 12 x 4, pivoted at shoulder [5.9, -5.0, 0])
-      pushBox(
-        quads,
-        3.6,
-        11.2,
-        3.6,
-        [0, 4.8, 0],
-        armRightPitch,
-        0,
-        [5.9, -5.0, 0],
-        bodyYaw,
-        bodyPitch,
-        bob,
-        (_face, u, v) => {
-          if (v < 2) return u % 2 === 0 ? PAL.shirtMain : PAL.shirtAlt;
-          return pixHash(u, v, 11) > 0.6 ? PAL.skinShadow : PAL.skin;
-        },
-        2,
-      );
+      for (const side of [-1, 1]) {
+        const pitch = side === 1 ? armRightPitch : armLeftPitch;
+        const shoulder: Vec3 = [side * 6.1, -5, 0];
+        pushBox(quads, 3.6, 11.2, 3.6, [0, 4.8, 0], pitch, 0, shoulder,
+          bodyYaw, bodyPitch, bob, (_, u, v) => {
+            if (v === 4) return u ? PAL.aqua : PAL.deep;
+            return v === 5 ? PAL.skin : PAL.rim;
+          }, 2);
+        pushBox(quads, 4.6, 4.7, 5, [0, 1.1, 0], pitch, 0, shoulder,
+          bodyYaw, bodyPitch, bob, (face, u, v) => {
+            if (face === "bottom" || v === 2) return PAL.deep;
+            return metal(side * 6 + u + 3, v + 8, v === 0 ? PAL.facet : PAL.aqua);
+          }, 1.6);
+      }
 
       // 4B. 3D PIXELATED MINECRAFT DIAMOND SWORD held firmly in right hand!
       // Extruded voxel pixel grid locked directly to the right arm shoulder pivot so it swings naturally.
       const shimmer = Math.sin(t * 4.2) * 0.5 + 0.5;
+      // Keep the grip in the fist as the wrist turns the blade upright.
+      const grip: Vec3 = [2.6, 8.54, 3.1];
+      const hand = rotateX(grip, armRightPitch);
+      const bladePitch = armRightPitch - salute * 1.15;
+      const roll = salute * 0.65;
       for (const [gx, gy, baseRgb] of DIAMOND_SWORD_PIXELS) {
         const isCore = baseRgb === PAL.bladeCore;
         const rgb: RGB = isCore && shimmer > 0.65
           ? [235, 255, 255]
           : baseRgb;
         // Diagonal voxel blade sits in hand pointing forward-up in the character's right fist
-        const sx = 0.8 + gx * 0.92;
-        const sy = 9.0 + (gy - 11.5) * 0.92;
-        const sz = 2.6 + gx * 0.25;
+        const x = (gx - 2) * 0.92;
+        const y = (gy - 11) * 0.92;
+        const sx = x * Math.cos(roll) + y * Math.sin(roll);
+        const sy = y * Math.cos(roll) - x * Math.sin(roll);
+        const sz = (gx - 2) * 0.25;
         pushBox(
           quads,
           0.92,
           0.92,
           0.95,
           [sx, sy, sz],
-          armRightPitch,
+          bladePitch,
           0,
-          [5.9, -5.0, 0],
+          [6.1 + hand[0], -5 + hand[1], hand[2]],
           bodyYaw,
           bodyPitch,
           bob,
@@ -596,57 +649,27 @@ export const FloatingPill: React.FC<FloatingPillProps> = ({
         );
       }
 
-      // 5. LEFT LEG (4 x 12 x 4, pivoted at hip [-2.0, 5.8, 0])
-      pushBox(
-        quads,
-        3.8,
-        11.2,
-        3.8,
-        [0, 5.4, 0],
-        legLeftPitch,
-        0,
-        [-2.0, 5.8, 0],
-        bodyYaw,
-        bodyPitch,
-        bob,
-        (face, u, v) => {
-          if (v >= 5 || face === "bottom") return u === 0 ? PAL.bootSole : PAL.boot;
-          return pixHash(u, v, 13) > 0.55 ? PAL.pantsDark : PAL.pants;
-        },
-        2,
-      );
-
-      // 6. RIGHT LEG (4 x 12 x 4, pivoted at hip [2.0, 5.8, 0])
-      pushBox(
-        quads,
-        3.8,
-        11.2,
-        3.8,
-        [0, 5.4, 0],
-        legRightPitch,
-        0,
-        [2.0, 5.8, 0],
-        bodyYaw,
-        bodyPitch,
-        bob,
-        (face, u, v) => {
-          if (v >= 5 || face === "bottom") return u === 0 ? PAL.bootSole : PAL.boot;
-          return pixHash(u, v, 17) > 0.55 ? PAL.pantsDark : PAL.pants;
-        },
-        2,
-      );
+      for (const side of [-1, 1]) {
+        pushBox(quads, 3.8, 11.2, 3.8, [0, 5.4, 0],
+          side === 1 ? legRightPitch : legLeftPitch, 0, [side * 2, 5.8, 0],
+          bodyYaw, bodyPitch, bob, (face, u, v) => {
+            if (face === "bottom") return PAL.bootSole;
+            if (v >= 4) return v === 4 ? PAL.facet : u === 0 ? PAL.deep : PAL.aqua;
+            return pixHash(u, v, 15 + side * 2) > 0.55 ? PAL.pantsDark : PAL.pants;
+          }, 2);
+      }
 
       // Painter's sort back-to-front for solid 3D occlusion
       quads.sort((a, b) => a.depth - b.depth);
+      ctx.lineWidth = 0.65;
+      ctx.lineJoin = "bevel";
+      let previous = "";
       for (let i = 0; i < quads.length; i++) {
         const q = quads[i];
-        const s0 = project(q.pts[0]);
-        const s1 = project(q.pts[1]);
-        const s2 = project(q.pts[2]);
-        const s3 = project(q.pts[3]);
-        ctx.fillStyle = q.color;
-        ctx.strokeStyle = q.stroke;
-        ctx.lineWidth = 0.65;
+        const [s0, s1, s2, s3] = q.pts;
+        if (q.color !== previous) {
+          ctx.fillStyle = ctx.strokeStyle = previous = q.color;
+        }
         ctx.beginPath();
         ctx.moveTo(s0[0], s0[1]);
         ctx.lineTo(s1[0], s1[1]);
@@ -659,7 +682,7 @@ export const FloatingPill: React.FC<FloatingPillProps> = ({
 
       // Pixelated 3D voice equalizer bars next to the character's head when voice chat is active
       if (listening) {
-        const lvl = Math.min(1, audioLevelRef.current * 2.6);
+        const lvl = Math.min(1, level * 2.6);
         for (let b = 0; b < 3; b++) {
           const wave = Math.abs(Math.sin(t * 7.5 + b * 1.35));
           const blocks = Math.max(1, Math.min(5, Math.round(1 + wave * (1.4 + lvl * 3.6))));
@@ -673,7 +696,7 @@ export const FloatingPill: React.FC<FloatingPillProps> = ({
       }
 
       // Tiny Minecraft floating pixel sparkles when active or listening
-      if ((busy || listening) && t - lastParticle > (listening ? 0.16 : 0.24)) {
+      if (!still && (busy || listening || salute > 0) && t - lastParticle > (listening ? 0.16 : 0.24)) {
         lastParticle = t;
         particles.push({
           x: cssW * 0.5 + (Math.random() - 0.5) * 62,
@@ -687,8 +710,8 @@ export const FloatingPill: React.FC<FloatingPillProps> = ({
       }
       for (let i = particles.length - 1; i >= 0; i--) {
         const pt = particles[i];
-        pt.life += 0.016;
-        pt.y += pt.vy * 0.016;
+        pt.life += dt;
+        pt.y += pt.vy * dt;
         if (pt.life >= pt.maxLife) {
           particles.splice(i, 1);
           continue;
@@ -701,12 +724,30 @@ export const FloatingPill: React.FC<FloatingPillProps> = ({
         ctx.restore();
       }
 
-      rafId = window.requestAnimationFrame(render);
     };
 
-    rafId = window.requestAnimationFrame(render);
-    return () => window.cancelAnimationFrame(rafId);
-  }, []);
+    const restart = () => {
+      window.cancelAnimationFrame(rafId);
+      last = due = 0;
+      if (reduced.matches) {
+        particles.length = 0;
+        t = stride = breath = 0;
+      }
+      if (!document.hidden) rafId = window.requestAnimationFrame(render);
+    };
+    wakeRenderer.current = () => {
+      due = 0;
+      if (!rafId && !document.hidden) rafId = window.requestAnimationFrame(render);
+    };
+    document.addEventListener("visibilitychange", restart);
+    reduced.addEventListener("change", restart);
+    restart();
+    return () => {
+      document.removeEventListener("visibilitychange", restart);
+      reduced.removeEventListener("change", restart);
+      window.cancelAnimationFrame(rafId);
+    };
+  }, [audioLevel]);
 
   const voiceTapTimerRef = useRef<number | null>(null);
   const lastScheduledTapMsRef = useRef(0);
@@ -733,9 +774,23 @@ export const FloatingPill: React.FC<FloatingPillProps> = ({
     e.preventDefault();
     cancelPendingVoiceTap();
     const trimmed = input.trim();
-    if (!trimmed || submitting) return;
+    if (!trimmed) return;
+    // G002: Mid-task typed steering — dispatch immediately via `steer_instruction` without waiting
+    // for the active run's `submit_instruction` promise or locking the input field!
+    if (isSteerableTaskActive) {
+      setSubmissionFailed(false);
+      setInput("");
+      try {
+        await onSteer(trimmed);
+      } catch {
+        setSubmissionFailed(true);
+      }
+      return;
+    }
+    if (submitting) return;
     setSubmitting(true);
     setSubmissionFailed(false);
+    setDismissedReply("");
     try {
       await onSubmit(trimmed);
       setInput("");
@@ -748,7 +803,21 @@ export const FloatingPill: React.FC<FloatingPillProps> = ({
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Escape") {
-      void onStop();
+      if (quickOpen) {
+        setQuickOpen(false);
+      } else {
+        void onStop();
+      }
+      return;
+    }
+    // G017: Dedicated keyboard mute / mic toggle (`Ctrl+Shift+M`) inside the floating assistant
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "m") {
+      e.preventDefault();
+      if (status.mic_active) {
+        void onStopVoice();
+      } else {
+        void onStartVoice();
+      }
     }
   };
 
@@ -756,11 +825,9 @@ export const FloatingPill: React.FC<FloatingPillProps> = ({
     if (voiceToggleBusyRef.current) return;
     voiceToggleBusyRef.current = true;
     try {
+      // G011: Tapping while Neuro is speaking stops TTS cleanly WITHOUT unexpectedly activating the mic!
       if (status.tts_active) {
         await onStopSpeaking();
-        if (!status.mic_active) {
-          await onStartVoice();
-        }
       } else if (status.mic_active) {
         await onStopVoice();
       } else {
@@ -772,6 +839,17 @@ export const FloatingPill: React.FC<FloatingPillProps> = ({
       window.setTimeout(() => {
         voiceToggleBusyRef.current = false;
       }, 180);
+    }
+  };
+
+  const handleCopyReply = async () => {
+    if (!replyText) return;
+    try {
+      await navigator.clipboard.writeText(replyText);
+      setCopiedReply(true);
+      window.setTimeout(() => setCopiedReply(false), 1600);
+    } catch {
+      // Ignore clipboard permission errors in restricted contexts
     }
   };
 
@@ -837,6 +915,43 @@ export const FloatingPill: React.FC<FloatingPillProps> = ({
           />
 
         </button>
+        {/* Compact Always-Reachable Controls: Stop (`G004`), Silence TTS (`G011`), Quick Options (`G018`, `G050`) */}
+        <div className="absolute top-1 right-1 flex flex-col gap-1 z-10">
+          {isStoppableState && (
+            <button
+              type="button"
+              onClick={() => void onStop()}
+              aria-label="Emergency Stop"
+              title="Stop active task or voice (Esc)"
+              className="h-6 px-2 rounded-full bg-rose-600/90 hover:bg-rose-500 text-white text-[10px] font-semibold inline-flex items-center gap-1 shadow cursor-pointer"
+            >
+              <Square className="w-2.5 h-2.5 fill-current" aria-hidden="true" />
+              <span>Stop</span>
+            </button>
+          )}
+          {status.tts_active && (
+            <button
+              type="button"
+              onClick={() => void onStopSpeaking()}
+              aria-label="Stop speaking"
+              title="Silence spoken reply without stopping task"
+              className="h-6 px-2 rounded-full bg-amber-500/85 hover:bg-amber-400 text-slate-950 text-[10px] font-semibold inline-flex items-center gap-1 shadow cursor-pointer"
+            >
+              <VolumeX className="w-3 h-3" aria-hidden="true" />
+              <span>Mute</span>
+            </button>
+          )}
+          <button
+            type="button"
+            aria-expanded={quickOpen}
+            aria-label="Toggle quick assistant controls"
+            title="Quick mode, voice language, hide & dock options"
+            onClick={() => setQuickOpen((v) => !v)}
+            className="h-6 w-6 self-end rounded-full bg-black/55 hover:bg-black/75 border border-white/15 text-white flex items-center justify-center cursor-pointer"
+          >
+            <SlidersHorizontal className="w-3 h-3" aria-hidden="true" />
+          </button>
+        </div>
         <form
           onSubmit={handleFormSubmit}
           className="absolute inset-x-1 bottom-1 flex gap-1 items-center"
@@ -845,23 +960,23 @@ export const FloatingPill: React.FC<FloatingPillProps> = ({
             ref={inputRef}
             type="text"
             value={input}
-            readOnly={submitting}
+            readOnly={submitting && !isSteerableTaskActive}
             onChange={(e) => {
               cancelPendingVoiceTap();
               setSubmissionFailed(false);
               setInput(e.target.value);
             }}
             onFocus={cancelPendingVoiceTap}
-            placeholder="Type a command"
+            placeholder={isSteerableTaskActive ? "Steer or refine active task…" : "Type a command"}
             spellCheck={false}
             autoComplete="off"
             aria-label="NeuroNest command input"
             className="nn-command min-w-0 flex-1 h-9 px-2 rounded-lg text-xs"
           />
           {input.trim() && (
-            <button type="submit" disabled={submitting} aria-label="Send instruction"
-              className="h-9 w-9 rounded-lg bg-[var(--nn-surface)] text-[var(--nn-text)]">
-              {submitting ? "..." : "Go"}
+            <button type="submit" disabled={submitting && !isSteerableTaskActive} aria-label="Send instruction"
+              className="h-9 px-2 rounded-lg bg-[var(--nn-surface)] text-[var(--nn-text)] text-[11px] font-semibold cursor-pointer">
+              {isSteerableTaskActive ? "Steer" : submitting ? "..." : "Go"}
             </button>
           )}
           {submissionFailed && (
@@ -874,41 +989,134 @@ export const FloatingPill: React.FC<FloatingPillProps> = ({
         </form>
       </div>
 
+      {/* G010: In-place Selectable, Copyable & Expandable Text Response Card */}
+      {hasVisibleReply && (
+        <div
+          role="region"
+          aria-label="Assistant response"
+          className="mt-1 w-[420px] nn-pill-glass rounded-2xl border border-white/15 px-3.5 py-2 text-[var(--nn-text)] shadow-[0_10px_28px_rgba(0,0,0,0.48)] select-text"
+        >
+          <div
+            className={`text-[12px] leading-relaxed whitespace-pre-wrap break-words overflow-y-auto ${
+              replyExpanded ? "max-h-[132px]" : "max-h-[54px]"
+            }`}
+          >
+            {replyText}
+          </div>
+          <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px] text-[var(--nn-text-muted)] select-none">
+            <span className="truncate capitalize">{status.state.replace(/_/g, " ")}</span>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => void handleCopyReply()}
+                aria-label="Copy response text"
+                className="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-[var(--nn-text)] inline-flex items-center gap-1 cursor-pointer"
+              >
+                {copiedReply ? <Check className="w-3 h-3" aria-hidden="true" /> : <Copy className="w-3 h-3" aria-hidden="true" />}
+                <span>{copiedReply ? "Copied" : "Copy"}</span>
+              </button>
+              {replyText.length > 110 && (
+                <button
+                  type="button"
+                  onClick={() => setReplyExpanded((v) => !v)}
+                  aria-label={replyExpanded ? "Collapse response" : "Expand full response"}
+                  className="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-[var(--nn-text)] inline-flex items-center gap-0.5 cursor-pointer"
+                >
+                  {replyExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+                  <span>{replyExpanded ? "Less" : "More"}</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setDismissedReply(replyText);
+                  setReplyExpanded(false);
+                }}
+                aria-label="Dismiss response card"
+                className="p-1 rounded-lg bg-white/10 hover:bg-white/20 text-[var(--nn-text)] cursor-pointer"
+              >
+                <X className="w-3 h-3" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {showPanel && !status.pending_confirmation && (
         <div tabIndex={0} role="group" aria-label="Desktop controls"
-          className="nn-pill-glass rounded-2xl p-2 text-sm text-[var(--nn-text)]">
+          className="mt-1 w-[420px] nn-pill-glass rounded-2xl p-2.5 space-y-2 text-xs text-[var(--nn-text)] border border-white/15">
+          <div className="flex items-center justify-between gap-2">
+            <select
+              aria-label="Interaction mode"
+              value={status.mode}
+              onChange={(e) => void onModeChange(e.target.value as InteractionMode)}
+              className="px-2 py-1 rounded-lg bg-black/40 border border-white/15 text-[var(--nn-text)] text-xs"
+            >
+              <option value="execute">Execute Mode</option>
+              <option value="answer">Answer Only</option>
+              <option value="guide">Guide Highlight</option>
+              <option value="draft">Draft Unsent</option>
+            </select>
+            <select
+              aria-label="Voice language"
+              value={voiceLanguage}
+              onChange={(e) => void onVoiceLanguageChange(e.target.value as "auto" | "en" | "hi" | "te" | "kn")}
+              className="px-2 py-1 rounded-lg bg-black/40 border border-white/15 text-[var(--nn-text)] text-xs"
+            >
+              <option value="auto">Auto (EN/HI/TE/KN)</option>
+              <option value="en">English</option>
+              <option value="hi">Hindi / Hinglish</option>
+              <option value="te">Telugu</option>
+              <option value="kn">Kannada</option>
+            </select>
+            <button type="button" className="nn-target px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer"
+              onClick={() => void onOpenMain()}>
+              Control Center
+            </button>
+          </div>
           <div className="flex justify-center gap-2">
-            <button type="button" className="nn-target px-3" onClick={onStop}>Stop</button>
-            <button type="button" className="nn-target px-3"
+            <button type="button" className="nn-target px-3 py-1 rounded-lg bg-rose-500/25 text-rose-200 cursor-pointer" onClick={onStop}>Stop</button>
+            <button type="button" className="nn-target px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer"
               onClick={() => onToggleObservationPause(!observationPaused)}>
               {observationPaused ? "Resume screen observation" : "Pause screen observation"}
             </button>
           </div>
           <div className="flex justify-center gap-2">
-            <button type="button" className="nn-target px-3" aria-label="Dock top-left"
+            <button type="button" className="nn-target px-2.5 py-1 rounded-lg bg-white/10 cursor-pointer" aria-label="Dock top-left"
               onClick={() => onDock("top-left")}>Left</button>
-            <button type="button" className="nn-target px-3" aria-label="Dock top-center"
+            <button type="button" className="nn-target px-2.5 py-1 rounded-lg bg-white/10 cursor-pointer" aria-label="Dock top-center"
               onClick={() => onDock("top-center")}>Center</button>
-            <button type="button" className="nn-target px-3" aria-label="Dock top-right"
+            <button type="button" className="nn-target px-2.5 py-1 rounded-lg bg-white/10 cursor-pointer" aria-label="Dock top-right"
               onClick={() => onDock("top-right")}>Right</button>
-            <button type="button" className="nn-target px-3" aria-label="Close and Quit NeuroNest"
+            <button type="button" className="nn-target px-2.5 py-1 rounded-lg bg-white/10 cursor-pointer" aria-label="Hide floating assistant bar"
+              onClick={onHideBar}>Hide</button>
+            <button type="button" className="nn-target px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-200 cursor-pointer" aria-label="Close and Quit NeuroNest"
               onClick={onQuit}>Quit</button>
           </div>
         </div>
       )}
 
-      {/* Bound High-Impact Action Confirmation Gate (only appears if a safety confirmation token is pending) */}
+      {/* Bound High-Impact Action Confirmation Gate (`G121`: expandable full untruncated details) */}
       {status.pending_confirmation && (
-        <div className="mt-1 w-[420px] nn-pill-glass rounded-2xl border border-white/15 px-4 py-2.5 text-[var(--nn-text)] space-y-2 shadow-[0_12px_32px_rgba(0,0,0,0.55)]">
+        <div className="mt-1 w-[420px] nn-pill-glass rounded-2xl border border-white/15 px-4 py-2.5 text-[var(--nn-text)] space-y-2 shadow-[0_12px_32px_rgba(0,0,0,0.55)] select-text">
           <div className="flex items-start gap-2 text-amber-300 text-[12px]">
             <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
-            <div className="min-w-0">
-              <div className="font-semibold text-[var(--nn-text)] truncate">
+            <div className="min-w-0 flex-1">
+              <div className={`font-semibold text-[var(--nn-text)] ${confirmExpanded ? "whitespace-pre-wrap break-words" : "truncate"}`}>
                 {status.pending_confirmation.action_summary}
               </div>
-              <div className="text-[11px] text-[var(--nn-text-muted)] mt-0.5 line-clamp-2">
+              <div className={`text-[11px] text-[var(--nn-text-muted)] mt-0.5 ${confirmExpanded ? "whitespace-pre-wrap break-words max-h-[140px] overflow-y-auto" : "line-clamp-2"}`}>
                 {status.pending_confirmation.details}
               </div>
+              {(status.pending_confirmation.details.length > 90 || status.pending_confirmation.action_summary.length > 48) && (
+                <button
+                  type="button"
+                  onClick={() => setConfirmExpanded((v) => !v)}
+                  className="mt-1 text-[11px] text-sky-300 hover:underline select-none cursor-pointer"
+                >
+                  {confirmExpanded ? "Show compact preview" : "Show full untruncated details"}
+                </button>
+              )}
             </div>
           </div>
           <div

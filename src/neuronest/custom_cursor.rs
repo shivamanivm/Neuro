@@ -10,7 +10,7 @@
 //!   `WS_EX_NOACTIVATE` + `WDA_EXCLUDEFROMCAPTURE` (never blocks user clicks or vision frames).
 //! - Ultra-fast Skydive-beating glide (`9–15 ms` smooth cubic ease-out, `0 ms` click-ripple block).
 
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicU8, Ordering};
 use std::sync::{mpsc, Condvar, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
@@ -21,6 +21,46 @@ const SPRITE_TIP_X: i32 = 3;
 const SPRITE_TIP_Y: i32 = 3;
 
 static GLIDING: AtomicBool = AtomicBool::new(false);
+/// User-configurable pointer & typing cadence (`0 = Fast`, `1 = Balanced`, `2 = Slow`; `G013`).
+static ACTION_SPEED_MODE: AtomicU8 = AtomicU8::new(1);
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ActionSpeedMode {
+    Fast,
+    Balanced,
+    Slow,
+}
+
+/// Update the live pointer glide and typing cadence from `AppSettings.action_speed` (`G013`).
+pub fn set_action_speed_mode(raw: &str) {
+    let code = match raw.trim().to_ascii_lowercase().as_str() {
+        "fast" | "instant" | "rapid" => 0,
+        "slow" | "careful" | "gentle" => 2,
+        _ => 1,
+    };
+    ACTION_SPEED_MODE.store(code, Ordering::SeqCst);
+}
+
+/// Inspect the active pointer/typing speed tier (`Fast`, `Balanced`, `Slow`).
+pub fn action_speed_mode() -> ActionSpeedMode {
+    match ACTION_SPEED_MODE.load(Ordering::SeqCst) {
+        0 => ActionSpeedMode::Fast,
+        2 => ActionSpeedMode::Slow,
+        _ => ActionSpeedMode::Balanced,
+    }
+}
+
+/// Compute pointer glide duration in milliseconds scaled by `action_speed_mode()` (`G013`).
+pub fn compute_glide_duration_ms(dist: f32) -> u64 {
+    if dist < 6.0 {
+        return 0;
+    }
+    match action_speed_mode() {
+        ActionSpeedMode::Fast => ((dist / 34.0).round() as u64).clamp(12, 38),
+        ActionSpeedMode::Balanced => ((dist / 20.0).round() as u64).clamp(26, 74),
+        ActionSpeedMode::Slow => ((dist / 9.0).round() as u64).clamp(68, 170),
+    }
+}
 static AI_CURSOR_POS: OnceLock<Mutex<(i32, i32)>> = OnceLock::new();
 static RENDERED_SYNC: OnceLock<(Mutex<(u64, i32, i32)>, Condvar)> = OnceLock::new();
 static NEXT_SEQ: AtomicU64 = AtomicU64::new(0);
@@ -333,12 +373,8 @@ pub fn glide_to(target_x: i32, target_y: i32, _default_label: &str) {
     let (tx, ty) = clamp_to_virtual_bounds(target_x, target_y, bounds);
     let (start_x, start_y) = ai_cursor_pos();
     let dist = (((tx - start_x) as f32).powi(2) + ((ty - start_y) as f32).powi(2)).sqrt();
-    // Snappy 144 Hz fluid micro-glide (26..74 ms -> silky motion across every app with zero perceptual lag!)
-    let duration_ms: u64 = if dist < 6.0 {
-        0
-    } else {
-        ((dist / 20.0).round() as u64).clamp(26, 74)
-    };
+    // Fluid micro-glide scaled by `AppSettings.action_speed` (`Fast` / `Balanced` / `Slow`, `G013`)
+    let duration_ms: u64 = compute_glide_duration_ms(dist);
     GLIDING.store(true, Ordering::SeqCst);
     #[cfg(target_os = "windows")]
     {

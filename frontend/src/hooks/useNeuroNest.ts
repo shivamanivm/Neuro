@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import type {
@@ -42,9 +42,10 @@ const INITIAL_STATUS: AssistantStatusPayload = {
   download_progress: null,
 };
 
-export function useNeuroNest() {
+export function useNeuroNest(assistant: boolean, showMetrics: boolean) {
   const [status, setStatus] = useState<AssistantStatusPayload>(INITIAL_STATUS);
-  const [audioLevel, setAudioLevel] = useState(0);
+  const audioLevel = useRef(0);
+  const revision = useRef(0);
   const [hardware, setHardware] = useState<HardwareProfileInfo | null>(null);
   const [metrics, setMetrics] = useState<LiveResourceMetrics | null>(null);
   const [models, setModels] = useState<ModelCatalogEntry[]>([]);
@@ -63,30 +64,37 @@ export function useNeuroNest() {
 
   const refreshAll = useCallback(async () => {
     try {
-      const [st, hw, met, mods, rt, nv, perms, hist, cfg, devs, ckpts, mems] = await Promise.all([
-        invoke<AssistantStatusPayload>("get_status"),
+      const version = revision.current;
+      const statusRequest = invoke<AssistantStatusPayload>("get_status").then(st => {
+        if (version === revision.current) {
+          setStatus(st);
+          audioLevel.current = st.audio_level ?? 0;
+        }
+      });
+      const config = invoke<AppSettings>("get_settings").then(setSettings);
+      if (assistant) {
+        await Promise.all([statusRequest, config]);
+        setBackendError(null);
+        return;
+      }
+      const [hw, mods, rt, nv, perms, hist, devs, ckpts, mems] = await Promise.all([
         invoke<HardwareProfileInfo>("get_hardware_profile"),
-        invoke<LiveResourceMetrics>("get_live_metrics"),
         invoke<ModelCatalogEntry[]>("list_models"),
         invoke<RuntimeStatusInfo>("get_runtime_status"),
         invoke<NvidiaConfigStatus>("get_nvidia_config").catch(() => null),
         invoke<PermissionEntry[]>("list_permissions"),
         invoke<TaskRecord[]>("list_tasks", { limit: 100 }),
-        invoke<AppSettings>("get_settings"),
         invoke<AudioDeviceList>("list_audio_devices"),
         invoke<SessionCheckpointRecord[]>("list_pending_checkpoints").catch(() => []),
         invoke<LongTermMemoryItem[]>("list_memories", { limit: 50 }).catch(() => []),
+        statusRequest, config,
       ]);
-      setStatus(st);
-      setAudioLevel(st.audio_level ?? 0);
       setHardware(hw);
-      setMetrics(met);
       setModels(mods);
       setRuntime(rt);
       setNvidiaConfig(nv);
       setPermissions(perms);
       setTasks(hist);
-      setSettings(cfg);
       setAudioDevices(devs);
       setCheckpoints(ckpts);
       setMemories(mems);
@@ -94,20 +102,27 @@ export function useNeuroNest() {
     } catch (err) {
       setBackendError(String(err));
     }
-  }, []);
+  }, [assistant]);
 
   useEffect(() => {
     refreshAll();
     const unlistenStatus = listen<AssistantStatusPayload>(
       "neuronest://status",
       (ev) => {
+        revision.current++;
         setStatus(ev.payload);
-        setAudioLevel(ev.payload.audio_level ?? 0);
+        audioLevel.current = ev.payload.audio_level ?? 0;
       }
     );
-    const unlistenAudio = listen<number>("neuronest://audio-level", (ev) => {
-      setAudioLevel(ev.payload);
-    });
+    if (assistant) {
+      const unlistenAudio = listen<number>("neuronest://audio-level", (ev) => {
+        audioLevel.current = ev.payload;
+      });
+      return () => {
+        unlistenStatus.then((f) => f());
+        unlistenAudio.then((f) => f());
+      };
+    }
     const unlistenTasks = listen("neuronest://tasks-updated", () => {
       invoke<TaskRecord[]>("list_tasks", { limit: 100 })
         .then(setTasks)
@@ -129,27 +144,53 @@ export function useNeuroNest() {
         .catch(() => {});
     });
 
-    const metricsTimer = window.setInterval(() => {
-      invoke<LiveResourceMetrics>("get_live_metrics")
-        .then(setMetrics)
-        .catch(() => {});
-    }, 2500);
-
     return () => {
       unlistenStatus.then((f) => f());
-      unlistenAudio.then((f) => f());
       unlistenTasks.then((f) => f());
       unlistenModels.then((f) => f());
       unlistenRuntime.then((f) => f());
       unlistenNvidia.then((f) => f());
-      window.clearInterval(metricsTimer);
     };
-  }, [refreshAll]);
+  }, [assistant, refreshAll]);
+
+  useEffect(() => {
+    if (assistant || !showMetrics) return;
+    let disposed = false;
+    let pending = false;
+    let timer: number | undefined;
+    const sample = async () => {
+      window.clearTimeout(timer);
+      if (document.hidden || pending || disposed) return;
+      pending = true;
+      try {
+        const value = await invoke<LiveResourceMetrics>("get_live_metrics");
+        if (!disposed) setMetrics(value);
+      } catch {
+        if (!disposed) setMetrics(null);
+      } finally {
+        pending = false;
+        if (!disposed && !document.hidden) timer = window.setTimeout(sample, 2500);
+      }
+    };
+    document.addEventListener("visibilitychange", sample);
+    void sample();
+    return () => {
+      disposed = true;
+      document.removeEventListener("visibilitychange", sample);
+      window.clearTimeout(timer);
+    };
+  }, [assistant, showMetrics]);
 
   const submitInstruction = useCallback(async (instruction: string) => {
     const trimmed = instruction.trim();
     if (!trimmed) return;
     await invoke("submit_instruction", { instruction: trimmed });
+  }, []);
+
+  const steerInstruction = useCallback(async (instruction: string) => {
+    const trimmed = instruction.trim();
+    if (!trimmed) return;
+    await invoke("steer_instruction", { instruction: trimmed });
   }, []);
 
   const setMode = useCallback(async (mode: InteractionMode) => {
@@ -188,6 +229,16 @@ export function useNeuroNest() {
     await invoke("dismiss_checkpoint", { checkpointId });
     const updated = await invoke<SessionCheckpointRecord[]>("list_pending_checkpoints").catch(() => []);
     setCheckpoints(updated);
+  }, []);
+
+  const resumeCheckpoint = useCallback(async (checkpointId: string) => {
+    await invoke("resume_checkpoint", { checkpointId });
+    const [updatedCkpts, updatedTasks] = await Promise.all([
+      invoke<SessionCheckpointRecord[]>("list_pending_checkpoints").catch(() => []),
+      invoke<TaskRecord[]>("list_tasks", { limit: 100 }).catch(() => []),
+    ]);
+    setCheckpoints(updatedCkpts);
+    setTasks(updatedTasks);
   }, []);
 
   const startVoice = useCallback(async () => {
@@ -421,6 +472,7 @@ export function useNeuroNest() {
     backendError,
     refreshAll,
     submitInstruction,
+    steerInstruction,
     setMode,
     emergencyStop,
     pauseTask,
@@ -429,6 +481,7 @@ export function useNeuroNest() {
     renewConfirmation,
     toggleObservationPause,
     dismissCheckpoint,
+    resumeCheckpoint,
     startVoice,
     stopVoice,
     stopSpeaking,

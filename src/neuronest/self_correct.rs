@@ -44,11 +44,21 @@ pub fn analyze_and_correct(
         };
     }
 
+    let meta_stripped = strip_conversational_meta_prefix(trimmed);
+    let base_input = meta_stripped.as_deref().unwrap_or(trimmed);
+    let ordered = order_spoken_steps(base_input);
+    let input = ordered.as_deref().unwrap_or(base_input);
     // Isolate unquoted dictation bodies so command repair runs ONLY on the command prefix!
-    let (cmd_part, dictation_tail) = split_unquoted_dictation_boundary(trimmed);
+    let (cmd_part, dictation_tail) = split_unquoted_dictation_boundary(input);
 
     let mut current = strip_benign_hesitations(cmd_part);
     let mut repairs = Vec::new();
+    if meta_stripped.is_some() {
+        repairs.push("Stripped conversational meta-correction wrapper".into());
+    }
+    if ordered.is_some() {
+        repairs.push("Ordered steps by explicit time cues".into());
+    }
 
     // 1. Structural mid-sentence self-correction ("open Edge no wait open Chrome", "search cats I mean dogs")
     let (retracted, retract_notes) = retract_spoken_corrections(&current);
@@ -85,6 +95,454 @@ pub fn analyze_and_correct(
     }
 }
 
+/// Strip conversational meta-correction wrappers such as `"I said to reduce volume."`,
+/// `"I set to maximize setting window size."` (Whisper ASR slip for `"I said to"`),
+/// `"I told you to open Settings"`, or `"No, I asked you to play the shorts"` ONLY when
+/// outside quotes and followed immediately by an imperative action verb (preserving `"I said hello"`).
+fn strip_conversational_meta_prefix(input: &str) -> Option<String> {
+    if input.contains(['"', '\'']) {
+        return None;
+    }
+    let trimmed = input.trim();
+    let low = trimmed.to_lowercase();
+    if low.len() != trimmed.len() {
+        return None;
+    }
+    let prefixes = [
+        "no bro i said to ",
+        "bro i said to ",
+        "hey i said to ",
+        "no i said to ",
+        "no i set to ",
+        "no i told you to ",
+        "no i asked you to ",
+        "i told you to ",
+        "i asked you to ",
+        "i meant to ",
+        "i said to ",
+        "i set to ",
+        "i said ",
+    ];
+    for pref in prefixes {
+        if low.starts_with(pref) {
+            let rest = trimmed[pref.len()..].trim_start();
+            if !rest.is_empty() && starts_with_meta_action_verb(rest) {
+                return Some(rest.to_string());
+            }
+        }
+    }
+    None
+}
+
+fn starts_with_meta_action_verb(s: &str) -> bool {
+    let low = s.trim_start().to_ascii_lowercase();
+    let first = low
+        .split(|c: char| !c.is_ascii_alphabetic())
+        .next()
+        .unwrap_or("");
+    matches!(
+        first,
+        "open"
+            | "opne"
+            | "launch"
+            | "start"
+            | "close"
+            | "quit"
+            | "exit"
+            | "switch"
+            | "focus"
+            | "search"
+            | "serch"
+            | "find"
+            | "click"
+            | "clik"
+            | "press"
+            | "type"
+            | "write"
+            | "scroll"
+            | "stroll"
+            | "spoll"
+            | "strolldown"
+            | "spolldown"
+            | "go"
+            | "navigate"
+            | "check"
+            | "minimize"
+            | "minimise"
+            | "maximize"
+            | "maximise"
+            | "reduce"
+            | "reduse"
+            | "increase"
+            | "increse"
+            | "lower"
+            | "raise"
+            | "mute"
+            | "unmute"
+            | "turn"
+            | "enable"
+            | "disable"
+            | "play"
+            | "paly"
+            | "pause"
+            | "resume"
+            | "stop"
+            | "move"
+            | "select"
+            | "copy"
+            | "paste"
+            | "save"
+            | "read"
+            | "summarize"
+            | "refresh"
+    )
+}
+
+/// Resolve explicit 2-step and 3+ step temporal dependencies (`before`, `after`, `first`,
+/// `do that last`, `finally`) while keeping payloads, negations, conditionals, cycles, and
+/// external-commit/destructive commands in their original order for safe planner validation (`G043`).
+fn order_spoken_steps(input: &str) -> Option<String> {
+    let low = input.to_ascii_lowercase();
+    if low.len() != input.len()
+        || input.contains(['"', '\'', ';'])
+        || low.split_whitespace().any(|word| {
+            let w = word.trim_matches(|c: char| !c.is_ascii_alphanumeric());
+            matches!(
+                w,
+                "not"
+                    | "never"
+                    | "dont"
+                    | "unless"
+                    | "if"
+                    | "except"
+                    | "when"
+                    | "type"
+                    | "write"
+                    | "saying"
+                    | "body"
+                    | "subject"
+                    | "send"
+                    | "delete"
+                    | "remove"
+                    | "without"
+            )
+        })
+    {
+        return None;
+    }
+
+    let is_action_clause = |clause: &str| {
+        let c = clause.trim().to_ascii_lowercase();
+        [
+            "open ",
+            "launch ",
+            "check ",
+            "read ",
+            "summarize ",
+            "refresh ",
+            "select ",
+            "click ",
+            "find ",
+            "search ",
+            "copy ",
+            "paste ",
+            "play ",
+            "switch to ",
+            "save ",
+            "close ",
+            "focus ",
+            "format ",
+            "scroll ",
+            "minimize ",
+            "maximize ",
+        ]
+        .iter()
+        .any(|verb| c.starts_with(verb) || c == verb.trim())
+    };
+
+    let normalize_clause = |part: &str| -> String {
+        let mut p = part
+            .trim()
+            .trim_matches(|c: char| matches!(c, '.' | ',' | '-' | '—' | '–'))
+            .trim();
+        for lead in ["first ", "then ", "finally ", "lastly ", "next "] {
+            if p.len() > lead.len() && p[..lead.len()].eq_ignore_ascii_case(lead) {
+                p = p[lead.len()..].trim();
+            }
+        }
+        for tail in [" first", " last", " at the end"] {
+            if p.len() > tail.len() && p[p.len() - tail.len()..].eq_ignore_ascii_case(tail) {
+                p = p[..p.len() - tail.len()].trim();
+            }
+        }
+        let (verb, rest) = p.split_once(' ').unwrap_or((p, ""));
+        let base = match verb.to_ascii_lowercase().as_str() {
+            "opening" => "open",
+            "launching" => "launch",
+            "checking" => "check",
+            "reading" => "read",
+            "refreshing" => "refresh",
+            "copying" => "copy",
+            "pasting" => "paste",
+            "selecting" => "select",
+            "clicking" => "click",
+            "saving" => "save",
+            "closing" => "close",
+            "formatting" => "format",
+            "summarizing" => "summarize",
+            _ => return p.to_string(),
+        };
+        format!("{base} {rest}").trim_end().to_string()
+    };
+
+    // Pattern 1: "do that last" / "do it last" deferral on the clause immediately preceding the marker
+    // e.g. "Close Notepad, do that last, first copy the summary and save the file"
+    for defer_marker in [
+        ", do that last,",
+        " - do that last - ",
+        " — do that last — ",
+        ", do that last and ",
+        ", do it last,",
+    ] {
+        if let Some(pos) = low.find(defer_marker) {
+            let deferred = normalize_clause(&input[..pos]);
+            let rest_raw = input[pos + defer_marker.len()..].trim();
+            if is_action_clause(&deferred) && !rest_raw.is_empty() {
+                let rest_ordered =
+                    order_spoken_steps(rest_raw).unwrap_or_else(|| normalize_multi_clauses(rest_raw, &normalize_clause));
+                let sub_clauses: Vec<String> = rest_ordered
+                    .split(" then ")
+                    .flat_map(|s| s.split(" and "))
+                    .map(&normalize_clause)
+                    .filter(|s| !s.is_empty())
+                    .collect();
+                if !sub_clauses.is_empty() && sub_clauses.iter().all(|c| is_action_clause(c)) {
+                    let mut all = sub_clauses;
+                    all.push(deferred);
+                    return Some(all.join(" then "));
+                }
+            }
+        }
+    }
+
+    // Pattern 2: Trailing ", but <X> first" / "and <X> first" on a 2+ step list
+    // e.g. "Read the inbox and summarize the email, but open Mail first"
+    for first_cue in [", but ", " but ", ", and "] {
+        if low.trim_end_matches('.').ends_with(" first") {
+            if let Some(pos) = low.rfind(first_cue) {
+                let tail_raw = input[pos + first_cue.len()..].trim().trim_end_matches('.');
+                if tail_raw.to_ascii_lowercase().ends_with(" first") {
+                    let promoted = normalize_clause(tail_raw);
+                    let earlier_raw = input[..pos].trim();
+                    let earlier_parts: Vec<String> = split_action_chain(earlier_raw)
+                        .into_iter()
+                        .map(&normalize_clause)
+                        .collect();
+                    if is_action_clause(&promoted)
+                        && !earlier_parts.is_empty()
+                        && earlier_parts.iter().all(|c| is_action_clause(c))
+                    {
+                        let mut out = Vec::with_capacity(earlier_parts.len() + 1);
+                        out.push(promoted);
+                        out.extend(earlier_parts);
+                        return Some(out.join(" then "));
+                    }
+                }
+            }
+        }
+    }
+
+    // Pattern 3: Classic & recursive 2/3-step `Before B, A` and `C after B [after A]` / `After A, B and C`
+    if low.starts_with("after ") {
+        if let Some(comma) = low.find(',') {
+            let first = normalize_clause(&input[6..comma]);
+            let rest_raw = input[comma + 1..].trim();
+            let rest_parts: Vec<String> = if let Some(sub) = order_spoken_steps(rest_raw) {
+                sub.split(" then ").map(|s| s.trim().to_string()).collect()
+            } else {
+                split_action_chain(rest_raw)
+                    .into_iter()
+                    .map(&normalize_clause)
+                    .collect()
+            };
+            if is_action_clause(&first)
+                && !rest_parts.is_empty()
+                && rest_parts.iter().all(|c| {
+                    let l = c.to_ascii_lowercase();
+                    is_action_clause(c) && !l.contains(" after ") && !l.contains(" before ")
+                })
+            {
+                let mut out = vec![first];
+                out.extend(rest_parts);
+                return Some(out.join(" then "));
+            }
+        }
+    }
+
+    if low.starts_with("before ") {
+        let comma = low.find(',')?;
+        let later_raw = &input[7..comma];
+        let earlier_raw = &input[comma + 1..];
+        // Support nested 3-step: "Before save the file, copy the selection after open Notepad"
+        let earlier_parts: Vec<String> = if let Some(sub) = order_spoken_steps(earlier_raw.trim()) {
+            sub.split(" then ").map(|s| s.trim().to_string()).collect()
+        } else {
+            split_action_chain(earlier_raw)
+                .into_iter()
+                .map(&normalize_clause)
+                .collect()
+        };
+        let later = normalize_clause(later_raw);
+        if earlier_parts.is_empty()
+            || !is_action_clause(&later)
+            || later.to_ascii_lowercase().contains(" after ")
+            || later.to_ascii_lowercase().contains(" before ")
+            || earlier_parts.iter().any(|p| {
+                let l = p.to_ascii_lowercase();
+                !is_action_clause(p) || l.contains(" after ") || l.contains(" before ")
+            })
+        {
+            return None;
+        }
+        let mut out = earlier_parts;
+        out.push(later);
+        return Some(out.join(" then "));
+    }
+
+    // Chained `C after B after A` or `B and C after A` (acyclic right-to-left dependency chain)
+    if low.contains(" after ") && !low.contains(" before ") {
+        let raw_segments: Vec<&str> = split_case_insensitive(input, " after ");
+        if raw_segments.len() >= 2 && raw_segments.len() <= 4 {
+            let mut ordered: Vec<String> = Vec::new();
+            for seg in raw_segments.into_iter().rev() {
+                let sub = split_action_chain(seg);
+                if sub.is_empty() {
+                    return None;
+                }
+                for clause in sub {
+                    let norm = normalize_clause(clause);
+                    let l = norm.to_ascii_lowercase();
+                    if !is_action_clause(&norm)
+                        || l.contains(" after ")
+                        || l.contains(" before ")
+                        || norm.contains(',')
+                    {
+                        return None;
+                    }
+                    // Reject duplicate/cyclic steps ("open Mail after open Mail")
+                    if ordered.iter().any(|existing| existing.eq_ignore_ascii_case(&norm)) {
+                        return None;
+                    }
+                    ordered.push(norm);
+                }
+            }
+            if ordered.len() >= 2 {
+                return Some(ordered.join(" then "));
+            }
+        }
+    }
+
+    None
+}
+
+fn split_case_insensitive<'a>(input: &'a str, needle_lower: &str) -> Vec<&'a str> {
+    let low = input.to_ascii_lowercase();
+    let mut out = Vec::new();
+    let mut start = 0usize;
+    while let Some(rel) = low[start..].find(needle_lower) {
+        let abs = start + rel;
+        out.push(&input[start..abs]);
+        start = abs + needle_lower.len();
+    }
+    out.push(&input[start..]);
+    out
+}
+
+fn split_action_chain(raw: &str) -> Vec<&str> {
+    let trimmed = raw.trim().trim_end_matches('.');
+    let mut parts = Vec::new();
+    let low = trimmed.to_ascii_lowercase();
+    let mut start = 0usize;
+    let mut idx = 0usize;
+    while idx < low.len() {
+        let rem = &low[idx..];
+        let matched_len = if rem.starts_with(", and then ") {
+            Some(11)
+        } else if rem.starts_with(" and then ") {
+            Some(10)
+        } else if rem.starts_with(", then ") {
+            Some(7)
+        } else if rem.starts_with(" then ") {
+            Some(6)
+        } else if rem.starts_with(", and ") {
+            Some(6)
+        } else if rem.starts_with(" and ") {
+            Some(5)
+        } else if rem.starts_with(", ") {
+            Some(2)
+        } else {
+            None
+        };
+        if let Some(sep_len) = matched_len {
+            let seg = trimmed[start..idx].trim();
+            if !seg.is_empty() {
+                parts.push(seg);
+            }
+            idx += sep_len;
+            start = idx;
+        } else {
+            idx += 1;
+        }
+    }
+    let tail = trimmed[start..].trim();
+    if !tail.is_empty() {
+        parts.push(tail);
+    }
+    parts
+}
+
+fn normalize_multi_clauses(raw: &str, normalize: &dyn Fn(&str) -> String) -> String {
+    split_action_chain(raw)
+        .into_iter()
+        .map(normalize)
+        .collect::<Vec<_>>()
+        .join(" then ")
+}
+
+#[test]
+fn orders_only_unambiguous_spoken_dependencies() {
+    assert_eq!(order_spoken_steps("Read the inbox after open Mail.").as_deref(), Some("open Mail then Read the inbox"));
+    assert_eq!(order_spoken_steps("Before paste, copy the selection").as_deref(), Some("copy the selection then paste"));
+    assert_eq!(order_spoken_steps("Read the latest email after refreshing the inbox.").as_deref(), Some("refresh the inbox then Read the latest email"));
+    assert_eq!(order_spoken_steps("Before pasting, copy the selection").as_deref(), Some("copy the selection then paste"));
+    // 3-step temporal dependencies (`G043`)
+    assert_eq!(
+        order_spoken_steps("Summarize the email after reading the inbox after opening Mail.").as_deref(),
+        Some("open Mail then read the inbox then Summarize the email")
+    );
+    assert_eq!(
+        order_spoken_steps("Before save the file, copy the selection after open Notepad").as_deref(),
+        Some("open Notepad then copy the selection then save the file")
+    );
+    assert_eq!(
+        order_spoken_steps("Read the inbox and summarize the email, but open Mail first.").as_deref(),
+        Some("open Mail then Read the inbox then summarize the email")
+    );
+    assert_eq!(
+        order_spoken_steps("Close Notepad, do that last, first copy the summary and save the file").as_deref(),
+        Some("copy the summary then save the file then Close Notepad")
+    );
+    for text in [
+        "type read after open Mail",
+        "do not read after open Mail",
+        "search after dark",
+        "send it after check inbox",
+        "open Mail after open Mail",
+    ] {
+        assert!(order_spoken_steps(text).is_none(), "expected None for '{text}'");
+    }
+}
+
 /// Detect unquoted spoken dictation clause boundaries (e.g. `"open Notepad and write hello..."`,
 /// `"type dear team..."`, `"send message saying hi..."`) so command repair runs strictly on
 /// the command prefix while preserving the user's spoken dictation verbatim.
@@ -105,6 +563,8 @@ fn split_unquoted_dictation_boundary(input: &str) -> (&str, Option<&str>) {
         " dictate ",
         " saying ",
         " with message ",
+        " body ",
+        " with subject ",
         " with text ",
     ];
     let mut earliest: Option<usize> = None;
@@ -219,27 +679,35 @@ pub fn retract_spoken_corrections(input: &str) -> (String, Vec<String>) {
             break;
         }
 
-        // Case A: Right side already starts with a full command verb (e.g. "open Chrome", "switch to WhatsApp",
-        //         "search Rust", "click Save", "type hello") -> replace the preceding incorrect clause cleanly!
-        if starts_with_command_verb(right_raw) {
+        // Case A: Right side already starts with a full command verb (optionally preceded by "first ", e.g.
+        //         "Open YouTube search X actually first open Chrome and search Y") ->
+        //         replace the preceding incorrect clause cleanly!
+        let right_stripped_first = right_raw
+            .strip_prefix("first ")
+            .or_else(|| right_raw.strip_prefix("First "))
+            .map(str::trim)
+            .unwrap_or(right_raw);
+        if starts_with_command_verb(right_stripped_first) {
             // Check if left_raw itself is part of a multi-step chain (`"step 1 and then <wrong_step> no wait <right_step>"`)
             if let Some((prefix_keep, _discarded)) = split_last_clause(left_raw) {
-                let rebuilt = format!("{prefix_keep} and {right_raw}");
-                notes.push(format!("Corrected clause -> '{right_raw}'"));
+                let rebuilt = format!("{prefix_keep} and {right_stripped_first}");
+                notes.push(format!("Corrected clause -> '{right_stripped_first}'"));
                 cur = rebuilt;
             } else {
-                notes.push(format!("Corrected '{left_raw}' -> '{right_raw}'"));
-                cur = right_raw.to_string();
+                notes.push(format!("Corrected '{left_raw}' -> '{right_stripped_first}'"));
+                cur = right_stripped_first.to_string();
             }
             continue;
         }
 
-        // Case B: Right side is just the replacement target/noun (e.g. "open Edge sorry Chrome" or
-        //         "search weather in Chennai, actually Bengaluru" or "click Cancel no Save") ->
-        //         swap the trailing N words of `left_raw` (matching right word count or preposition tail).
-        let right_words: Vec<&str> = right_raw.split_whitespace().collect();
+        // Case B: Right side is just the replacement target/noun (e.g. "open Edge sorry Chrome",
+        //         "search weather in Chennai, actually Bengaluru", OR mid-chain correction
+        //         "search survival Minecraft tutorial no wait latest survival tutorial play the first one") ->
+        //         preserve any trailing action clause after the noun phrase and swap only the superseded target!
+        let (right_core, trailing_action) = split_trailing_action_clause(right_raw);
+        let right_words: Vec<&str> = right_core.split_whitespace().collect();
         let left_words: Vec<&str> = left_raw.split_whitespace().collect();
-        if right_words.len() <= 4 && left_words.len() >= right_words.len() + 1 {
+        if right_words.len() <= 5 && left_words.len() >= 2 {
             // If left ends with preposition + old noun (`"in Chennai"` / `"for cats"` / `"to Alice"`),
             // preserve the preposition and swap only the target after it!
             let replace_count = if let Some(prep_idx) = left_words.iter().rposition(|w| {
@@ -249,7 +717,7 @@ pub fn retract_spoken_corrections(input: &str) -> (String, Vec<String>) {
                 )
             }) {
                 let tail_len = left_words.len().saturating_sub(prep_idx + 1);
-                if tail_len >= 1 && tail_len <= 4 {
+                if tail_len >= 1 && tail_len <= 5 {
                     tail_len
                 } else {
                     right_words.len().min(left_words.len() - 1)
@@ -260,8 +728,12 @@ pub fn retract_spoken_corrections(input: &str) -> (String, Vec<String>) {
 
             let kept_prefix = &left_words[..left_words.len() - replace_count];
             let replaced_part = left_words[left_words.len() - replace_count..].join(" ");
-            let rebuilt = format!("{} {}", kept_prefix.join(" "), right_raw);
-            notes.push(format!("Replaced '{replaced_part}' -> '{right_raw}'"));
+            let rebuilt = if let Some(tail_act) = trailing_action {
+                format!("{} {} and {}", kept_prefix.join(" "), right_core, tail_act)
+            } else {
+                format!("{} {}", kept_prefix.join(" "), right_core)
+            };
+            notes.push(format!("Replaced '{replaced_part}' -> '{right_core}'"));
             cur = rebuilt;
             continue;
         }
@@ -318,6 +790,50 @@ fn starts_with_command_verb(s: &str) -> bool {
     .any(|v| low.starts_with(v))
 }
 
+fn split_trailing_action_clause(right: &str) -> (&str, Option<&str>) {
+    let low = right.to_ascii_lowercase();
+    if low.len() != right.len() {
+        return (right, None);
+    }
+    let cues = [
+        " play ",
+        " click ",
+        " open ",
+        " save ",
+        " copy ",
+        " paste ",
+        " select ",
+        " scroll ",
+        " close ",
+        " and play ",
+        " then play ",
+        " and click ",
+        " then click ",
+    ];
+    let mut best: Option<(usize, usize)> = None;
+    for cue in cues {
+        if let Some(pos) = low.find(cue) {
+            if pos > 0 {
+                let trim_pos = if cue.starts_with(" and ") {
+                    pos + 5
+                } else if cue.starts_with(" then ") {
+                    pos + 6
+                } else {
+                    pos + 1
+                };
+                if best.is_none_or(|(b, _)| pos < b) {
+                    best = Some((pos, trim_pos));
+                }
+            }
+        }
+    }
+    if let Some((cut_end, tail_start)) = best {
+        (right[..cut_end].trim().trim_end_matches(','), Some(right[tail_start..].trim()))
+    } else {
+        (right, None)
+    }
+}
+
 fn split_last_clause(left: &str) -> Option<(String, String)> {
     let low = left.to_lowercase();
     for sep in [" and then ", " then ", "; ", ". "] {
@@ -342,7 +858,7 @@ fn normalize_mixed_language_commands(input: &str) -> (String, Vec<String>) {
     let mut out = input.to_string();
     let mut notes = Vec::new();
 
-    // 1. Phonetic Whisper ASR slips on Hinglish command particles
+    // 1. Phonetic Whisper ASR slips on Hinglish & live desktop command phrases
     for (bad, good) in [
         ("OpenCarrow", "open karo"),
         ("Open Carrow", "open karo"),
@@ -356,12 +872,45 @@ fn normalize_mixed_language_commands(input: &str) -> (String, Vec<String>) {
         ("Band Carrow", "band karo"),
         ("band carrow", "band karo"),
         ("karau", "karo"),
+        ("Strolldown", "scroll down"),
+        ("strolldown", "scroll down"),
+        ("Spolldown", "scroll down"),
+        ("spolldown", "scroll down"),
+        ("Stroll down", "scroll down"),
+        ("stroll down", "scroll down"),
+        ("Spoll down", "scroll down"),
+        ("spoll down", "scroll down"),
+        ("Strollup", "scroll up"),
+        ("strollup", "scroll up"),
+        ("Spollup", "scroll up"),
+        ("spollup", "scroll up"),
+        ("Stroll up", "scroll up"),
+        ("stroll up", "scroll up"),
+        ("Spoll up", "scroll up"),
+        ("spoll up", "scroll up"),
+        ("Bluetooth and Emases", "Bluetooth and devices"),
+        ("bluetooth and emases", "Bluetooth and devices"),
+        ("Bluetooth & Emases", "Bluetooth and devices"),
+        ("More to next", "move to next"),
+        ("more to next", "move to next"),
+        ("setting window", "Settings window"),
+        ("Setting window", "Settings window"),
     ] {
         if out.contains(bad) {
             out = out.replace(bad, good);
             notes.push(format!("Normalized '{bad}' -> '{good}'"));
         }
     }
+
+    let has_bt_context = {
+        let ol = out.to_lowercase();
+        ol.contains("connect")
+            || ol.contains("settings")
+            || ol.contains("device")
+            || ol.contains("pair")
+            || ol.contains("turn on")
+            || ol.contains("turn off")
+    };
 
     // 2. Word-level mixed-language & common command typo repair (strictly word-boundary safe!)
     let mut words: Vec<String> = out.split_whitespace().map(|w| w.to_string()).collect();
@@ -383,6 +932,8 @@ fn normalize_mixed_language_commands(input: &str) -> (String, Vec<String>) {
             "reduse" | "redusing" | "reduece" | "decrese" => Some("reduce"),
             "increse" | "incrase" => Some("increase"),
             "volum" | "volme" => Some("volume"),
+            "blooth" | "bluethooth" | "blutooth" => Some("Bluetooth"),
+            "mubut" if has_bt_context => Some("Bluetooth"),
             "serch" | "saerch" | "seach" => Some("search"),
             "clik" | "clcik" => Some("click"),
             "opne" | "opn" | "ocon" | "opem" | "opan" => Some("open"),
@@ -392,12 +943,17 @@ fn normalize_mixed_language_commands(input: &str) -> (String, Vec<String>) {
             "maxmize" | "maximise" => Some("maximize"),
             "calculat" | "caluclate" => Some("calculate"),
             "recorret" | "recorrect" => Some("correct"),
-            // Mixed Hindi/Telugu/Kannada clause connectors -> clean English `and`
-            "karke" | "aur" | "mariyu" | "mattu" | "matthu" | "phir" | "tarvata" | "nantara" => Some("and"),
-            // Romanized Telugu/Kannada/Hindi imperative particles -> clean verb cues
-            "kholo" | "teruvu" | "teravandi" | "tegeyiri" | "tegi" => Some("open"),
+            // Mixed Hindi/Telugu/Kannada clause connectors (Romanized + native script) -> clean English `and`
+            "karke" | "aur" | "mariyu" | "mattu" | "matthu" | "phir" | "tarvata" | "nantara"
+            | "और" | "फिर" | "మరియు" | "తర్వాత" | "ಮತ್ತು" | "ನಂತರ" => Some("and"),
+            // Romanized + native Telugu/Kannada/Hindi imperative particles -> clean verb cues
+            "kholo" | "teruvu" | "teravandi" | "tegeyiri" | "tegi"
+            | "खोलो" | "खोलिए" | "తెరువు" | "తెరవండి" | "ತೆಗೆ" | "ತೆಗೆಯಿರಿ" => Some("open"),
+            "band" if out.to_lowercase().contains(" band karo") => Some("close"),
+            "खोजो" | "వెతుకు" | "ಹುಡುಕು" => Some("search"),
             "chey" | "cheyyi" | "cheyandi" | "madu" | "madi" => Some("do"),
-            "bhejo" | "pampu" | "pampinchu" | "kaluhisu" | "kalsu" => Some("send"),
+            "bhejo" | "pampu" | "pampinchu" | "kaluhisu" | "kalsu"
+            | "भेजो" | "పంపు" | "ಕಳುಹಿಸು" => Some("send"),
             _ => None,
         };
         if let Some(good) = repl {
@@ -773,5 +1329,18 @@ mod tests {
         assert_eq!(r13.corrected, "Close Spotify and Open YouTube");
         let r14 = analyze_and_correct("Close Spotify and Ocon YouTube", &cat_with_sp, &[]);
         assert_eq!(r14.corrected, "Close Spotify and open YouTube");
+
+        // 10. Meta-correction speech wrappers + live recording Whisper ASR slips (`G041`, `G045`, `G049`)
+        let r15 = analyze_and_correct("I said to reduce volume.", &cat, &[]);
+        assert_eq!(r15.corrected, "reduce volume.");
+        let r16 = analyze_and_correct("I set to maximize setting window size.", &cat, &[]);
+        assert_eq!(r16.corrected, "maximize Settings window size.");
+        let r17 = analyze_and_correct("Strolldown, Spolldown", &cat, &[]);
+        assert_eq!(r17.corrected, "scroll down, scroll down");
+        let r18 = analyze_and_correct("Open Settings and click Bluetooth and Emases", &cat, &[]);
+        assert_eq!(r18.corrected, "Open Settings and click Bluetooth and devices");
+        // Conversational non-action speech starting with "I said ..." must remain untouched
+        let r19 = analyze_and_correct("I said hello team", &cat, &[]);
+        assert_eq!(r19.corrected, "I said hello team");
     }
 }

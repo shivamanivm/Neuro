@@ -78,6 +78,7 @@ fn m4_live_win32_high_contrast_labeled_overlay_renders_and_clears() {
         OverlayStyle {
             high_contrast: true,
             text_scale: 1.25,
+            ..Default::default()
         },
         1200,
     );

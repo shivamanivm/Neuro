@@ -263,6 +263,16 @@ export interface SessionCheckpointRecord {
   updated_at: string;
 }
 
+export interface UserPreferenceRecord {
+  pref_key: string;
+  pref_value: string;
+  scope: string;
+  provenance: string;
+  created_at: string;
+  expires_at: string | null;
+  revoked: boolean;
+}
+
 export interface AppSettings {
   theme: "dark" | "light";
   global_shortcut: string;

@@ -13,12 +13,13 @@ import { PermissionsPage } from "./pages/PermissionsPage";
 import { SettingsPage } from "./pages/SettingsPage";
 
 export const App: React.FC = () => {
-  const nn = useNeuroNest();
   const [section, setSection] = useState<NavSection>("home");
 
   const isAssistantWindow =
     window.location.hash === "#assistant" ||
     window.location.search.includes("view=assistant");
+
+  const nn = useNeuroNest(isAssistantWindow, section === "performance");
 
   // Apply Dark / Light / High Contrast + Large Targets theme classes globally (F36, A2)
   useEffect(() => {
@@ -59,6 +60,7 @@ export const App: React.FC = () => {
         voiceLanguage={nn.settings?.voice_language ?? "auto"}
         onVoiceLanguageChange={nn.setVoiceLanguage}
         onSubmit={nn.submitInstruction}
+        onSteer={nn.steerInstruction}
         onModeChange={nn.setMode}
         onStop={nn.emergencyStop}
         onPause={nn.pauseTask}
@@ -99,6 +101,7 @@ export const App: React.FC = () => {
                 checkpoints={nn.checkpoints}
                 onRunExample={nn.submitInstruction}
                 onModeChange={nn.setMode}
+                onResumeCheckpoint={nn.resumeCheckpoint}
                 onDismissCheckpoint={nn.dismissCheckpoint}
               />
             )}
@@ -229,6 +232,15 @@ export const App: React.FC = () => {
             {(nn.status.state === "executing" ||
               nn.status.state === "thinking" ||
               nn.status.state === "planning" ||
+              nn.status.state === "recovering" ||
+              nn.status.state === "transcribing" ||
+              nn.status.state === "waiting_confirmation" ||
+              nn.status.state === "waiting_answer" ||
+              nn.status.state === "waiting_for_app" ||
+              nn.status.state === "paused" ||
+              nn.status.state === "speaking" ||
+              nn.status.state === "model_loading" ||
+              nn.status.state === "model_downloading" ||
               nn.status.state === "listening") && (
               <button
                 type="button"

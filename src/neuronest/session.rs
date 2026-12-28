@@ -630,7 +630,8 @@ pub fn extract_constraints(instruction: &str) -> Vec<ExclusionConstraint> {
     {
         set.insert(ExclusionConstraint::NoBorrow);
     }
-    if low.contains("do not send")
+    if super::task_contract::mail_draft_only(instruction)
+        || low.contains("do not send")
         || low.contains("don't send")
         || low.contains("leave it unsent")
         || low.contains("leave this draft unsent")
@@ -881,14 +882,45 @@ fn classify_intent(
     IntentClass::Composite
 }
 
-fn split_commas_outside_quotes(seg: &str) -> Vec<String> {
+fn is_non_sentence_period(seg: &str, dot_offset: usize) -> bool {
+    // Inspect the word immediately before the `.` at `dot_offset` (`G060`):
+    // Never split on common abbreviations (`Dr.`, `Mr.`, `Mrs.`, `Ms.`, `Prof.`, `vs.`, `e.g.`,
+    // `i.e.`, `etc.`, `St.`, `No.`, `Fig.`, `Jr.`, `Sr.`, `v1.`, `v2.`) or single-letter initials (`A.`).
+    let before = &seg[..dot_offset];
+    let word = before
+        .rsplit(|c: char| c.is_whitespace() || matches!(c, '(' | '[' | '"' | '\''))
+        .next()
+        .unwrap_or("");
+    if word.is_empty() {
+        return false;
+    }
+    if word.chars().count() == 1 && word.chars().all(|c| c.is_alphabetic()) {
+        return true;
+    }
+    let wl = word.to_ascii_lowercase();
+    if matches!(
+        wl.as_str(),
+        "dr" | "mr" | "mrs" | "ms" | "prof" | "sr" | "jr" | "vs" | "etc" | "st" | "no"
+            | "fig" | "inc" | "ltd" | "co" | "dept" | "est" | "approx" | "e.g" | "i.e"
+    ) {
+        return true;
+    }
+    // Version prefixes like `v1. ` or `ver. `
+    if wl.starts_with('v') && wl[1..].chars().all(|c| c.is_ascii_digit()) && !wl[1..].is_empty() {
+        return true;
+    }
+    false
+}
+
+fn split_outside_quotes(seg: &str, commas: bool) -> Vec<String> {
     let mut parts = Vec::new();
     let mut cur = String::new();
     let chars: Vec<char> = seg.chars().collect();
     let mut in_double = false;
     let mut in_single = false;
-    for i in 0..chars.len() {
-        let ch = chars[i];
+    let mut skip = 0;
+    for (i, (offset, ch)) in seg.char_indices().enumerate() {
+        if offset < skip { continue; }
         if ch == '"' && !in_single {
             in_double = !in_double;
             cur.push(ch);
@@ -900,8 +932,20 @@ fn split_commas_outside_quotes(seg: &str) -> Vec<String> {
                 in_single = !in_single;
             }
             cur.push(ch);
-        } else if ch == ',' && !in_double && !in_single {
-            parts.push(std::mem::take(&mut cur));
+        } else if !in_double && !in_single {
+            let rest = &seg[offset..];
+            let separators: &[&str] = if commas { &[","] } else {
+                &[" and then ", " then ", " after that ", "; ", ". "]
+            };
+            if let Some(sep) = separators.iter().find(|sep| {
+                rest.get(..sep.len()).is_some_and(|part| part.eq_ignore_ascii_case(sep))
+                    && !(sep.eq_ignore_ascii_case(". ") && is_non_sentence_period(seg, offset))
+            }) {
+                skip = offset + sep.len();
+                parts.push(std::mem::take(&mut cur));
+            } else {
+                cur.push(ch);
+            }
         } else {
             cur.push(ch);
         }
@@ -912,38 +956,80 @@ fn split_commas_outside_quotes(seg: &str) -> Vec<String> {
     parts
 }
 
-fn split_requirements(instruction: &str) -> Vec<GoalRequirement> {
+/// Split a single clause on `" and "` outside quotes ONLY when both sides start with distinct
+/// imperative action verbs (preserving noun pairs like `"Bluetooth and devices"` or `"copy and paste"`).
+fn split_and_action_clauses_outside_quotes(seg: &str, action_starts: &[&str]) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut in_double = false;
+    let mut in_single = false;
+    let chars: Vec<char> = seg.chars().collect();
+    let mut last_split = 0usize;
+    for (i, (offset, ch)) in seg.char_indices().enumerate() {
+        if ch == '"' && !in_single {
+            in_double = !in_double;
+        } else if ch == '\'' && !in_double {
+            let prev_alnum = i > 0 && chars[i - 1].is_alphanumeric();
+            let next_alnum = i + 1 < chars.len() && chars[i + 1].is_alphanumeric();
+            if !(prev_alnum && next_alnum) {
+                in_single = !in_single;
+            }
+        } else if !in_double && !in_single {
+            let rest = &seg[offset..];
+            if rest.get(..5).is_some_and(|p| p.eq_ignore_ascii_case(" and ")) {
+                let left = seg[last_split..offset].trim();
+                let right = seg[offset + 5..].trim();
+                let right_low = right.to_lowercase();
+                let left_words = left.split_whitespace().count();
+                // Require left side >= 2 words (so "copy and paste" stays together) and right side
+                // starting with a full action verb + object ("and type ...", "and save ...", "and click ...")
+                let right_is_action = right.split_whitespace().count() >= 2
+                    && action_starts.iter().any(|p| p.ends_with(' ') && right_low.starts_with(p));
+                if left_words >= 2 && right_is_action {
+                    out.push(left.to_string());
+                    last_split = offset + 5;
+                }
+            }
+        }
+    }
+    let tail = seg[last_split..].trim();
+    if !tail.is_empty() {
+        out.push(tail.to_string());
+    }
+    if out.is_empty() {
+        vec![seg.trim().to_string()]
+    } else {
+        out
+    }
+}
+
+pub(crate) fn split_requirements(instruction: &str) -> Vec<GoalRequirement> {
     let mut reqs = Vec::new();
     let trimmed = instruction.trim();
     if trimmed.is_empty() {
         return reqs;
     }
+    let action_starts = [
+        "open ", "search ", "find ", "play ", "pause ", "resume ", "unpause ", "mute ",
+        "unmute ", "increase ", "decrease ", "raise ", "lower ", "set ", "change ",
+        "adjust ", "next ", "previous ", "go to ", "switch ", "click ", "select ",
+        "toggle ", "enable ", "disable ", "turn ", "scroll ", "filter ", "sort ",
+        "type ", "write ", "draw ", "undo ", "redo ", "close ", "minimize ", "maximize ",
+        "verify ", "check ", "read ", "jump ", "move ", "drag ", "skip ", "back ",
+        "forward ", "captions", "subtitles", "fullscreen", "volume", "add ", "remove ",
+        "inspect ", "copy", "paste", "append ", "clear", "compute ", "calculate ",
+        "navigate ", "return ", "run ", "compile ", "draft ", "reply ", "summarize ", "send ", "compose ", "save ", "attach ", "email ",
+    ];
     // Split sequentially on explicit step delimiters (` then `, `. `, `; `) AND comma-separated
-    // action verb clauses OUTSIDE quoted strings (so `'Rust, C++'` stays intact while
-    // `Open URL, search for 'query', open result, click tab` splits cleanly into ordered steps!).
+    // action verb clauses OUTSIDE quoted strings (so `'Rust, C++'`, `Dr. Smith`, and `report.v2.pdf`
+    // stay intact while `Open URL, search for 'query', open result` splits cleanly into ordered steps!).
     let mut raw_parts: Vec<String> = Vec::new();
-    for seg in trimmed
-        .split(" then ")
-        .flat_map(|p| p.split("; "))
-        .flat_map(|p| p.split(". "))
-    {
+    for seg in split_outside_quotes(trimmed, false) {
         let seg = seg.trim();
         if seg.is_empty() {
             continue;
         }
         if seg.contains(',') {
-            let action_starts = [
-                "open ", "search ", "find ", "play ", "pause ", "resume ", "unpause ", "mute ",
-                "unmute ", "increase ", "decrease ", "raise ", "lower ", "set ", "change ",
-                "adjust ", "next ", "previous ", "go to ", "switch ", "click ", "select ",
-                "toggle ", "enable ", "disable ", "turn ", "scroll ", "filter ", "sort ",
-                "type ", "write ", "draw ", "undo ", "redo ", "close ", "minimize ", "maximize ",
-                "verify ", "check ", "read ", "jump ", "move ", "drag ", "skip ", "back ",
-                "forward ", "captions", "subtitles", "fullscreen", "volume", "add ", "remove ",
-                "inspect ", "copy", "paste", "append ", "clear", "compute ", "calculate ",
-                "navigate ", "return ", "run ", "compile ",
-            ];
-            let sub: Vec<String> = split_commas_outside_quotes(seg)
+            let sub: Vec<String> = split_outside_quotes(seg, true)
                 .into_iter()
                 .map(|raw| {
                     let c = raw.trim();
@@ -966,11 +1052,13 @@ fn split_requirements(instruction: &str) -> Vec<GoalRequirement> {
                 })
                 .count();
             if sub.len() >= 2 && action_like_count >= 2 {
-                raw_parts.extend(sub);
+                for s in sub {
+                    raw_parts.extend(split_and_action_clauses_outside_quotes(&s, &action_starts));
+                }
                 continue;
             }
         }
-        raw_parts.push(seg.to_string());
+        raw_parts.extend(split_and_action_clauses_outside_quotes(seg, &action_starts));
     }
 
     if raw_parts.len() <= 1 {
@@ -982,10 +1070,18 @@ fn split_requirements(instruction: &str) -> Vec<GoalRequirement> {
             evidence: None,
         });
     } else {
-        for (i, p) in raw_parts.into_iter().take(12).enumerate() {
+        for (i, p) in raw_parts.into_iter().enumerate() {
+            let trimmed_p = p.trim();
+            let clean_p = if trimmed_p.len() > 9 && trimmed_p[..9].eq_ignore_ascii_case("and then ") {
+                trimmed_p[9..].trim()
+            } else if trimmed_p.len() > 5 && trimmed_p[..5].eq_ignore_ascii_case("then ") {
+                trimmed_p[5..].trim()
+            } else {
+                trimmed_p
+            };
             reqs.push(GoalRequirement {
                 id: format!("req_{}", i + 1),
-                description: p,
+                description: clean_p.to_string(),
                 verified: false,
                 invalidated: false,
                 evidence: None,
@@ -1919,4 +2015,13 @@ fn extract_superseded_topic_stems(low: &str) -> Vec<String> {
         }
     }
     stems
+}
+
+#[test]
+fn keeps_quoted_payloads_and_late_steps() {
+    let steps = split_requirements(r#"Open editor AND THEN type "First. Then wait; then go, click OK" then save"#);
+    assert_eq!(steps.len(), 3);
+    assert_eq!(steps[1].description, r#"type "First. Then wait; then go, click OK""#);
+    let long = (0..16).map(|i| format!("check item {i}")).collect::<Vec<_>>().join(" then ");
+    assert_eq!(split_requirements(&long)[15].description, "check item 15");
 }

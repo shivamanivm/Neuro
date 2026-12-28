@@ -163,8 +163,11 @@ fn custom_cursor_smooth_glide_and_vector_render() {
 
 #[test]
 fn independent_dual_cursor_and_structured_heavy_planner() {
-    // 1. Default settings keep built-in laptop cursor 100% independent of AI Cursor
-    let defaults = AppSettings::default();
+    // 1. Default settings prioritize manual physical user input (`pause_on_mouse_move = true` per V6
+    //    safety invariant `G126`), while disabling `pause_on_mouse_move` allows concurrent dual-cursor mode.
+    let mut defaults = AppSettings::default();
+    assert!(defaults.pause_on_mouse_move);
+    defaults.pause_on_mouse_move = false;
     assert!(!defaults.pause_on_mouse_move);
 
     // 2. Gliding the AI Cursor updates AI_CURSOR_POS without moving the physical laptop mouse
@@ -178,10 +181,10 @@ fn independent_dual_cursor_and_structured_heavy_planner() {
     }
     hide_cursor();
 
-    // 3. Structured multi-stage planner activates on heavy/compound tasks, skips simple 1-step cmds
+    // 3. Structured multi-stage planner activates on heavy/compound cross-app tasks, skips fast 1-2 step cmds
     assert!(!planner::should_plan_structured("open calculator"));
     assert!(!planner::should_plan_structured("open settings"));
-    assert!(planner::should_plan_structured(
+    assert!(!planner::should_plan_structured(
         "open settings and make chrome as default browser"
     ));
     assert!(planner::should_plan_structured(

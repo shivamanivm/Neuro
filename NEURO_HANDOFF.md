@@ -112,3 +112,18 @@ Use the top-level NeuroNest Start Menu shortcut targeting C:/Users/shiva/AppData
 ## 2026-12-28 qualification from 89a326f
 
 Use C:/Users/shiva/Neuro. The current build is target/debug/neuronest.exe. The installed application remains unchanged. Preserve the frozen test results and use private sandbox accounts before attempting the outstanding workflows. See the [qualification report](qa/qualification/REPORT.md) and [inventory](qa/qualification/matrix.csv).
+
+
+## 2026-12-28 | Assistant animation and responsiveness
+
+The current debug build embeds the armored assistant. The installed release is unchanged. See qa/assistant-motion/README.md for the isolated browser test and captures. Use the Performance tab for live metrics.
+
+
+## 2026-12-28 | Voice routing
+
+The current debug build includes the voice routing changes. It waits for a final utterance before dispatching and reports execution errors. Live microphone validation remains outstanding.
+
+
+## 2026-12-28 | Mail, task ordering and movement
+
+Test mail in a signed-in disposable mailbox. Verify the selected account, draft fields and absence of sends for draft requests. For game testing use an installed title in a private offline session. Verify the title, movement, Stop and focus loss. Movement uses 50 to 500 ms WASD holds. No background mailbox synchronization is included.
