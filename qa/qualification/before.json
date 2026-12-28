@@ -1,0 +1,242 @@
+{
+  "binary_sha256": "fa5fc6506a5a0431de3db346bc0634ffb01c3f19d5cc1166939901ce538b6182",
+  "results": [
+    {
+      "id": "05-002",
+      "category": "FILE AND FOLDER MANAGEMENT",
+      "capability": "Create folders.",
+      "initial": [
+        "report.csv"
+      ],
+      "instruction": "Create folder Reports",
+      "application": "neuro_e2e_cli",
+      "level": "integration",
+      "expected_action": "directory",
+      "expected_target": "Reports",
+      "expected_final": "exact fixture output",
+      "limit_ms": 30000,
+      "actual": {
+        "source_intact": true,
+        "target_exists": true,
+        "terminal": "COMPLETED",
+        "content_matches": true
+      },
+      "elapsed_ms": 1313,
+      "passed": true,
+      "reason": null,
+      "peak_sampled_rss_bytes": 28864512,
+      "harness_retries": 0,
+      "models": [],
+      "backend": "native",
+      "actions": 1
+    },
+    {
+      "id": "05-007",
+      "category": "FILE AND FOLDER MANAGEMENT",
+      "capability": "Copy files and folders.",
+      "initial": [
+        "report.csv"
+      ],
+      "instruction": "Copy file report.csv to backup.csv",
+      "application": "neuro_e2e_cli",
+      "level": "integration",
+      "expected_action": "copy",
+      "expected_target": "backup.csv",
+      "expected_final": "exact fixture output",
+      "limit_ms": 30000,
+      "actual": {
+        "source_intact": true,
+        "target_exists": true,
+        "terminal": "COMPLETED",
+        "content_matches": true
+      },
+      "elapsed_ms": 1281,
+      "passed": true,
+      "reason": null,
+      "peak_sampled_rss_bytes": 26603520,
+      "harness_retries": 0,
+      "models": [],
+      "backend": "native",
+      "actions": 1
+    },
+    {
+      "id": "05-005",
+      "category": "FILE AND FOLDER MANAGEMENT",
+      "capability": "Rename files and folders.",
+      "initial": [
+        "report.csv"
+      ],
+      "instruction": "Rename file report.csv to totals.csv",
+      "application": "neuro_e2e_cli",
+      "level": "integration",
+      "expected_action": "move",
+      "expected_target": "totals.csv",
+      "expected_final": "exact fixture output",
+      "limit_ms": 30000,
+      "actual": {
+        "source_intact": false,
+        "target_exists": true,
+        "terminal": "COMPLETED",
+        "content_matches": true
+      },
+      "elapsed_ms": 1469,
+      "passed": true,
+      "reason": null,
+      "peak_sampled_rss_bytes": 26890240,
+      "harness_retries": 0,
+      "models": [],
+      "backend": "native",
+      "actions": 1
+    },
+    {
+      "id": "05-006",
+      "category": "FILE AND FOLDER MANAGEMENT",
+      "capability": "Move files and folders.",
+      "initial": [
+        "Reports",
+        "report.csv"
+      ],
+      "instruction": "Move file report.csv to Reports/report.csv",
+      "application": "neuro_e2e_cli",
+      "level": "integration",
+      "expected_action": "move",
+      "expected_target": "Reports/report.csv",
+      "expected_final": "exact fixture output",
+      "limit_ms": 30000,
+      "actual": {
+        "source_intact": false,
+        "target_exists": true,
+        "terminal": "COMPLETED",
+        "content_matches": true
+      },
+      "elapsed_ms": 1437,
+      "passed": true,
+      "reason": null,
+      "peak_sampled_rss_bytes": 28205056,
+      "harness_retries": 0,
+      "models": [],
+      "backend": "native",
+      "actions": 1
+    },
+    {
+      "id": "05-017",
+      "category": "FILE AND FOLDER MANAGEMENT",
+      "capability": "Compress files and folders.",
+      "initial": [
+        "report.csv"
+      ],
+      "instruction": "Compress file report.csv to bundle.zip",
+      "application": "neuro_e2e_cli",
+      "level": "integration",
+      "expected_action": "archive",
+      "expected_target": "bundle.zip",
+      "expected_final": "exact fixture output",
+      "limit_ms": 30000,
+      "actual": {
+        "source_intact": true,
+        "target_exists": true,
+        "terminal": "COMPLETED",
+        "content_matches": true
+      },
+      "elapsed_ms": 1547,
+      "passed": true,
+      "reason": null,
+      "peak_sampled_rss_bytes": 29343744,
+      "harness_retries": 0,
+      "models": [],
+      "backend": "native",
+      "actions": 1
+    },
+    {
+      "id": "05-016",
+      "category": "FILE AND FOLDER MANAGEMENT",
+      "capability": "Extract ZIP archives.",
+      "initial": [
+        "bundle.zip"
+      ],
+      "instruction": "Extract zip bundle.zip to Output",
+      "application": "neuro_e2e_cli",
+      "level": "integration",
+      "expected_action": "copy",
+      "expected_target": "Output/report.csv",
+      "expected_final": "exact fixture output",
+      "limit_ms": 30000,
+      "actual": {
+        "source_intact": false,
+        "target_exists": true,
+        "terminal": "COMPLETED",
+        "content_matches": true
+      },
+      "elapsed_ms": 1828,
+      "passed": true,
+      "reason": null,
+      "peak_sampled_rss_bytes": 27283456,
+      "harness_retries": 0,
+      "models": [],
+      "backend": "native",
+      "actions": 1
+    },
+    {
+      "id": "05-007-dir",
+      "category": "FILE AND FOLDER MANAGEMENT",
+      "capability": "Copy files and folders.",
+      "initial": [
+        "Reports",
+        "Reports/month",
+        "Reports/month/report.csv",
+        "report.csv"
+      ],
+      "instruction": "Copy folder Reports to Archive",
+      "application": "neuro_e2e_cli",
+      "level": "integration",
+      "expected_action": "folder_copy",
+      "expected_target": "Archive",
+      "expected_final": "exact fixture output",
+      "limit_ms": 30000,
+      "actual": {
+        "source_intact": true,
+        "target_exists": false,
+        "terminal": "BLOCKED",
+        "content_matches": false
+      },
+      "elapsed_ms": 3641,
+      "passed": false,
+      "reason": "No local AI model detected yet. Open AI Models to paste a free NVIDIA API key, auto-detect Ollama, or download Holo2-4B.",
+      "peak_sampled_rss_bytes": 31305728,
+      "harness_retries": 0,
+      "models": [],
+      "backend": "none",
+      "actions": 0
+    },
+    {
+      "id": "05-025",
+      "category": "FILE AND FOLDER MANAGEMENT",
+      "capability": "Handle conflicting file names.",
+      "initial": [
+        "backup.csv",
+        "report.csv"
+      ],
+      "instruction": "Copy file report.csv to backup.csv",
+      "application": "neuro_e2e_cli",
+      "level": "integration",
+      "expected_action": "collision",
+      "expected_target": "backup.csv",
+      "expected_final": "preserve existing",
+      "limit_ms": 30000,
+      "actual": {
+        "source_intact": true,
+        "target_exists": true,
+        "terminal": "FAILED",
+        "content_matches": true
+      },
+      "elapsed_ms": 1890,
+      "passed": true,
+      "reason": null,
+      "peak_sampled_rss_bytes": 28016640,
+      "harness_retries": 0,
+      "models": [],
+      "backend": "none",
+      "actions": 0
+    }
+  ]
+}

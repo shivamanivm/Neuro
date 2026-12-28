@@ -83,3 +83,8 @@ The persisted operation journal for task_1c0d848f51af records two New Tab clicks
 The installed NSIS build completed 8 of 8 independent live checks. The current qualification tests the requested browser, an address-bound stable title, independent Shell sort state, exact new-window contents, and native Settings ownership. See TEST_REPORT.md for any incomplete checks and voice timings.
 
 The local SSE comparison used three observed early disconnects and three drained streams. The next request reused an LCP similarity of 0.981 / 0.981 with 18 / 18 prompt tokens evaluated and median prompt times of 103.17 / 107.23 ms.
+
+
+## 2026-12-28 qualification from 89a326f
+
+The approval, unsafe undo, sparse worksheet, disabled planner and missing interface issues have targeted regression evidence. The legacy default mouse takeover assertion still conflicts with V6. Keep manual priority enabled. See the [qualification report](qa/qualification/REPORT.md) and [inventory](qa/qualification/matrix.csv).

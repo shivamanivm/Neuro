@@ -454,6 +454,30 @@ fn extract_docx(
     })
 }
 
+// Excel stores sparse cells by A1 reference. Dropping gaps would associate
+// a number with the wrong heading in a downstream summary.
+fn xlsx_column(attrs: &str) -> Result<Option<usize>, String> {
+    let Some(reference) = attrs.split_whitespace().find_map(|a| a.strip_prefix("r=")) else {
+        return Ok(None);
+    };
+    let reference = reference.trim_end_matches('/').trim_matches(['\'', '"']);
+    let letters = reference.trim_end_matches(|c: char| c.is_ascii_digit());
+    if letters.len() == reference.len() || letters.is_empty() || letters.len() > 3 {
+        return Err("Invalid XLSX cell reference".into());
+    }
+    let mut column = 0usize;
+    for c in letters.bytes() {
+        if !c.is_ascii_alphabetic() {
+            return Err("Invalid XLSX column".into());
+        }
+        column = column * 26 + usize::from(c.to_ascii_uppercase() - b'A') + 1;
+    }
+    if column > 16_384 {
+        return Err("XLSX column exceeds XFD".into());
+    }
+    Ok(Some(column - 1))
+}
+
 fn extract_xlsx(
     path: &Path,
     bytes: &[u8],
@@ -483,16 +507,18 @@ fn extract_xlsx(
             (nm.starts_with("xl/worksheets/sheet") && nm.ends_with(".xml")).then_some(nm)
         })
         .collect();
-    sheet_names.sort();
+    sheet_names.sort_by_key(|name| {
+        name.trim_start_matches("xl/worksheets/sheet")
+            .trim_end_matches(".xml").parse::<usize>().unwrap_or(usize::MAX)
+    });
 
     let mut sections = Vec::new();
-    for (s_idx, sheet_entry) in sheet_names.iter().enumerate() {
+    let mut missing = Vec::new();
+    let mut remaining_cells = 2_000_000usize;
+    for sheet_entry in &sheet_names {
         let mut xml = String::new();
-        if let Ok(mut f) = archive.by_name(sheet_entry) {
-            if f.read_to_string(&mut xml).is_err() {
-                continue;
-            }
-        }
+        let mut f = archive.by_name(sheet_entry).map_err(|e| e.to_string())?;
+        f.read_to_string(&mut xml).map_err(|e| format!("Cannot read {sheet_entry}: {e}"))?;
         let mut rows_out = Vec::new();
         for row_chunk in xml.split("<row").skip(1) {
             let row_end = row_chunk.find("</row>").unwrap_or(row_chunk.len());
@@ -503,35 +529,36 @@ fn extract_xlsx(
                 let header_end = cell_chunk.find('>').unwrap_or(cell_end);
                 let attrs = &cell_chunk[..header_end.min(cell_end)];
                 let cell_body = &cell_chunk[..cell_end];
-                let is_shared = attrs.contains("t=\"s\"") || attrs.contains("t='s'");
-                let is_inline = attrs.contains("t=\"inlineStr\"") || attrs.contains("t='inlineStr'");
-                if is_inline {
-                    let txt = extract_xml_tag_texts(cell_body, "<t", "</t>").concat();
-                    if !txt.is_empty() {
-                        vals.push(txt);
-                    }
-                } else {
-                    let v_texts = extract_xml_tag_texts(cell_body, "<v", "</v>");
-                    if let Some(raw) = v_texts.first() {
-                        if is_shared {
-                            if let Ok(idx) = raw.trim().parse::<usize>() {
-                                if let Some(sv) = shared_strings.get(idx) {
-                                    vals.push(sv.clone());
-                                }
-                            }
-                        } else if !raw.trim().is_empty() {
-                            vals.push(raw.trim().to_string());
-                        }
-                    }
+                let column = xlsx_column(attrs)?.unwrap_or(vals.len());
+                if column < vals.len() {
+                    return Err("Duplicate or out-of-order XLSX cell reference".into());
                 }
+                remaining_cells = remaining_cells.checked_sub(column + 1 - vals.len())
+                    .ok_or("XLSX exceeds the expanded cell budget")?;
+                vals.resize(column, String::new());
+                let value = if attrs.contains("t=\"inlineStr\"") || attrs.contains("t='inlineStr'") {
+                    extract_xml_tag_texts(cell_body, "<t", "</t>").concat()
+                } else {
+                    let raw = extract_xml_tag_texts(cell_body, "<v", "</v>")
+                        .into_iter().next().unwrap_or_default();
+                    if attrs.contains("t=\"s\"") || attrs.contains("t='s'") {
+                        raw.trim().parse::<usize>().ok().and_then(|idx| shared_strings.get(idx))
+                            .ok_or("Invalid XLSX shared string reference")?.clone()
+                    } else {
+                        raw.trim().to_string()
+                    }
+                };
+                vals.push(value);
             }
-            if !vals.is_empty() {
+            if vals.iter().any(|value| !value.is_empty()) {
                 rows_out.push(vals.join(" | "));
             }
         }
-        if !rows_out.is_empty() {
+        if rows_out.is_empty() {
+            missing.push(sheet_entry.clone());
+        } else {
             sections.push(SourceGroundedSection {
-                location: format!("sheet {}", s_idx + 1),
+                location: sheet_entry.clone(),
                 verbatim_text: rows_out.join("\n"),
                 method: ExtractionMethod::StructuredTable,
                 confidence: 1.0,
@@ -550,10 +577,10 @@ fn extract_xlsx(
         format: DocumentFormat::Xlsx,
         total_units: total,
         extracted_units: sections.len(),
-        missing_or_uncertain_units: if sections.is_empty() {
+        missing_or_uncertain_units: if sheet_names.is_empty() {
             vec!["worksheets".to_string()]
         } else {
-            Vec::new()
+            missing
         },
         sections,
         verbatim_facts: Vec::new(),

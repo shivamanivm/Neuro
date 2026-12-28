@@ -227,7 +227,17 @@ async fn suite_d_live_hardware_and_release_measurements() {
     // 6. Production Release Binary SHA-256 + Zero Orphan Processes
     let rel_exe = std::env::var("NEURONEST_V4_RELEASE_EXE").ok().map(PathBuf::from);
     let rel_sha = std::env::var("NEURONEST_V4_RELEASE_SHA256").ok().filter(|s| !s.is_empty());
-    let release_verified = rel_exe.as_ref().is_some_and(|p| p.exists()) && rel_sha.is_some();
+    let actual_sha = rel_exe.as_ref().and_then(|path| {
+        use sha2::{Digest, Sha256};
+        let mut binary = fs::File::open(path).ok()?;
+        let mut digest = Sha256::new();
+        if std::io::copy(&mut binary, &mut digest).ok()? == 0 {
+            return None;
+        }
+        Some(format!("{:x}", digest.finalize()))
+    });
+    let release_verified = actual_sha.as_ref().zip(rel_sha.as_ref())
+        .is_some_and(|(actual, expected)| actual.eq_ignore_ascii_case(expected));
     let orphans = count_orphan_model_processes();
 
     for case in &d_cases {
@@ -240,7 +250,7 @@ async fn suite_d_live_hardware_and_release_measurements() {
                     (
                         "PASS",
                         format!(
-                            "30 warm native GDI frames on HP Victus: p50={:.2}ms p95={:.2}ms p99={:.2}ms",
+                            "30 warm native GDI frames: p50={:.2}ms p95={:.2}ms p99={:.2}ms",
                             warm_p50.unwrap(),
                             warm_p95.unwrap_or(0.0),
                             warm_p99.unwrap_or(0.0)
@@ -279,9 +289,17 @@ async fn suite_d_live_hardware_and_release_measurements() {
                 }
             }
             "live_nvidia_stream_and_pool" => (nvidia_status, nvidia_evidence.clone(), nvidia_reason.clone()),
-            "live_whisper_local_corpus" => ("PASS", voice_evidence.clone(), String::new()),
+            "live_whisper_local_corpus" => {
+                if partial_speech_ms.is_some_and(|v| v.is_finite() && v > 0.0) {
+                    ("PASS", voice_evidence.clone(), String::new())
+                } else {
+                    ("BLOCKED", String::new(), "No usable local corpus latency measurement".into())
+                }
+            }
             _ => {
-                if release_verified && orphans == 0 {
+                if orphans == 0 && (rel_exe.is_none() || rel_sha.is_none()) {
+                    ("BLOCKED", String::new(), "Release path or expected digest missing".into())
+                } else if release_verified && orphans == 0 {
                     (
                         "PASS",
                         format!(
@@ -316,7 +334,7 @@ async fn suite_d_live_hardware_and_release_measurements() {
         "recorded_at": chrono::Utc::now().to_rfc3339(),
         "git_commit": std::env::var("NEURONEST_V4_GIT_COMMIT").unwrap_or_else(|_| "localdev".into()),
         "manifest_sha256": std::env::var("NEURONEST_V4_MANIFEST_SHA256").unwrap_or_default(),
-        "executable_sha256": rel_sha,
+        "executable_sha256": actual_sha,
         "cases": case_results,
         "metrics": {
             "warm_frame_processing_p50_ms": warm_p50,
@@ -327,7 +345,8 @@ async fn suite_d_live_hardware_and_release_measurements() {
             "focused_control_p50_ms": focus_p50,
             "emergency_stop_ms": emergency_stop_ms,
             "warm_cloud_first_actionable_response_ms": nvidia_ttft_ms,
-            "stable_partial_speech_recognition_ms": partial_speech_ms,
+            "stable_partial_speech_recognition_ms": null,
+            "corpus_warm_latency_p50_ms": partial_speech_ms,
             "orphan_processes": orphans,
             "release_executable_verified": release_verified,
             "human_voice_validation_completed": false

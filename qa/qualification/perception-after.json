@@ -1,0 +1,114 @@
+{
+  "samples": [
+    {
+      "capture": {
+        "accessibility_us": 63457,
+        "capture_us": 27470,
+        "encoding_us": 51062,
+        "preprocessing_us": 16374
+      },
+      "total_us": 116100
+    },
+    {
+      "capture": {
+        "accessibility_us": 27398,
+        "capture_us": 21545,
+        "encoding_us": 50741,
+        "preprocessing_us": 15971
+      },
+      "total_us": 88812
+    },
+    {
+      "capture": {
+        "accessibility_us": 25951,
+        "capture_us": 21377,
+        "encoding_us": 53512,
+        "preprocessing_us": 15901
+      },
+      "total_us": 91360
+    },
+    {
+      "capture": {
+        "accessibility_us": 25321,
+        "capture_us": 20840,
+        "encoding_us": 48708,
+        "preprocessing_us": 15696
+      },
+      "total_us": 85852
+    },
+    {
+      "capture": {
+        "accessibility_us": 22055,
+        "capture_us": 17264,
+        "encoding_us": 47860,
+        "preprocessing_us": 15278
+      },
+      "total_us": 80927
+    },
+    {
+      "capture": {
+        "accessibility_us": 24820,
+        "capture_us": 20367,
+        "encoding_us": 50241,
+        "preprocessing_us": 15724
+      },
+      "total_us": 86909
+    },
+    {
+      "capture": {
+        "accessibility_us": 21928,
+        "capture_us": 17740,
+        "encoding_us": 51853,
+        "preprocessing_us": 16011
+      },
+      "total_us": 86090
+    },
+    {
+      "capture": {
+        "accessibility_us": 26328,
+        "capture_us": 21025,
+        "encoding_us": 48088,
+        "preprocessing_us": 15550
+      },
+      "total_us": 85258
+    },
+    {
+      "capture": {
+        "accessibility_us": 24161,
+        "capture_us": 18814,
+        "encoding_us": 48155,
+        "preprocessing_us": 15927
+      },
+      "total_us": 83446
+    },
+    {
+      "capture": {
+        "accessibility_us": 22197,
+        "capture_us": 18108,
+        "encoding_us": 49265,
+        "preprocessing_us": 15351
+      },
+      "total_us": 83281
+    },
+    {
+      "capture": {
+        "accessibility_us": 22076,
+        "capture_us": 17172,
+        "encoding_us": 48889,
+        "preprocessing_us": 15588
+      },
+      "total_us": 82102
+    },
+    {
+      "capture": {
+        "accessibility_us": 23159,
+        "capture_us": 20025,
+        "encoding_us": 50297,
+        "preprocessing_us": 15404
+      },
+      "total_us": 86270
+    }
+  ],
+  "schema_version": 1,
+  "workload": "windows_visual_fixture"
+}

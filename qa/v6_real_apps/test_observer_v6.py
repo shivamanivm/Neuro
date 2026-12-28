@@ -21,6 +21,8 @@ class ObserverV6NegativeTests(unittest.TestCase):
         self.assertFalse(exact_whole_number_present("Result: 157", "57"))
         self.assertFalse(exact_whole_number_present("570", "57"))
         self.assertFalse(exact_whole_number_present("57.5", "57"))
+        for wrong in ("-57", "\u2212 57", "1,057", "57,3", "57 and 38"):
+            self.assertFalse(exact_whole_number_present(wrong, "57"))
         self.assertTrue(exact_whole_number_present("Result: 57", "57"))
 
         ok, _ = verify_whole_file_number("157\n", "57")

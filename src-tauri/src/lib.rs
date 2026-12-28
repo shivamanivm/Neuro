@@ -1879,7 +1879,12 @@ fn spawn_cursor_head_tracker(app: AppHandle) {
 
 #[tauri::command]
 fn dock_assistant(app: AppHandle, position: String) {
-    let (w, h) = (184.0, 164.0);
+    let (w, h) = app.get_webview_window("assistant")
+        .and_then(|win| {
+            let size = win.inner_size().ok()?.to_logical::<f64>(win.scale_factor().ok()?);
+            Some((size.width, size.height))
+        })
+        .unwrap_or((184.0, 164.0));
     position_assistant_window(&app, &position, w, h);
 }
 

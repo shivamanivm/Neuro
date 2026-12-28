@@ -51,6 +51,7 @@ pub enum ModelFreeCommand {
         root_hint: Option<String>,
     },
     CopyFile {
+        folder: bool,
         src: String,
         dst: String,
         root_hint: Option<String>,
@@ -637,11 +638,13 @@ fn match_unambiguous_local_command(
     }
 
     // Copy file ("copy file a.txt to b.txt")
-    if let Some(after) = slice_after_phrase_unicode_safe(original, "copy file ") {
+    for prefix in ["copy file ", "copy folder ", "copy directory "] {
+        let Some(after) = slice_after_phrase_unicode_safe(original, prefix) else { continue };
         let root_hint = extract_root_hint(unquoted, trimmed_low);
         let (src, dst) = split_two_path_args(after, &[" to ", " as ", " into "]);
         if !src.is_empty() && !dst.is_empty() {
             return Some(ModelFreeCommand::CopyFile {
+                folder: prefix != "copy file ",
                 src,
                 dst,
                 root_hint,
@@ -650,7 +653,7 @@ fn match_unambiguous_local_command(
     }
 
     // Rename or move file ("rename file a.txt to b.txt", "move file a.txt to Sub/a.txt")
-    for prefix in ["rename file ", "move file "] {
+    for prefix in ["rename file ", "move file ", "rename folder ", "move folder "] {
         if let Some(after) = slice_after_phrase_unicode_safe(original, prefix) {
             let root_hint = extract_root_hint(unquoted, trimmed_low);
             let (src, dst) = split_two_path_args(after, &[" to ", " as ", " into "]);

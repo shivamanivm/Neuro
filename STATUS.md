@@ -131,3 +131,8 @@ The first rebuilt NSIS run verified Calculator-to-file, scoped note saving, Edge
 The installed NSIS build completed 8 of 8 independent live checks. Scoped writes, exact URL and browser selection, cross-window document copy, native section navigation, and visible sort controls are routed through the dispatcher. Clause-aware endpointing is covered by focused tests. Human microphone continuity remains unverified.
 
 See TEST_REPORT.md for timings and the independently observed outcomes.
+
+
+## 2026-12-28 qualification from 89a326f
+
+Incomplete. Local folder operations, verification, confirmation and accessibility controls were updated. Eight of the 693 inventory rows have scoped desktop evidence. No direct Skydive comparison has been completed. See the [qualification report](qa/qualification/REPORT.md) and [inventory](qa/qualification/matrix.csv).

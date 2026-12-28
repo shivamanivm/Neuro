@@ -1929,19 +1929,49 @@ impl NeuroNestEngine {
             ));
         }
 
-        // 2. Execute end-to-end directly in Execute mode without pausing upfront or halfway
-        // unless the user explicitly chose Draft mode or requested "draft only" / "do not send"!
+        // A new objective supersedes any earlier pending approval.
+        if let Some(previous) = self.get_status().pending_confirmation {
+            self.session.deny_bound_confirmation(&previous.token);
+            self.pending_actions.lock().unwrap_or_else(|e| e.into_inner()).remove(&previous.token);
+            self.update_status(|st| st.pending_confirmation = None);
+        }
         let decision_preview = router::route_instruction(&effective_instruction);
-        let low_eff = effective_instruction.to_lowercase();
-        let explicit_draft_only = mode == InteractionMode::Draft
-            || low_eff.contains("draft only")
-            || low_eff.contains("do not send")
-            || low_eff.contains("don't send")
-            || low_eff.contains("without sending");
-        let prepare_before_send = !decision_preview.read_only_forced
-            && explicit_draft_only
+        let mutating = !decision_preview.read_only_forced
+            && !decision_preview.is_prohibition_only
+            && !self.get_settings().read_only_rollback;
+        let prepare_before_send = mutating
             && live_stream::is_preparable_send_workflow(&effective_instruction);
-
+        let risk = security::classify_action_risk(&effective_instruction);
+        // Single-file trash already has an exact, path-bound approval at dispatch.
+        if mutating && mode == InteractionMode::Execute && !prepare_before_send
+            && !matches!(decision_preview.model_free, Some(ModelFreeCommand::TrashFile { .. }))
+            && matches!(risk, RiskLevel::High | RiskLevel::Critical)
+        {
+            let summary = "Review sensitive task before starting";
+            let preview = compact_summary_line(&redact_sensitive_text(&effective_instruction), 160);
+            let bound = self.session.issue_bound_confirmation(
+                &task_id, 1, "sensitive_task", "Desktop", &effective_instruction,
+                risk, summary, &preview,
+            );
+            self.pending_actions.lock().unwrap_or_else(|e| e.into_inner()).insert(
+                bound.token.clone(),
+                PendingAction::FullTask {
+                    instruction: effective_instruction.clone(), mode, task_id: task_id.clone(), goal_revision: 1,
+                },
+            );
+            self.update_status(|st| {
+                st.pending_confirmation = Some(bound.to_pending_ui());
+                st.active_task_id = Some(task_id.clone());
+                st.state = AssistantState::WaitingConfirmation;
+                st.status_message = summary.into();
+                st.current_action_summary = summary.into();
+                st.reply = summary.into();
+            });
+            return Ok(self.finish_and_record(
+                &task_id, &effective_instruction, mode, "Security gate", "waiting_confirmation",
+                VerificationStatus::Blocked, summary.into(), 0, started.elapsed().as_millis() as i64, None,
+            ));
+        }
         self.run_routed_task(
             task_id,
             effective_instruction,
@@ -3074,6 +3104,7 @@ impl NeuroNestEngine {
                         )
                     }
                     ModelFreeCommand::CopyFile {
+                        folder,
                         src,
                         dst,
                         root_hint,
@@ -3113,7 +3144,11 @@ impl NeuroNestEngine {
                             }
                         };
                         (
-                            TypedAction::FileCopy { src: sp, dst: dp },
+                            if folder {
+                                TypedAction::FolderCopy { src: sp, dst: dp }
+                            } else {
+                                TypedAction::FileCopy { src: sp, dst: dp }
+                            },
                             IntentClass::FileMutation,
                             true,
                         )

@@ -270,7 +270,22 @@ def run_sys01_variation(exe_path: Path, ledger_dir: Path, sha: str, bin_sha: str
         after_obs = observe_windows_desktop_readonly()
         # Read-only UIA check of Calculator display
         disp_out = subprocess.run(
-            ["powershell.exe", "-NoProfile", "-Command", "Add-Type -AssemblyName UIAutomationClient; $r = [System.Windows.Automation.AutomationElement]::RootElement; $c = $r.FindFirst([System.Windows.Automation.TreeScope]::Children, (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, 'Calculator'))); if ($c) { $res = $c.FindFirst([System.Windows.Automation.TreeScope]::Descendants, (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'CalculatorResults'))); if ($res) { Write-Output $res.Current.Name } }"],
+            ["powershell.exe", "-NoProfile", "-Command", """
+            Add-Type -AssemblyName UIAutomationClient
+            Add-Type -AssemblyName UIAutomationTypes
+            Add-Type -MemberDefinition '[DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();' -Name Native -Namespace Observer
+            $hwnd = [Observer.Native]::GetForegroundWindow()
+            $window = [Windows.Automation.AutomationElement]::FromHandle($hwnd)
+            $condition = [Windows.Automation.PropertyCondition]::new(
+                [Windows.Automation.AutomationElement]::AutomationIdProperty, 'CalculatorResults')
+            $result = $window.FindFirst([Windows.Automation.TreeScope]::Descendants, $condition)
+            if ($result -and [Observer.Native]::GetForegroundWindow() -eq $hwnd) {
+                $owner = Get-Process -Id $result.Current.ProcessId
+                if ($owner.ProcessName -in @('CalculatorApp', 'Calculator')) {
+                    Write-Output ($result.Current.Name.Replace([char]0x2212, [char]45))
+                }
+            }
+            """],
             capture_output=True, text=True, timeout=8,
         ).stdout.strip()
         if disp_out:

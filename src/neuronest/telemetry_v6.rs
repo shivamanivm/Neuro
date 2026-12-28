@@ -156,6 +156,8 @@ pub fn begin_run(run_id: &str, revision: u64, summary: &str) {
         g.runs.pop_front();
     }
     g.runs.push_back(rec);
+    drop(g);
+    checkpoint_trace(run_id);
 }
 
 pub fn mark_stage(run_id: &str, revision: u64, stage: &str, action_id: Option<&str>, detail: &str) {
@@ -183,11 +185,8 @@ pub fn mark_stage(run_id: &str, revision: u64, stage: &str, action_id: Option<&s
         "terminal" => rec.t_terminal_ms = Some(t),
         _ => {}
     }
-    if stage == "terminal" {
-        let snap = rec.clone();
-        drop(g);
-        maybe_persist_redacted_trace(&snap);
-    }
+    drop(g);
+    checkpoint_trace(run_id);
 }
 
 /// Called directly at the Win32 `SendInput` / OS dispatch boundary to track exact last
@@ -227,9 +226,9 @@ pub fn mark_active_stop(stage: &str, detail: &str) {
             _ => {}
         }
         if stage == "stop_ack" {
-            let snap = rec.clone();
+            let id = rec.run_id.clone();
             drop(g);
-            maybe_persist_redacted_trace(&snap);
+            checkpoint_trace(&id);
         }
     }
 }
@@ -255,25 +254,50 @@ pub fn post_stop_dispatch_violations() -> u64 {
 
 /// Optional redacted JSON trace sink controlled purely via `NEURONEST_TRACE_DIR` (passive write-only;
 /// never injects evaluator expectations or case IDs into Neuro).
-fn maybe_persist_redacted_trace(rec: &RunTelemetryRecord) {
-    let Ok(dir) = std::env::var("NEURONEST_TRACE_DIR") else {
+fn checkpoint_trace(run_id: &str) {
+    let Some(dir) = std::env::var_os("NEURONEST_TRACE_DIR") else {
         return;
     };
-    if dir.trim().is_empty() {
+    if dir.is_empty() || run_id.is_empty() || !run_id.bytes().all(|c| c.is_ascii_alphanumeric() || matches!(c, b'-' | b'_')) {
         return;
     }
-    let path = PathBuf::from(dir).join(format!("trace_{}.json", rec.run_id));
-    if let Some(parent) = path.parent() {
-        let _ = std::fs::create_dir_all(parent);
+    // Serialize only the opt-in sink. Snapshot after taking the writer lock so
+    // a late checkpoint cannot replace a more recent terminal observation.
+    static WRITER: Mutex<()> = Mutex::new(());
+    let _writer = WRITER.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some(rec) = get_run_telemetry(run_id) {
+        if let Err(error) = write_trace(PathBuf::from(dir), &rec) {
+            tracing::warn!(kind = ?error.kind(), "Cannot checkpoint Neuro telemetry");
+        }
     }
-    if let Ok(json) = serde_json::to_string_pretty(rec) {
-        let _ = std::fs::write(path, json);
-    }
+}
+
+fn write_trace(dir: PathBuf, rec: &RunTelemetryRecord) -> std::io::Result<()> {
+    std::fs::create_dir_all(&dir)?;
+    let mut temp = tempfile::NamedTempFile::new_in(&dir)?;
+    serde_json::to_writer(&mut temp, rec)?;
+    temp.persist(dir.join(format!("trace_{}.json", rec.run_id)))?;
+    Ok(())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn trace_replacement_keeps_one_parseable_record() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut rec = RunTelemetryRecord::new("trace-test", 1);
+        for stage in ["input_accepted", "proposal", "verified"] {
+            rec.push_event(stage, 1, None, "");
+            write_trace(dir.path().to_owned(), &rec).unwrap();
+            let data = std::fs::read(dir.path().join("trace_trace-test.json")).unwrap();
+            let saved: RunTelemetryRecord = serde_json::from_slice(&data).unwrap();
+            assert_eq!(saved.events.last().unwrap().stage, stage);
+            assert!(saved.t_terminal_ms.is_none());
+            assert_eq!(dir.path().read_dir().unwrap().count(), 1);
+        }
+    }
 
     #[test]
     fn monotonic_telemetry_leaves_unobserved_clocks_none_and_orders_stages() {

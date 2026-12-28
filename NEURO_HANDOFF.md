@@ -107,3 +107,8 @@ The external watch_round2_live.py harness now stops timed-out trials, waits for 
 The working tree remains based on commit 55ec1ff5c97770832d2a1b1e1b103e0a9d06743d on feat/neuro-autonomous-v2. Installed NSIS executable SHA-256 BC7DA9A52774E4C6BDE59A656F6BD4544B00A26DE83274E7ADB830041C8A59BA. The installed NSIS build completed 8 of 8 independent live checks. Result file C:/Users/shiva/Downloads/NeuroV6Disposable/round2_live_results_20261227_090007_6120.json. Trace directory C:/Users/shiva/Downloads/NeuroV6Disposable/round2_traces_20261227_090007_6120.
 
 Use the top-level NeuroNest Start Menu shortcut targeting C:/Users/shiva/AppData/Local/NeuroNest/neuronest.exe when launching the installed build. Human microphone continuity remains pending.
+
+
+## 2026-12-28 qualification from 89a326f
+
+Use C:/Users/shiva/Neuro. The current build is target/debug/neuronest.exe. The installed application remains unchanged. Preserve the frozen test results and use private sandbox accounts before attempting the outstanding workflows. See the [qualification report](qa/qualification/REPORT.md) and [inventory](qa/qualification/matrix.csv).

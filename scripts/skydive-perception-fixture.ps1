@@ -1,4 +1,4 @@
-﻿param([Parameter(Mandatory)] [string] $Report)
+﻿param([Parameter(Mandatory)] [string] $Report, [string] $TestBinary)
 $ErrorActionPreference = 'Stop'
 $reportPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Report)
 Add-Type -AssemblyName System.Windows.Forms
@@ -18,10 +18,21 @@ $env:NEURO_CAPTURE_FIXTURE_TITLE = $form.Text
 $env:NEURO_CAPTURE_REPORT = $reportPath
 $form.Show()
 $form.Activate()
+[Windows.Forms.Application]::DoEvents()
+if ([Windows.Forms.Form]::ActiveForm -ne $form) {
+    $form.Dispose()
+    throw 'Fixture does not own focus. No capture attempted.'
+}
 $child = $null
 try {
-    $cargo = (Get-Command cargo -ErrorAction Stop).Source
-    $child = Start-Process -FilePath $cargo -ArgumentList 'test --offline --test skydive_perception measure_visual_perception -- --ignored --exact' -WindowStyle Hidden -PassThru
+    if ($TestBinary) {
+        $cargo = (Resolve-Path -LiteralPath $TestBinary).Path
+        $argsList = 'measure_visual_perception --ignored --exact'
+    } else {
+        $cargo = (Get-Command cargo -ErrorAction Stop).Source
+        $argsList = 'test --offline --test skydive_perception measure_visual_perception -- --ignored --exact'
+    }
+    $child = Start-Process -FilePath $cargo -ArgumentList $argsList -WindowStyle Hidden -PassThru
     while (!$child.HasExited) {
         [Windows.Forms.Application]::DoEvents()
         Start-Sleep -Milliseconds 25

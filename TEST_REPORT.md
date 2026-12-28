@@ -359,3 +359,8 @@ Result file C:/Users/shiva/Downloads/NeuroV6Disposable/round2_live_results_20261
 The live HTTP probe exercised the installed Whisper server with its existing -ac 224 -nt -nf -nlp flags. The pause-boundary regression tests cover synthetic partial and audio-buffer inputs. Human microphone continuity remains unverified.
 
 The final rerun explicitly requested Chrome and focused and named the dedicated Explorer folder. The before-and-after sort observations used the same HWND (854542). The harness reported zero orphan workers. The installed executable was then launched from the verified Start Menu shortcut.
+
+
+## 2026-12-28 qualification from 89a326f
+
+The local command fixture improved from seven to eight passes out of eight. All ten Windows file checks passed through the assistant. Approval, planning and file recovery regressions were exercised separately. The legacy mouse takeover assertion remains unresolved. See the [qualification report](qa/qualification/REPORT.md) and [inventory](qa/qualification/matrix.csv).

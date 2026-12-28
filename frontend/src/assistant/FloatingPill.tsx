@@ -257,6 +257,13 @@ function pushBox(
 export const FloatingPill: React.FC<FloatingPillProps> = ({
   status,
   audioLevel,
+  stablePanelMode,
+  switchScanEnabled,
+  scanIntervalMs,
+  observationPaused,
+  onToggleObservationPause,
+  onDock,
+  onQuit,
   onSubmit,
   onStop,
   onConfirm,
@@ -266,7 +273,11 @@ export const FloatingPill: React.FC<FloatingPillProps> = ({
   onStopSpeaking,
   onOpenMain,
 }) => {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const showPanel = stablePanelMode || switchScanEnabled;
   const [input, setInput] = useState("");
+  const [submissionFailed, setSubmissionFailed] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const denyBtnRef = useRef<HTMLButtonElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -319,18 +330,33 @@ export const FloatingPill: React.FC<FloatingPillProps> = ({
   // F37: Confirmation dialog focuses Deny first when a safety confirmation token is active
   useEffect(() => {
     if (status.pending_confirmation) {
-      window.setTimeout(() => denyBtnRef.current?.focus(), 40);
+      const timer = window.setTimeout(() => denyBtnRef.current?.focus(), 40);
+      return () => window.clearTimeout(timer);
     }
   }, [status.pending_confirmation?.token]);
+
+  // Scan only while the user is in this window. Never move focus automatically
+  // to a confirmation action or away from an in-progress command.
+  useEffect(() => {
+    if (!switchScanEnabled || status.pending_confirmation) return;
+    const timer = window.setInterval(() => {
+      if (!document.hasFocus() || document.activeElement === inputRef.current) return;
+      const buttons = Array.from(panelRef.current?.querySelectorAll("button:enabled") ?? []);
+      const index = buttons.findIndex((el) => el === document.activeElement);
+      const next = buttons[(index + 1) % buttons.length];
+      if (next instanceof HTMLButtonElement) next.focus();
+    }, Math.max(500, scanIntervalMs));
+    return () => window.clearInterval(timer);
+  }, [switchScanEnabled, scanIntervalMs, status.pending_confirmation]);
 
   // Compact transparent window centered right below the laptop camera
   useEffect(() => {
     const hasConfirm = Boolean(status.pending_confirmation);
     invoke("resize_assistant_window", {
-      width: hasConfirm ? 440 : 184,
-      height: hasConfirm ? 268 : 164,
+      width: hasConfirm || showPanel ? 440 : 184,
+      height: hasConfirm ? 320 : showPanel ? 286 : 164,
     }).catch(() => {});
-  }, [status.pending_confirmation]);
+  }, [status.pending_confirmation, showPanel]);
 
   // Real-time 60 FPS 3D Pixelated Living Minecraft Character Renderer
   useEffect(() => {
@@ -707,12 +733,16 @@ export const FloatingPill: React.FC<FloatingPillProps> = ({
     e.preventDefault();
     cancelPendingVoiceTap();
     const trimmed = input.trim();
-    if (!trimmed) return;
-    setInput("");
+    if (!trimmed || submitting) return;
+    setSubmitting(true);
+    setSubmissionFailed(false);
     try {
       await onSubmit(trimmed);
+      setInput("");
     } catch {
-      // Zero text clutter on the floating voxel character; logs appear in the main window
+      setSubmissionFailed(true);
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -747,6 +777,7 @@ export const FloatingPill: React.FC<FloatingPillProps> = ({
 
   return (
     <div
+      ref={panelRef}
       className="w-full h-full flex flex-col items-center justify-start select-none bg-transparent overflow-hidden"
       onKeyDown={handleKeyDown}
       onMouseMove={(e) => {
@@ -762,78 +793,109 @@ export const FloatingPill: React.FC<FloatingPillProps> = ({
       }}
     >
       {/* Pure 3D Pixelated Living Minecraft Character: Tap/Touch = Toggle Voice, Drag = Move */}
-      <div
-        role="button"
-        aria-label={status.mic_active ? "Mute Neuro voice chat" : "Activate Neuro voice chat"}
-        onPointerDown={(e) => {
-          if (e.button !== 0) return;
-          tapGestureRef.current = {
-            active: true,
-            startX: e.clientX,
-            startY: e.clientY,
-            dragged: false,
-          };
-        }}
-        onPointerMove={(e) => {
-          const g = tapGestureRef.current;
-          if (!g.active || g.dragged) return;
-          const dx = e.clientX - g.startX;
-          const dy = e.clientY - g.startY;
-          if (dx * dx + dy * dy >= 36) {
-            g.dragged = true;
-            g.active = false;
+      <div className="relative w-[180px] h-[160px] shrink-0">
+        <button
+          type="button"
+          aria-pressed={status.mic_active}
+          aria-label={status.mic_active ? "Mute Neuro voice chat" : "Activate Neuro voice chat"}
+          onPointerDown={(e) => {
+            if (e.button !== 0) return;
+            tapGestureRef.current = {
+              active: true,
+              startX: e.clientX,
+              startY: e.clientY,
+              dragged: false,
+            };
+          }}
+          onPointerMove={(e) => {
+            const g = tapGestureRef.current;
+            if (!g.active || g.dragged) return;
+            const dx = e.clientX - g.startX;
+            const dy = e.clientY - g.startY;
+            if (dx * dx + dy * dy >= 36) {
+              g.dragged = true;
+              g.active = false;
+              cancelPendingVoiceTap();
+              void getCurrentWindow().startDragging().catch(() => {});
+            }
+          }}
+          onPointerUp={() => { tapGestureRef.current.active = false; }}
+          onClick={(event) => {
+            if (event.detail === 0 || !tapGestureRef.current.dragged) scheduleVoiceTap();
+          }}
+          onPointerCancel={() => {
+            tapGestureRef.current.active = false;
             cancelPendingVoiceTap();
-            void getCurrentWindow().startDragging().catch(() => {});
-          }
-        }}
-        onPointerUp={(e) => {
-          if (e.button !== 0) return;
-          const g = tapGestureRef.current;
-          tapGestureRef.current.active = false;
-          if (!g.dragged) {
-            scheduleVoiceTap();
-          }
-        }}
-        onClick={() => {
-          if (!tapGestureRef.current.dragged) {
-            scheduleVoiceTap();
-          }
-        }}
-        onPointerCancel={() => {
-          tapGestureRef.current.active = false;
-          cancelPendingVoiceTap();
-        }}
-        className="relative w-[180px] h-[160px] flex items-center justify-center bg-transparent cursor-pointer"
-      >
-        <canvas
-          ref={canvasRef}
-          style={{ width: "180px", height: "160px", imageRendering: "pixelated" }}
-          className="pointer-events-none block"
-          aria-hidden="true"
-        />
+          }}
+          className="relative w-[180px] h-[160px] flex items-center justify-center bg-transparent cursor-pointer"
+        >
+          <canvas
+            ref={canvasRef}
+            style={{ width: "180px", height: "160px", imageRendering: "pixelated" }}
+            className="pointer-events-none block"
+            aria-hidden="true"
+          />
 
-        {/* Invisible accessible input centered over the character for keyboard / UIA command entry */}
+        </button>
         <form
           onSubmit={handleFormSubmit}
-          className="absolute inset-0 flex items-center justify-center"
+          className="absolute inset-x-1 bottom-1 flex gap-1 items-center"
         >
           <input
             ref={inputRef}
             type="text"
             value={input}
+            readOnly={submitting}
             onChange={(e) => {
               cancelPendingVoiceTap();
+              setSubmissionFailed(false);
               setInput(e.target.value);
             }}
-            onKeyDown={() => cancelPendingVoiceTap()}
-            placeholder=""
+            onFocus={cancelPendingVoiceTap}
+            placeholder="Type a command"
             spellCheck={false}
             autoComplete="off"
             aria-label="NeuroNest command input"
-            className="nn-cloud-hidden-input w-[92px] h-[56px] cursor-pointer"
+            className="nn-command min-w-0 flex-1 h-9 px-2 rounded-lg text-xs"
           />
+          {input.trim() && (
+            <button type="submit" disabled={submitting} aria-label="Send instruction"
+              className="h-9 w-9 rounded-lg bg-[var(--nn-surface)] text-[var(--nn-text)]">
+              {submitting ? "..." : "Go"}
+            </button>
+          )}
+          {submissionFailed && (
+            <button type="button"
+              className="absolute bottom-11 w-full p-2 rounded-lg bg-[var(--nn-surface)] text-[var(--nn-text)] text-xs"
+              onClick={() => { setSubmissionFailed(false); inputRef.current?.focus(); }}>
+              <span role="alert">Command rejected. Edit and retry.</span>
+            </button>
+          )}
         </form>
       </div>
+
+      {showPanel && !status.pending_confirmation && (
+        <div tabIndex={0} role="group" aria-label="Desktop controls"
+          className="nn-pill-glass rounded-2xl p-2 text-sm text-[var(--nn-text)]">
+          <div className="flex justify-center gap-2">
+            <button type="button" className="nn-target px-3" onClick={onStop}>Stop</button>
+            <button type="button" className="nn-target px-3"
+              onClick={() => onToggleObservationPause(!observationPaused)}>
+              {observationPaused ? "Resume screen observation" : "Pause screen observation"}
+            </button>
+          </div>
+          <div className="flex justify-center gap-2">
+            <button type="button" className="nn-target px-3" aria-label="Dock top-left"
+              onClick={() => onDock("top-left")}>Left</button>
+            <button type="button" className="nn-target px-3" aria-label="Dock top-center"
+              onClick={() => onDock("top-center")}>Center</button>
+            <button type="button" className="nn-target px-3" aria-label="Dock top-right"
+              onClick={() => onDock("top-right")}>Right</button>
+            <button type="button" className="nn-target px-3" aria-label="Close and Quit NeuroNest"
+              onClick={onQuit}>Quit</button>
+          </div>
+        </div>
+      )}
 
       {/* Bound High-Impact Action Confirmation Gate (only appears if a safety confirmation token is pending) */}
       {status.pending_confirmation && (
@@ -859,9 +921,7 @@ export const FloatingPill: React.FC<FloatingPillProps> = ({
               type="button"
               onClick={() => onConfirm(status.pending_confirmation!.token, false)}
               className="nn-target px-3.5 py-1.5 rounded-full text-[12px] font-semibold bg-white/12 text-[var(--nn-text)] hover:bg-white/20 cursor-pointer"
-            >
-              Deny
-            </button>
+            >Deny</button>
             <button
               type="button"
               onClick={() => onRenewConfirmation(status.pending_confirmation!.token)}
@@ -874,9 +934,7 @@ export const FloatingPill: React.FC<FloatingPillProps> = ({
               type="button"
               onClick={() => onConfirm(status.pending_confirmation!.token, true)}
               className="nn-target px-3.5 py-1.5 rounded-full text-[12px] font-semibold bg-sky-500 text-white hover:bg-sky-400 cursor-pointer"
-            >
-              Confirm
-            </button>
+            >Confirm</button>
           </div>
         </div>
       )}

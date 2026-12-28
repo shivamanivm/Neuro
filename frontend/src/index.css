@@ -57,24 +57,18 @@ html, body, #root {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Invisible accessible input overlaid on the 3D colored smoke cloud (zero text bar, zero focus box) */
-.nn-cloud-hidden-input,
-.nn-cloud-hidden-input:focus,
-.nn-cloud-hidden-input:focus-visible {
-  background: transparent !important;
-  border: none !important;
-  outline: none !important;
-  box-shadow: none !important;
-  color: transparent !important;
-  caret-color: transparent !important;
-  text-shadow: none !important;
+/* Show the compact command field on hover, keyboard focus or text entry. */
+.nn-command {
+  color: var(--nn-text);
+  background: var(--nn-surface);
+  border: 1px solid var(--nn-border);
 }
-.nn-cloud-hidden-input::selection {
-  background: transparent !important;
-  color: transparent !important;
+.nn-command:placeholder-shown:not(:focus):not(:hover) {
+  opacity: 0;
 }
-.nn-cloud-hidden-input::placeholder {
-  color: transparent !important;
+@media (forced-colors: active) {
+  .nn-command:placeholder-shown:not(:focus):not(:hover) { opacity: 1; }
+  button:focus-visible, input:focus-visible { outline-color: Highlight !important; }
 }
 
 /* Unmistakable keyboard & switch-scanning focus indicators (F36, F37, A2) */

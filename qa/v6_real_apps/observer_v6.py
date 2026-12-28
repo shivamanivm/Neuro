@@ -37,8 +37,10 @@ def exact_whole_number_present(text: str, expected_num: str) -> bool:
     exp = expected_num.strip()
     if not exp:
         return False
-    pattern = rf"(?<![0-9.]){re.escape(exp)}(?![0-9.])"
-    return re.search(pattern, text) is not None
+    # Calculator groups thousands and uses a Unicode minus on some locales.
+    normalized = re.sub(r"([+-])\s+(?=\d)", r"\1", text.replace("\u2212", "-"))
+    values = re.findall(r"[-+]?\d+(?:[.,\u00a0\u202f]\d+)*", normalized)
+    return values == [exp]
 
 
 def verify_whole_file_number(content: str, expected_num: str) -> Tuple[bool, str]:

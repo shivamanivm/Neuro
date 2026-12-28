@@ -1,0 +1,872 @@
+[
+  {
+    "target": "authority_suite/test",
+    "elapsed_s": 9.703,
+    "exit": 0,
+    "passed": 10,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "block_suite/test",
+    "elapsed_s": 2.718,
+    "exit": 0,
+    "passed": 16,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "brains_v04_suite/test",
+    "elapsed_s": 1.89,
+    "exit": 0,
+    "passed": 5,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "campaign_2000_runner/test",
+    "elapsed_s": 3.671,
+    "exit": 0,
+    "passed": 0,
+    "failed": 0,
+    "ignored": 1,
+    "failures": []
+  },
+  {
+    "target": "chrome_browser_200/test",
+    "elapsed_s": 3.375,
+    "exit": 0,
+    "passed": 0,
+    "failed": 0,
+    "ignored": 4,
+    "failures": []
+  },
+  {
+    "target": "cli_print_config_session/test",
+    "elapsed_s": 1.188,
+    "exit": 0,
+    "passed": 0,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "cli_suite/test",
+    "elapsed_s": 30.0,
+    "exit": 0,
+    "passed": 15,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "config_v04_suite/test",
+    "elapsed_s": 10.672,
+    "exit": 0,
+    "passed": 20,
+    "failed": 0,
+    "ignored": 0,
+    "failures": [],
+    "first_attempt": {
+      "target": "config_v04_suite/test",
+      "elapsed_s": 18.109,
+      "exit": 101,
+      "passed": 18,
+      "failed": 2,
+      "ignored": 0,
+      "failures": [
+        "legacy_file_round_trips_without_an_edit",
+        "credentials_precedence_redaction_and_atomic_concurrent_updates"
+      ]
+    },
+    "recheck_reason": "Test binaries initially launched without CARGO_PKG_NAME"
+  },
+  {
+    "target": "contracts_suite/test",
+    "elapsed_s": 6.125,
+    "exit": 0,
+    "passed": 41,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "control_suite/test",
+    "elapsed_s": 5.718,
+    "exit": 0,
+    "passed": 140,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "control_support/test",
+    "elapsed_s": 1.172,
+    "exit": 0,
+    "passed": 0,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "daemon_suite/test",
+    "elapsed_s": 33.437,
+    "exit": 0,
+    "passed": 14,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "decision_wire_suite/test",
+    "elapsed_s": 0.64,
+    "exit": 0,
+    "passed": 9,
+    "failed": 0,
+    "ignored": 0,
+    "failures": [],
+    "first_attempt": {
+      "target": "decision_wire_suite/test",
+      "elapsed_s": 3.672,
+      "exit": 101,
+      "passed": 1,
+      "failed": 8,
+      "ignored": 0,
+      "failures": [
+        "implicit_systemone_keeps_both_legacy_endpoints",
+        "systemone_uses_ordered_images_and_typed_questions_without_guessing_candidates",
+        "incomplete_or_rejected_decisions_never_allow_but_still_settle_reported_usage",
+        "generic_decisions_require_a_model_and_visual_routes_reject_text_only_jev",
+        "opencode_jev_keeps_prefix_and_named_text_without_uploading_frames",
+        "openai_decisions_matches_names_across_reordered_arrays_and_rejects_duplicates",
+        "generative_routes_accept_rationales_and_use_their_own_image_and_auth_format",
+        "decision_and_grounding_share_the_cap_and_chat_settings"
+      ]
+    },
+    "recheck_reason": "Test binaries initially launched without CARGO_PKG_NAME"
+  },
+  {
+    "target": "deskdive/bin",
+    "elapsed_s": 2.266,
+    "exit": 0,
+    "passed": 2,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "deskdive/lib",
+    "elapsed_s": 15.578,
+    "exit": 0,
+    "passed": 274,
+    "failed": 0,
+    "ignored": 3,
+    "failures": []
+  },
+  {
+    "target": "desktop_v04_suite/test",
+    "elapsed_s": 2.485,
+    "exit": 0,
+    "passed": 4,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "host_suite/test",
+    "elapsed_s": 4.578,
+    "exit": 0,
+    "passed": 11,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "hud_overlay_suite/test",
+    "elapsed_s": 6.922,
+    "exit": 0,
+    "passed": 22,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "issue12_speech_vad_suite/test",
+    "elapsed_s": 3.594,
+    "exit": 0,
+    "passed": 18,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "issue19_responses_suite/test",
+    "elapsed_s": 3.109,
+    "exit": 0,
+    "passed": 19,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "issue1_gemini_suite/test",
+    "elapsed_s": 3.21,
+    "exit": 0,
+    "passed": 30,
+    "failed": 0,
+    "ignored": 0,
+    "failures": [],
+    "first_attempt": {
+      "target": "issue1_gemini_suite/test",
+      "elapsed_s": 7.156,
+      "exit": 101,
+      "passed": 22,
+      "failed": 8,
+      "ignored": 0,
+      "failures": [
+        "dormant_terminal_events_keep_the_next_tool_withdrawal_on_the_right_turn",
+        "idle_rotation_keeps_setup_for_usage_only_and_retries_after_new_work",
+        "dormant_socket_has_no_turn_timeout_and_graceful_close_allows_next_command",
+        "gemini_prefix_keeps_fixed_instructions_stable_across_direct_and_routed_rotations",
+        "ordinary_utterances_share_one_socket_then_rotate_while_listening",
+        "routed_gemini_text_uploads_first_screenshot_without_pcm",
+        "unexpected_dormant_tool_call_retires_the_socket_without_acting_or_pausing",
+        "withdrawing_an_active_tool_keeps_its_queued_sibling_and_allows_rotation"
+      ]
+    },
+    "recheck_reason": "Test binaries initially launched without CARGO_PKG_NAME",
+    "second_attempt": {
+      "target": "issue1_gemini_suite/test",
+      "elapsed_s": 7.469,
+      "exit": 101,
+      "passed": 29,
+      "failed": 1,
+      "ignored": 0,
+      "failures": [
+        "initial_memory_snapshot_is_not_read_again_on_reopen"
+      ]
+    },
+    "recheck_method": "cargo test --workspace --locked --test issue1_gemini_suite --test models_brain_suite"
+  },
+  {
+    "target": "live_100_showcase/test",
+    "elapsed_s": 3.203,
+    "exit": 0,
+    "passed": 0,
+    "failed": 0,
+    "ignored": 1,
+    "failures": []
+  },
+  {
+    "target": "live_suite/test",
+    "elapsed_s": 2.984,
+    "exit": 0,
+    "passed": 0,
+    "failed": 0,
+    "ignored": 3,
+    "failures": []
+  },
+  {
+    "target": "local_vlm_live_proof_v2/test",
+    "elapsed_s": 29.266,
+    "exit": 0,
+    "passed": 1,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "mcp_suite/test",
+    "elapsed_s": 2.922,
+    "exit": 0,
+    "passed": 19,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "memory_suite/test",
+    "elapsed_s": 7.875,
+    "exit": 0,
+    "passed": 10,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "milestone1_regressions/test",
+    "elapsed_s": 5.328,
+    "exit": 0,
+    "passed": 22,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "milestone2_controller/test",
+    "elapsed_s": 4.907,
+    "exit": 0,
+    "passed": 6,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "milestone3_grounding/test",
+    "elapsed_s": 3.641,
+    "exit": 0,
+    "passed": 6,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "milestone4_accessibility/test",
+    "elapsed_s": 2.484,
+    "exit": 0,
+    "passed": 5,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "milestone5_unseen_suite/test",
+    "elapsed_s": 4.047,
+    "exit": 0,
+    "passed": 1,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "models_brain_suite/test",
+    "elapsed_s": 29.593,
+    "exit": 0,
+    "passed": 100,
+    "failed": 0,
+    "ignored": 0,
+    "failures": [],
+    "first_attempt": {
+      "target": "models_brain_suite/test",
+      "elapsed_s": 35.75,
+      "exit": 101,
+      "passed": 97,
+      "failed": 3,
+      "ignored": 0,
+      "failures": [
+        "anthropic_thinking_routed_v1_config_builds_extended_thinking_requests",
+        "gemini_http_preserves_signed_calls_and_sends_only_the_current_frame",
+        "grounded_semantic_actions_reject_serialized_coordinates_in_gateway_and_live_calls"
+      ]
+    },
+    "recheck_reason": "Test binaries initially launched without CARGO_PKG_NAME"
+  },
+  {
+    "target": "models_motor_fixtures/test",
+    "elapsed_s": 0.984,
+    "exit": 0,
+    "passed": 0,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "models_motor_suite/test",
+    "elapsed_s": 2.297,
+    "exit": 0,
+    "passed": 30,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "native_linux_suite/test",
+    "elapsed_s": 0.735,
+    "exit": 0,
+    "passed": 0,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "native_macos_suite/test",
+    "elapsed_s": 1.281,
+    "exit": 0,
+    "passed": 15,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "native_win32_suite/test",
+    "elapsed_s": 1.641,
+    "exit": 0,
+    "passed": 9,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "neuro_complex_laptop_live/test",
+    "elapsed_s": 3.609,
+    "exit": 0,
+    "passed": 0,
+    "failed": 0,
+    "ignored": 1,
+    "failures": []
+  },
+  {
+    "target": "neuro_desktop_300_suite/test",
+    "elapsed_s": 3.391,
+    "exit": 0,
+    "passed": 0,
+    "failed": 0,
+    "ignored": 1,
+    "failures": []
+  },
+  {
+    "target": "neuro_e2e_cli/bin",
+    "elapsed_s": 1.0,
+    "exit": 0,
+    "passed": 0,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "neuro_general_computer_use_suite/test",
+    "elapsed_s": 9.453,
+    "exit": 0,
+    "passed": 7,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "neuro_multistep_reliability_suite/test",
+    "elapsed_s": 4.515,
+    "exit": 0,
+    "passed": 14,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "neuro_real_apps_live/test",
+    "elapsed_s": 3.735,
+    "exit": 0,
+    "passed": 0,
+    "failed": 0,
+    "ignored": 1,
+    "failures": []
+  },
+  {
+    "target": "neuro_v3_upgrades/test",
+    "elapsed_s": 2.937,
+    "exit": 0,
+    "passed": 9,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "neuro_v4_antihallucination_suite/test",
+    "elapsed_s": 2.094,
+    "exit": 0,
+    "passed": 1,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "neuro_v4_deterministic_suite/test",
+    "elapsed_s": 4.594,
+    "exit": 0,
+    "passed": 1,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "neuro_v4_final_validation/test",
+    "elapsed_s": 1.328,
+    "exit": 0,
+    "passed": 1,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "neuro_v4_live_suite/test",
+    "elapsed_s": 5.594,
+    "exit": 0,
+    "passed": 1,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "neuro_v4_recovery_suite/test",
+    "elapsed_s": 1.828,
+    "exit": 0,
+    "passed": 1,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "neuro_v4_seeded_suite/test",
+    "elapsed_s": 1.859,
+    "exit": 0,
+    "passed": 1,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "neuro_web_100_suite/test",
+    "elapsed_s": 5.078,
+    "exit": 0,
+    "passed": 0,
+    "failed": 0,
+    "ignored": 1,
+    "failures": []
+  },
+  {
+    "target": "neuronest/bin",
+    "elapsed_s": 0.625,
+    "exit": 0,
+    "passed": 0,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "neuronest_benchmark/test",
+    "elapsed_s": 2.719,
+    "exit": 0,
+    "passed": 6,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "neuronest_lib/staticlib",
+    "elapsed_s": 0.922,
+    "exit": 0,
+    "passed": 0,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "neuronest_local_ai_e2e/test",
+    "elapsed_s": 4.61,
+    "exit": 0,
+    "passed": 2,
+    "failed": 0,
+    "ignored": 1,
+    "failures": []
+  },
+  {
+    "target": "neuronest_suite/test",
+    "elapsed_s": 3.703,
+    "exit": 0,
+    "passed": 14,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "nvidia_and_speed_suite/test",
+    "elapsed_s": 7.156,
+    "exit": 0,
+    "passed": 3,
+    "failed": 0,
+    "ignored": 1,
+    "failures": []
+  },
+  {
+    "target": "openultron_openjarvis_integration_suite/test",
+    "elapsed_s": 3.234,
+    "exit": 0,
+    "passed": 6,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "optimization_upgrades/test",
+    "elapsed_s": 3.531,
+    "exit": 101,
+    "passed": 14,
+    "failed": 1,
+    "ignored": 7,
+    "failures": [
+      "independent_dual_cursor_and_structured_heavy_planner"
+    ]
+  },
+  {
+    "target": "platform_suite/test",
+    "elapsed_s": 3.828,
+    "exit": 0,
+    "passed": 11,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "q3_replay_suite/test",
+    "elapsed_s": 12.438,
+    "exit": 0,
+    "passed": 5,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "qualification_integrity/test",
+    "elapsed_s": 1.75,
+    "exit": 0,
+    "passed": 6,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "qwen_suite/test",
+    "elapsed_s": 4.657,
+    "exit": 0,
+    "passed": 20,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "realtime_suite/test",
+    "elapsed_s": 4.312,
+    "exit": 0,
+    "passed": 9,
+    "failed": 0,
+    "ignored": 0,
+    "failures": [],
+    "first_attempt": {
+      "target": "realtime_suite/test",
+      "elapsed_s": 0.297,
+      "exit": 101,
+      "passed": 5,
+      "failed": 4,
+      "ignored": 0,
+      "failures": [
+        "gemini_early_turn_complete_finishes_on_eof_with_an_unanswered_tool",
+        "gemini_early_turn_complete_keeps_audio_and_the_next_tool_in_the_same_turn",
+        "three_protocols_share_warm_turns_pricing_and_the_next_dispatch_limit",
+        "standard_realtime_uses_one_wire_for_local_and_authenticated_presets"
+      ]
+    },
+    "recheck_reason": "Test binaries initially launched without CARGO_PKG_NAME"
+  },
+  {
+    "target": "realworld_3000_runner/test",
+    "elapsed_s": 4.375,
+    "exit": 0,
+    "passed": 1,
+    "failed": 0,
+    "ignored": 1,
+    "failures": []
+  },
+  {
+    "target": "remember_voice_suite/test",
+    "elapsed_s": 0.734,
+    "exit": 0,
+    "passed": 0,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "repro_user_reports/test",
+    "elapsed_s": 3.422,
+    "exit": 0,
+    "passed": 0,
+    "failed": 0,
+    "ignored": 3,
+    "failures": []
+  },
+  {
+    "target": "reset_session_suite/test",
+    "elapsed_s": 1.797,
+    "exit": 0,
+    "passed": 6,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "routing_suite/test",
+    "elapsed_s": 7.047,
+    "exit": 0,
+    "passed": 44,
+    "failed": 0,
+    "ignored": 0,
+    "failures": [],
+    "first_attempt": {
+      "target": "routing_suite/test",
+      "elapsed_s": 60.609,
+      "exit": 4294967295,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "failures": [
+        "aggregate_live_target_mismatch_stops_after_two_corrections",
+        "aggregate_websocket_stages_the_entire_frame_including_scene_limits",
+        "aggregate_http_rejection_keeps_trailing_controls_and_discards_ordinary_records",
+        "aggregate_websocket_suppresses_only_the_rejected_turns_trailing_finish",
+        "aggregate_usage_stops_a_paid_http_correction_at_the_ceiling",
+        "aggregate_http_streams_non_tool_events_and_emergencies_before_close",
+        "aggregate_grounded_batches_validate_every_call_before_the_first_event",
+        "aggregate_rechecks_guide_after_a_mode_switch_even_for_raw_blocks",
+        "cancellation_preempts_buffered_audio_and_expired_deadlines_prevent_io",
+        "app_config_vision_tool_guards_and_no_midstream_text_replay",
+        "app_routes_qwen_with_cached_profile_and_guide_policy",
+        "direct_and_os_are_owned_by_the_motor_and_verify_factories",
+        "fixed_endpoint_defaults_match_catalog_and_pricing",
+        "equivalent_live_routes_share_the_probed_endpoint_and_normalized_model",
+        "example_profiles_resolve_offline_without_provider_credentials",
+        "gateway_ws_half_close_drains_every_brain_turn_until_end",
+        "gateway_ws_handles_speech_pointer_samples_and_visual_checks",
+        "incompatible_live_roles_are_rejected_before_opening_sockets",
+        "local_engines_keep_their_endpoint_and_credentials_across_protocols",
+        "shared_live_profile_sends_mic_pcm_to_one_duplex_brain",
+        "reloading_toml_switches_cloud_and_local_adapters_behind_identical_brain_events",
+        "swapping_builtin_speech_and_disabled_verify_keeps_gateway_brain_and_motor",
+        "websocket_gateway_handles_duplex_brain_input_and_fences_stale_updates",
+        "target_guidance_follows_the_selected_motor"
+      ]
+    },
+    "recheck_reason": "Test binaries initially launched without CARGO_PKG_NAME"
+  },
+  {
+    "target": "runtime_repair_v2_suite/test",
+    "elapsed_s": 3.078,
+    "exit": 0,
+    "passed": 3,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "safety_v04_suite/test",
+    "elapsed_s": 1.859,
+    "exit": 0,
+    "passed": 19,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "sensory_fluidity_suite/test",
+    "elapsed_s": 2.312,
+    "exit": 0,
+    "passed": 29,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "skin_suite/test",
+    "elapsed_s": 2.922,
+    "exit": 0,
+    "passed": 9,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "skydive_20_capabilities/test",
+    "elapsed_s": 2.438,
+    "exit": 0,
+    "passed": 4,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "skydive_perception/test",
+    "elapsed_s": 0.016,
+    "exit": 0,
+    "passed": 0,
+    "failed": 0,
+    "ignored": 1,
+    "failures": []
+  },
+  {
+    "target": "skydive_seed_93_live_runner/test",
+    "elapsed_s": 12.094,
+    "exit": 0,
+    "passed": 1,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "telemetry_i18n_suite/test",
+    "elapsed_s": 1.937,
+    "exit": 0,
+    "passed": 8,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "tui_suite/test",
+    "elapsed_s": 15.797,
+    "exit": 0,
+    "passed": 13,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "v6_core_invariants/test",
+    "elapsed_s": 1.734,
+    "exit": 0,
+    "passed": 6,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  },
+  {
+    "target": "verify_suite/test",
+    "elapsed_s": 4.781,
+    "exit": 0,
+    "passed": 22,
+    "failed": 0,
+    "ignored": 0,
+    "failures": [],
+    "first_attempt": {
+      "target": "verify_suite/test",
+      "elapsed_s": 2.094,
+      "exit": 101,
+      "passed": 21,
+      "failed": 1,
+      "ignored": 0,
+      "failures": [
+        "aggregate_verifies_the_effective_roi_locally_and_forwards_it_only_when_uncertain"
+      ]
+    },
+    "recheck_reason": "Test binaries initially launched without CARGO_PKG_NAME"
+  },
+  {
+    "target": "win_006_multimonitor_v2/test",
+    "elapsed_s": 1.5,
+    "exit": 0,
+    "passed": 2,
+    "failed": 0,
+    "ignored": 0,
+    "failures": []
+  }
+]

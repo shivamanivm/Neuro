@@ -264,8 +264,7 @@ fn sha256_path(path: &Path) -> Option<String> {
     if !path.is_file() {
         return None;
     }
-    let bytes = fs::read(path).ok()?;
-    Some(format!("{:x}", Sha256::digest(&bytes)))
+    sha256_file_hex(path).ok()
 }
 
 /// Atomic rename that NEVER overwrites an existing destination file (fixes F1 on Windows & Unix).
@@ -486,13 +485,20 @@ pub fn move_or_rename(
     store: &LocalStore,
 ) -> Result<String, FileError> {
     let safe_src = validate_scoped_path(src, approved_roots)?;
-    let safe_dst = validate_scoped_path(dst, approved_roots)?;
+    let safe_dst = resolve_destination(dst, approved_roots)?;
+    if safe_src.is_dir() && safe_dst.starts_with(&safe_src) {
+        return Err(FileError::UnsafePath("Cannot move a directory inside itself".into()));
+    }
     if safe_dst.exists() {
         return Err(FileError::Collision(
             safe_dst.to_string_lossy().to_string(),
         ));
     }
-    let src_hash = sha256_path(&safe_src);
+    let src_hash = Some(if safe_src.is_dir() {
+        folder_digest(&safe_src, None)?
+    } else {
+        sha256_file_hex(&safe_src)?
+    });
     let undo_id = Uuid::new_v4().to_string();
     let now = Utc::now().to_rfc3339();
     let planned_payload = MoveJournalItem {
@@ -514,6 +520,7 @@ pub fn move_or_rename(
         updated_at: now.clone(),
     })?;
 
+    let safe_dst = prepare_destination(&safe_dst, approved_roots)?;
     if let Err(e) = rename_no_replace(&safe_src, &safe_dst) {
         let _ = store.save_file_journal(&FileJournalRecord {
             id: undo_id,
@@ -553,20 +560,113 @@ pub fn move_or_rename(
     Ok(undo_id)
 }
 
+// Keep incomplete output private until the stream and its digest are complete.
+fn stage_output(dst: &Path) -> Result<tempfile::NamedTempFile, FileError> {
+    let dir = dst.parent().ok_or_else(|| FileError::UnsafePath(dst.display().to_string()))?;
+    Ok(tempfile::NamedTempFile::new_in(dir)?)
+}
+
+fn publish_output(file: tempfile::NamedTempFile, dst: &Path) -> Result<(), FileError> {
+    file.as_file().sync_all()?;
+    file.persist_noclobber(dst).map_err(|e| {
+        if e.error.kind() == std::io::ErrorKind::AlreadyExists {
+            FileError::Collision(dst.display().to_string())
+        } else {
+            FileError::Io(e.error)
+        }
+    })?;
+    Ok(())
+}
+
+// Digest relative names, entry kinds and file content in stable order.
+// An added file or empty directory must also invalidate a folder undo.
+fn folder_digest(root: &Path, copy_to: Option<&Path>) -> Result<String, FileError> {
+    let mut hash = Sha256::new();
+    let mut pending = vec![root.to_owned()];
+    while let Some(dir) = pending.pop() {
+        let mut entries = fs::read_dir(&dir)?
+            .map(|entry| entry.map(|e| e.path()))
+            .collect::<Result<Vec<_>, _>>()?;
+        entries.sort();
+        for path in entries {
+            let meta = fs::symlink_metadata(&path)?;
+            #[cfg(windows)]
+            if std::os::windows::fs::MetadataExt::file_attributes(&meta) & 0x400 != 0 {
+                return Err(FileError::UnsafePath(path.display().to_string()));
+            }
+            if !(meta.is_file() || meta.is_dir()) {
+                return Err(FileError::UnsafePath(path.display().to_string()));
+            }
+            let relative = path.strip_prefix(root)
+                .map_err(|_| FileError::UnsafePath(path.display().to_string()))?;
+            let name = relative.as_os_str().as_encoded_bytes();
+            hash.update((name.len() as u64).to_le_bytes());
+            hash.update(name);
+            hash.update([u8::from(meta.is_dir())]);
+            if meta.is_dir() {
+                if let Some(dst) = copy_to {
+                    fs::create_dir(dst.join(relative))?;
+                }
+                pending.push(path);
+            } else {
+                hash.update(sha256_file_hex(&path)?.as_bytes());
+                if let Some(dst) = copy_to {
+                    let mut output = fs::File::create_new(dst.join(relative))?;
+                    std::io::copy(&mut fs::File::open(path)?, &mut output)?;
+                    output.sync_all()?;
+                }
+            }
+        }
+    }
+    Ok(format!("tree:{:x}", hash.finalize()))
+}
+
+fn matches_recorded_content(path: &Path, digest: Option<&str>) -> bool {
+    digest.is_some_and(|expected| {
+        if expected.starts_with("tree:") && path.is_dir() {
+            folder_digest(path, None).as_deref().ok() == Some(expected)
+        } else {
+            sha256_path(path).as_deref() == Some(expected)
+        }
+    })
+}
+
 pub fn copy_file_safe(
     src: &Path,
     dst: &Path,
     approved_roots: &[PathBuf],
     store: &LocalStore,
 ) -> Result<String, FileError> {
+    copy_item(src, dst, approved_roots, store, false)
+}
+
+pub fn copy_folder_safe(
+    src: &Path,
+    dst: &Path,
+    approved_roots: &[PathBuf],
+    store: &LocalStore,
+) -> Result<String, FileError> {
+    copy_item(src, dst, approved_roots, store, true)
+}
+
+fn copy_item(
+    src: &Path,
+    dst: &Path,
+    approved_roots: &[PathBuf],
+    store: &LocalStore,
+    folder: bool,
+) -> Result<String, FileError> {
     let safe_src = validate_scoped_path(src, approved_roots)?;
-    let safe_dst = validate_scoped_path(dst, approved_roots)?;
+    let safe_dst = resolve_destination(dst, approved_roots)?;
     if safe_dst.exists() {
-        return Err(FileError::Collision(
-            safe_dst.to_string_lossy().to_string(),
-        ));
+        return Err(FileError::Collision(safe_dst.display().to_string()));
     }
-    let src_hash = sha256_path(&safe_src);
+    if (folder && (!safe_src.is_dir() || safe_dst.starts_with(&safe_src)))
+        || (!folder && !safe_src.is_file())
+    {
+        return Err(FileError::UnsafePath("Wrong source type or recursive copy".into()));
+    }
+    let src_hash = if folder { None } else { Some(sha256_file_hex(&safe_src)?) };
     let undo_id = Uuid::new_v4().to_string();
     let now = Utc::now().to_rfc3339();
     let planned = MoveJournalItem {
@@ -586,7 +686,29 @@ pub fn copy_file_safe(
         updated_at: now.clone(),
     })?;
 
-    fs::copy(&safe_src, &safe_dst)?;
+    let safe_dst = prepare_destination(&safe_dst, approved_roots)?;
+    let mut planned = planned;
+    if folder {
+        let staged = tempfile::tempdir_in(safe_dst.parent().ok_or_else(|| {
+            FileError::UnsafePath(safe_dst.display().to_string())
+        })?)?;
+        let expected = folder_digest(&safe_src, Some(staged.path()))?;
+        if folder_digest(staged.path(), None)? != expected {
+            return Err(FileError::Io(std::io::Error::other("folder verification failed")));
+        }
+        planned.sha256 = Some(expected);
+        rename_no_replace(staged.path(), &safe_dst)?;
+        let _ = staged.keep();
+    } else {
+        let mut staged = stage_output(&safe_dst)?;
+        let mut source = fs::File::open(&safe_src)?;
+        std::io::copy(&mut source, &mut staged)?;
+        if Some(sha256_file_hex(staged.path())?) != planned.sha256 {
+            return Err(FileError::Io(std::io::Error::other("copy failed content verification")));
+        }
+        staged.as_file().set_permissions(source.metadata()?.permissions())?;
+        publish_output(staged, &safe_dst)?;
+    }
 
     let committed = MoveJournalItem {
         status: "committed".to_string(),
@@ -658,23 +780,7 @@ pub fn resolve_scoped_item_path(
 
     if raw_path.is_absolute() {
         if !must_exist {
-            if let Some(parent) = raw_path.parent() {
-                if !parent.exists() {
-                    let mut anc = Some(parent);
-                    let mut deepest_existing = None;
-                    while let Some(p) = anc {
-                        if p.exists() {
-                            deepest_existing = Some(p);
-                            break;
-                        }
-                        anc = p.parent();
-                    }
-                    if let Some(ex) = deepest_existing {
-                        let _ = validate_scoped_path(ex, approved_roots)?;
-                        fs::create_dir_all(parent)?;
-                    }
-                }
-            }
+            return resolve_destination(&raw_path, approved_roots);
         }
         let validated = validate_scoped_path(&raw_path, approved_roots)?;
         if must_exist && !validated.exists() {
@@ -735,13 +841,34 @@ pub fn resolve_scoped_item_path(
 
     let base_root = &roots[0];
     let candidate = base_root.join(&raw_path);
-    if let Some(parent) = candidate.parent() {
-        if !parent.exists() {
-            let _ = validate_scoped_path(base_root, approved_roots)?;
+    resolve_destination(&candidate, approved_roots)
+}
+
+// Planning and permission checks must not create directories. Canonicalize
+// the nearest existing ancestor, then validate every missing component.
+fn resolve_destination(path: &Path, roots: &[PathBuf]) -> Result<PathBuf, FileError> {
+    let mut ancestor = path;
+    let mut tail = Vec::new();
+    while !ancestor.try_exists()? {
+        let name = ancestor.file_name().and_then(|n| n.to_str())
+            .ok_or_else(|| FileError::InvalidName(path.display().to_string()))?;
+        tail.push(validate_entry_name(name)?);
+        ancestor = ancestor.parent().ok_or_else(|| FileError::UnsafePath(path.display().to_string()))?;
+    }
+    let mut resolved = validate_scoped_path(ancestor, roots)?;
+    resolved.extend(tail.into_iter().rev());
+    Ok(resolved)
+}
+
+// Only called by authorized mutation handlers.
+fn prepare_destination(path: &Path, roots: &[PathBuf]) -> Result<PathBuf, FileError> {
+    let resolved = resolve_destination(path, roots)?;
+    if !resolved.exists() {
+        if let Some(parent) = resolved.parent() {
             fs::create_dir_all(parent)?;
         }
     }
-    validate_scoped_path(&candidate, approved_roots)
+    validate_scoped_path(&resolved, roots)
 }
 
 /// Inspect file or folder metadata (size, timestamps, read-only attribute, child count, SHA-256)
@@ -845,7 +972,7 @@ pub fn extract_zip_safe(
         }
         d
     } else {
-        let validated = validate_scoped_path(dest_dir, approved_roots)?;
+        let validated = prepare_destination(dest_dir, approved_roots)?;
         fs::create_dir_all(&validated)?;
         let canon = fs::canonicalize(&validated)?;
         created_dirs.push(canon.to_string_lossy().to_string());
@@ -953,21 +1080,18 @@ pub fn extract_zip_safe(
             }
         }
         let valid_out = validate_scoped_path(&out_path, approved_roots)?;
-        let mut outfile = fs::OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .open(&valid_out)?;
-        let copied = std::io::copy(&mut entry, &mut outfile)?;
-        bytes_written = bytes_written.saturating_add(copied);
-        if bytes_written > MAX_UNCOMPRESSED_BYTES {
-            drop(outfile);
-            let _ = trash::delete(&valid_out);
+        let mut outfile = stage_output(&valid_out)?;
+        let remaining = MAX_UNCOMPRESSED_BYTES - bytes_written;
+        let mut limited = std::io::Read::take(&mut entry, remaining + 1);
+        let copied = std::io::copy(&mut limited, &mut outfile)?;
+        if copied > remaining {
             return Err(FileError::UnsafePath(
                 "ZIP extraction exceeded 512 MiB runtime stream cap".to_string(),
             ));
         }
-        drop(outfile);
-        let file_sha = sha256_path(&valid_out).unwrap_or_default();
+        bytes_written += copied;
+        let file_sha = sha256_file_hex(outfile.path())?;
+        publish_output(outfile, &valid_out)?;
         payload
             .extracted_files
             .push((valid_out.to_string_lossy().to_string(), file_sha));
@@ -1004,7 +1128,6 @@ pub fn compress_to_zip_safe(
     approved_roots: &[PathBuf],
     store: &LocalStore,
 ) -> Result<(usize, u64, String), FileError> {
-    use std::io::Write;
     let safe_src = validate_scoped_path(src_path, approved_roots)?;
     if !safe_src.exists() {
         return Err(FileError::Io(std::io::Error::new(
@@ -1012,7 +1135,7 @@ pub fn compress_to_zip_safe(
             format!("Source '{}' does not exist", safe_src.display()),
         )));
     }
-    let safe_zip = validate_scoped_path(zip_dest, approved_roots)?;
+    let safe_zip = resolve_destination(zip_dest, approved_roots)?;
     if safe_zip.exists() {
         return Err(FileError::Collision(safe_zip.to_string_lossy().to_string()));
     }
@@ -1043,10 +1166,8 @@ pub fn compress_to_zip_safe(
         updated_at: now.clone(),
     })?;
 
-    let out_file = fs::OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .open(&safe_zip)?;
+    let safe_zip = prepare_destination(&safe_zip, approved_roots)?;
+    let out_file = stage_output(&safe_zip)?;
     let mut writer = zip::ZipWriter::new(out_file);
     let opts = zip::write::SimpleFileOptions::default()
         .compression_method(zip::CompressionMethod::Deflated);
@@ -1060,35 +1181,35 @@ pub fn compress_to_zip_safe(
         writer
             .start_file(fname, opts)
             .map_err(|e| FileError::InvalidName(format!("ZIP write error: {e}")))?;
-        let data = fs::read(&safe_src)?;
-        writer.write_all(&data)?;
+        std::io::copy(&mut fs::File::open(&safe_src)?, &mut writer)?;
         archived_files = 1;
     } else {
         let mut stack = vec![safe_src.clone()];
         while let Some(cur) = stack.pop() {
-            let mut entries: Vec<PathBuf> = fs::read_dir(&cur)?
-                .flatten()
-                .map(|e| e.path())
-                .collect();
+            let mut entries = fs::read_dir(&cur)?
+                .map(|entry| entry.map(|e| e.path()))
+                .collect::<Result<Vec<_>, _>>()?;
             entries.sort();
             for p in entries {
-                if fs::symlink_metadata(&p)
-                    .map(|m| m.file_type().is_symlink())
-                    .unwrap_or(false)
-                {
+                let meta = fs::symlink_metadata(&p)?;
+                if meta.file_type().is_symlink() {
                     continue;
+                }
+                #[cfg(windows)]
+                if std::os::windows::fs::MetadataExt::file_attributes(&meta) & 0x400 != 0 {
+                    return Err(FileError::UnsafePath(p.display().to_string()));
                 }
                 let rel = p
                     .strip_prefix(&safe_src)
                     .map_err(|_| FileError::UnsafePath(p.to_string_lossy().to_string()))?
                     .to_string_lossy()
                     .replace('\\', "/");
-                if p.is_dir() {
+                if meta.is_dir() {
                     writer
                         .add_directory(format!("{rel}/"), opts)
                         .map_err(|e| FileError::InvalidName(format!("ZIP dir error: {e}")))?;
                     stack.push(p);
-                } else if p.is_file() {
+                } else if meta.is_file() {
                     writer
                         .start_file(rel, opts)
                         .map_err(|e| FileError::InvalidName(format!("ZIP file error: {e}")))?;
@@ -1103,10 +1224,9 @@ pub fn compress_to_zip_safe(
     let finished_file = writer
         .finish()
         .map_err(|e| FileError::InvalidName(format!("ZIP finalize error: {e}")))?;
-    let zip_bytes = finished_file.metadata().map(|m| m.len()).unwrap_or(0);
-    drop(finished_file);
-
-    payload.archive_sha256 = sha256_path(&safe_zip);
+    let zip_bytes = finished_file.as_file().metadata()?.len();
+    payload.archive_sha256 = Some(sha256_file_hex(finished_file.path())?);
+    publish_output(finished_file, &safe_zip)?;
     store.save_file_journal(&FileJournalRecord {
         id: undo_id.clone(),
         run_id: None,
@@ -1458,7 +1578,7 @@ pub fn undo_operation(
     store: &LocalStore,
 ) -> Result<String, FileError> {
     if let Some(journal) = store.get_file_journal(undo_id)? {
-        if journal.status == "undone" {
+        if matches!(journal.status.as_str(), "undone" | "planned") {
             return Err(FileError::UndoUnavailable(undo_id.to_string()));
         }
         return undo_from_journal(journal, approved_roots, store);
@@ -1488,15 +1608,8 @@ pub fn undo_operation(
             fs::remove_dir(&safe_dir)?;
             format!("Removed empty created folder {}", safe_dir.display())
         }
-        "copy" => {
-            let target = rec
-                .target_path
-                .as_deref()
-                .ok_or_else(|| FileError::UndoUnavailable(undo_id.to_string()))?;
-            let safe_target = validate_scoped_path(Path::new(target), approved_roots)?;
-            trash::delete(&safe_target).map_err(|e| FileError::Trash(e.to_string()))?;
-            format!("Moved copied file {} to Recycle Bin", safe_target.display())
-        }
+        // Legacy copies have no digest to distinguish a replacement from our output.
+        "copy" => return Err(FileError::UndoUnavailable(undo_id.to_string())),
         "organize_batch" => {
             let raw = rec
                 .target_path
@@ -1586,19 +1699,16 @@ fn undo_from_journal(
                 )));
             }
             // Check whether moved destination content was modified externally after the move
-            if let (Some(expected_sha), Some(actual_sha)) = (&item.sha256, sha256_path(&safe_moved))
-            {
-                if expected_sha != &actual_sha {
-                    item.status = "conflict".to_string();
-                    journal.status = "conflict".to_string();
-                    journal.payload_json = serde_json::to_string(&item).unwrap_or_default();
-                    journal.updated_at = Utc::now().to_rfc3339();
-                    store.save_file_journal(&journal)?;
-                    return Err(FileError::UndoConflict(format!(
-                        "'{}' was edited after moving (SHA-256 changed); preserved modified file without silent overwrite",
-                        safe_moved.display()
-                    )));
-                }
+            if !matches_recorded_content(&safe_moved, item.sha256.as_deref()) {
+                item.status = "conflict".to_string();
+                journal.status = "conflict".to_string();
+                journal.payload_json = serde_json::to_string(&item).unwrap_or_default();
+                journal.updated_at = Utc::now().to_rfc3339();
+                store.save_file_journal(&journal)?;
+                return Err(FileError::UndoConflict(format!(
+                    "'{}' was edited after moving or cannot be verified. Preserved without overwrite.",
+                    safe_moved.display()
+                )));
             }
             rename_no_replace(&safe_moved, &safe_orig)?;
             item.status = "restored".to_string();
@@ -1613,19 +1723,13 @@ fn undo_from_journal(
             let mut item: MoveJournalItem = serde_json::from_str(&journal.payload_json)
                 .map_err(|_| FileError::UndoUnavailable(journal.id.clone()))?;
             let safe_copy = validate_scoped_path(Path::new(&item.moved_path), approved_roots)?;
-            if let (Some(expected_sha), Some(actual_sha)) = (&item.sha256, sha256_path(&safe_copy))
-            {
-                if expected_sha != &actual_sha {
-                    item.status = "conflict".to_string();
-                    journal.status = "conflict".to_string();
-                    journal.payload_json = serde_json::to_string(&item).unwrap_or_default();
-                    journal.updated_at = Utc::now().to_rfc3339();
-                    store.save_file_journal(&journal)?;
-                    return Err(FileError::UndoConflict(format!(
-                        "copied file '{}' was edited after copying; preserved without deleting",
-                        safe_copy.display()
-                    )));
-                }
+            if !matches_recorded_content(&safe_copy, item.sha256.as_deref()) {
+                journal.status = "conflict".to_string();
+                journal.updated_at = Utc::now().to_rfc3339();
+                store.save_file_journal(&journal)?;
+                return Err(FileError::UndoConflict(format!(
+                    "copied file '{}' was edited or cannot be verified", safe_copy.display()
+                )));
             }
             trash::delete(&safe_copy).map_err(|e| FileError::Trash(e.to_string()))?;
             item.status = "restored".to_string();
@@ -1737,16 +1841,15 @@ fn undo_from_journal(
             let safe_zip =
                 validate_scoped_path(Path::new(&payload.archive_path), approved_roots)?;
             if safe_zip.exists() {
-                if let (Some(exp), Some(act)) = (&payload.archive_sha256, sha256_path(&safe_zip)) {
-                    if exp != &act {
-                        journal.status = "conflict".to_string();
-                        journal.updated_at = Utc::now().to_rfc3339();
-                        store.save_file_journal(&journal)?;
-                        return Err(FileError::UndoConflict(format!(
-                            "ZIP archive '{}' was modified after creation; preserved without deleting",
-                            safe_zip.display()
-                        )));
-                    }
+                if !payload.archive_sha256.as_deref().is_some_and(|expected| {
+                    sha256_path(&safe_zip).as_deref() == Some(expected)
+                }) {
+                    journal.status = "conflict".to_string();
+                    journal.updated_at = Utc::now().to_rfc3339();
+                    store.save_file_journal(&journal)?;
+                    return Err(FileError::UndoConflict(format!(
+                        "ZIP archive '{}' was modified or cannot be verified", safe_zip.display()
+                    )));
                 }
                 trash::delete(&safe_zip).map_err(|e| FileError::Trash(e.to_string()))?;
             }
@@ -1769,16 +1872,9 @@ fn undo_from_journal(
                 if !safe_f.exists() {
                     continue;
                 }
-                if !exp_sha.is_empty() {
-                    if let Some(act_sha) = sha256_path(&safe_f) {
-                        if &act_sha != exp_sha {
-                            conflicts.push(format!(
-                                "'{}' was edited after extraction (preserved)",
-                                safe_f.display()
-                            ));
-                            continue;
-                        }
-                    }
+                if sha256_path(&safe_f).as_ref() != Some(exp_sha) {
+                    conflicts.push(format!("'{}' changed or cannot be verified", safe_f.display()));
+                    continue;
                 }
                 trash::delete(&safe_f).map_err(|e| FileError::Trash(e.to_string()))?;
                 removed += 1;
@@ -1842,9 +1938,9 @@ pub enum ConflictUndoOutcome {
 }
 
 fn sha256_file_hex(path: &Path) -> Result<String, FileError> {
-    let bytes = fs::read(path)?;
+    let mut file = fs::File::open(path)?;
     let mut h = Sha256::new();
-    h.update(&bytes);
+    std::io::copy(&mut file, &mut h)?;
     Ok(format!("{:x}", h.finalize()))
 }
 

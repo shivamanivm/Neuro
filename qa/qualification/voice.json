@@ -1,0 +1,26 @@
+{
+    "schema_version":  1,
+    "workload":  "synthetic_english_utterance",
+    "model":  "ggml-small-q5_1.bin",
+    "startup_ms":  640,
+    "samples":  [
+                    {
+                        "iteration":  1,
+                        "latency_ms":  2786,
+                        "transcript":  "Open the calculator.",
+                        "match":  true
+                    },
+                    {
+                        "iteration":  2,
+                        "latency_ms":  1089,
+                        "transcript":  "Open the calculator.",
+                        "match":  true
+                    },
+                    {
+                        "iteration":  3,
+                        "latency_ms":  1044,
+                        "transcript":  "Open the calculator.",
+                        "match":  true
+                    }
+                ]
+}

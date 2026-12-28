@@ -369,6 +369,20 @@ impl NeuroNestEngine {
                     Some(AssistantState::VisionModelRequired),
                 );
             }
+            // An installed model may exceed the user's budget. Avoid entering
+            // the perception/retry loop when there is no eligible local backend.
+            if settings.max_ram_budget_mb != 0
+                && self.models.loaded_model_id().is_none()
+                && self.models.select_model_within_budget(settings.max_ram_budget_mb, true).is_none()
+            {
+                return (
+                    format!("No local model fits the configured {} MB RAM budget.", settings.max_ram_budget_mb),
+                    VerificationStatus::Blocked,
+                    0,
+                    None,
+                    Some(AssistantState::LocalAiUnavailable),
+                );
+            }
         }
 
         // 0c. Section 13 Dedicated Original Long-Form Content Generation Pipeline:
@@ -786,12 +800,12 @@ impl NeuroNestEngine {
             }
         }
 
-        // Stage 0 — Generic Structured Milestone Plan ONLY when the goal is a single unstructured
-        // instruction (when GoalSpec already extracted >= 2 explicit ordered steps, use that single
-        // authoritative checklist directly to avoid competing plans and save 1.5s latency!).
-        // Zero upfront LLM planning delay: Rust `WorkflowGraph` already compiled in < 0.2 ms above,
-        // so Turn 1 executes immediately without pausing to "plan first"!
-        let should_run_stage0_planner = false;
+        // Keep routine commands on the local workflow graph. Install/download
+        // workflows need separate discovery, consent and completion milestones.
+        let should_run_stage0_planner = !initial_goal.effective_mode.is_read_only()
+            && (contract.task_kind == TaskKind::InstallOrDownload
+                || (initial_goal.ordered_requirements.len() < 2
+                    && planner::should_plan_structured(&initial_goal.current_instruction)));
         let mut structured_plan: Option<StructuredTaskPlan> =
             if should_run_stage0_planner {
                 self.update_status(|st| {
@@ -2531,7 +2545,7 @@ impl NeuroNestEngine {
                             )
                         } else {
                             format!(
-                                "\nLIVE BROWSER DOM (URL: {} | Title: {} | Modal: {}):{media_note}{canvas_note}{understanding_block}\n{tbl}{text_excerpt}\nDOM TOOLS (policy-enforced by ActionDispatcher): {{\"action\":\"click_dom\",\"id\":<int>}}, {{\"action\":\"type_dom\",\"id\":<int>,\"text\":\"...\",\"replace\":true,\"submit\":false}}, {{\"action\":\"select_dom\",\"id\":<int>,\"option\":\"<option>\"}}, {{\"action\":\"hover_dom\",\"id\":<int>}}, {{\"action\":\"set_dom_slider\",\"id\":<int>,\"percent\":<0..100>}}, {{\"action\":\"drag_dom\",\"from_id\":<int>,\"to_id\":<int>}}, {{\"action\":\"drag\",\"x1\":<0..1000>,\"y1\":<0..1000>,\"x2\":<0..1000>,\"y2\":<0..1000>}}, {{\"action\":\"press\",\"keys\":\"ArrowRight|ArrowDown|ArrowLeft|ArrowUp|Space|Enter|Shift+n|Shift+p|k|m\"}}, {{\"action\":\"scroll\",\"x\":500,\"y\":500,\"direction\":\"down|up\",\"amount\":5}}. For sequential keypad/button clicks on the same page, you may batch up to 6 safe actions as {{\"actions\":[...]}}. Check [ACTIVE]/[VAL:...]/[SELECTED:...]/[CHECKED]/[UNCHECKED]/[SLIDER:...]/MEDIA/VISIBLE VIEWPORT TEXT before acting; emit {{\"action\":\"done\",\"summary\":\"...\"}} once every actionable step is verified.",
+                                "\nLIVE BROWSER DOM (URL: {} | Title: {} | Modal: {}):{media_note}{canvas_note}{understanding_block}\n{tbl}{text_excerpt}\nDOM TOOLS (policy-enforced by ActionDispatcher): {{\"action\":\"click_dom\",\"id\":<int>}}, {{\"action\":\"type_dom\",\"id\":<int>,\"text\":\"...\",\"replace\":true,\"submit\":false}}, {{\"action\":\"select_dom\",\"id\":<int>,\"option\":\"<option>\"}}, {{\"action\":\"hover_dom\",\"id\":<int>}}, {{\"action\":\"set_dom_slider\",\"id\":<int>,\"percent\":<0..100>}}, {{\"action\":\"drag_dom\",\"from_id\":<int>,\"to_id\":<int>}}, {{\"action\":\"drag\",\"x1\":<0..1000>,\"y1\":<0..1000>,\"x2\":<0..1000>,\"y2\":<0..1000>}}, {{\"action\":\"press\",\"keys\":\"ArrowRight|ArrowDown|ArrowLeft|ArrowUp|Space|Enter|Shift+n|Shift+p|k|m\"}}, {{\"action\":\"scroll\",\"x\":500,\"y\":500,\"direction\":\"down|up\",\"amount\":5}}. For sequential keypad/button clicks on the same page, you may batch up to 4 safe actions without submit or Enter as {{\"actions\":[...]}}. Check [ACTIVE]/[VAL:...]/[SELECTED:...]/[CHECKED]/[UNCHECKED]/[SLIDER:...]/MEDIA/VISIBLE VIEWPORT TEXT before acting; emit {{\"action\":\"done\",\"summary\":\"...\"}} once every actionable step is verified.",
                                 snap.url.chars().take(96).collect::<String>(),
                                 snap.title.chars().take(64).collect::<String>(),
                                 snap.modal_open
@@ -3301,7 +3315,7 @@ impl NeuroNestEngine {
                         String::new()
                     } else {
                         format!(
-                            "{status_line}\nLIVE DESKTOP UI CONTROLS ({fg_title}):\n{}\n(Use {{\"action\":\"batch\",\"actions\":[...]}} to chain 2..6 visible steps in ONE fast turn — e.g. click_element + type with submit:true — or single {{\"action\":\"click_element\",\"id\":<int>}}, {{\"action\":\"type\",\"text\":\"...\",\"replace\":true,\"submit\":true}}, {{\"action\":\"press\",\"keys\":\"...\"}}; call observe_screen only if a visual icon/canvas is missing.)",
+                            "{status_line}\nLIVE DESKTOP UI CONTROLS ({fg_title}):\n{}\n(Use {{\"action\":\"batch\",\"actions\":[...]}} to chain 2..4 visible steps without submission, e.g. click_element + type with submit:false — or single {{\"action\":\"click_element\",\"id\":<int>}}, {{\"action\":\"type\",\"text\":\"...\",\"replace\":true,\"submit\":true}}, {{\"action\":\"press\",\"keys\":\"...\"}}; call observe_screen only if a visual icon/canvas is missing.)",
                             lines.join("\n")
                         )
                     }
@@ -3783,7 +3797,8 @@ impl NeuroNestEngine {
                                     && c.y >= 180
                                     && c.w >= 110
                                     && !is_channel_header
-                                    && !matches!(nl.as_str(), "learn more" | "visit site" | "youtube home" | "home" | "videos" | "shorts" | "live" | "playlists")
+                                    && !nl.ends_with(" home")
+                                    && !matches!(nl.as_str(), "learn more" | "visit site" | "home" | "videos" | "shorts" | "live" | "playlists")
                                     && !ad_ys.iter().any(|ay| (c.y - *ay).abs() <= 165)
                             })
                             .map(|(id, c)| (*id, c))

@@ -6,7 +6,9 @@
     [string] $ExpectedError,
     [ValidateSet('verified','unverified')] [string] $ExpectedVerification = 'verified',
     [string] $LocalModel,
-    [string] $LocalRuntime
+    [string] $LocalRuntime,
+    [ValidateSet('none','folder','zip','copy','extract','rename','move','create','rename-folder','move-folder','zip-folder')]
+    [string] $FileFixture = 'none'
 )
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName UIAutomationClient
@@ -29,6 +31,61 @@ if ($LocalModel -and $LocalRuntime) {
 } elseif ($LocalModel -or $LocalRuntime) {
  throw 'Provide a model and a runtime directory together.'
 }
+if ($FileFixture -ne 'none') {
+ if ($LocalModel -or $LocalRuntime -or $ExpectedError) { throw 'Use a clean local file fixture.' }
+ $cli=Join-Path (Split-Path -Parent $exe) 'neuro_e2e_cli.exe'
+ $approved=(New-Item -ItemType Directory -Path (Join-Path $dir.FullName 'approved')).FullName
+ $source=Join-Path $approved 'report.csv'
+ [IO.File]::WriteAllText($source, "Quarter,Units`nQ1,17`nQ2,39`n")
+ $destination=Join-Path $approved 'backup.csv'
+ $expectedSource=$true
+ switch ($FileFixture) {
+  'copy' { $Prompt='Copy file report.csv to backup.csv' }
+  'rename' { $Prompt='Rename file report.csv to backup.csv'; $expectedSource=$false }
+  'move' {
+   $Prompt='Move file report.csv to Reports/report.csv'
+   $destination=Join-Path $approved 'Reports/report.csv'
+   $expectedSource=$false
+  }
+  'create' {
+   $Prompt='Create folder Reports'
+   $destination=Join-Path $approved 'Reports'
+  }
+  { $_ -in @('folder','rename-folder','move-folder','zip-folder') } {
+   $nested=(New-Item -ItemType Directory -Path (Join-Path $approved 'Reports/month') -Force).FullName
+   Copy-Item -LiteralPath $source -Destination $nested
+   $source=Join-Path $nested 'report.csv'
+   $Prompt='Copy folder Reports to Archive'
+   $destination=Join-Path $approved 'Archive/month/report.csv'
+   if ($FileFixture -eq 'rename-folder') {
+    $Prompt='Rename folder Reports to Archive'
+    $expectedSource=$false
+   } elseif ($FileFixture -eq 'move-folder') {
+    $Prompt='Move folder Reports to Archive/Reports'
+    $destination=Join-Path $approved 'Archive/Reports/month/report.csv'
+    $expectedSource=$false
+   } elseif ($FileFixture -eq 'zip-folder') {
+    $Prompt='Compress folder Reports to bundle.zip'
+    $destination=Join-Path $approved 'bundle.zip'
+   }
+  }
+  'zip' {
+   $Prompt='Compress file report.csv to bundle.zip'
+   $destination=Join-Path $approved 'bundle.zip'
+  }
+  'extract' {
+   Compress-Archive -LiteralPath $source -DestinationPath (Join-Path $approved 'bundle.zip')
+   $Prompt='Extract zip bundle.zip to Output'
+   $destination=Join-Path $approved 'Output/report.csv'
+  }
+ }
+ $expectedHash=(Get-FileHash -LiteralPath $source).Hash
+ $ExpectedSummary='.+'
+ $null=New-Item -ItemType Directory -Path $data
+ $configure='{"op":"configure","deny_capabilities":["computer_control","screen_capture","microphone","system_changes","clipboard","network_access"]}'
+ @($configure,'{"op":"shutdown"}') | & $cli --session --pause-on-mouse-move --db-path (Join-Path $data 'neuronest.sqlite') --models-dir (Join-Path $data 'models') --runtime-dir (Join-Path $data 'runtime') --approved-folder $approved | Out-Null
+ if ($LASTEXITCODE -ne 0) { throw 'Could not initialize the disposable profile.' }
+}
 $info.EnvironmentVariables['WEBVIEW2_USER_DATA_FOLDER']=Join-Path $dir.FullName 'webview'
 $appProcess=[Diagnostics.Process]::Start($info)
 try {
@@ -37,7 +94,7 @@ try {
  $own=[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ProcessIdProperty,$appProcess.Id)
  $caption=[Windows.Automation.PropertyCondition]::new($nameProperty,'NeuroNest Assistant')
  $target=[Windows.Automation.AndCondition]::new($own,$caption)
- $field=[Windows.Automation.PropertyCondition]::new($nameProperty,'Ask NeuroNest or see live thinking and answers')
+ $field=[Windows.Automation.PropertyCondition]::new($nameProperty,'NeuroNest command input')
  $send=[Windows.Automation.PropertyCondition]::new($nameProperty,'Send instruction')
  $desc=[Windows.Automation.TreeScope]::Descendants
  $timer=[Diagnostics.Stopwatch]::StartNew()
@@ -56,6 +113,7 @@ try {
    if (!$button) { Start-Sleep -Milliseconds 100 }
  }
  if (!$button) { throw 'The app did not expose the submit button after typing.' }
+ $execution=[Diagnostics.Stopwatch]::StartNew()
  $button.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
  if ($ExpectedError) {
    $timer.Restart()
@@ -102,7 +160,27 @@ with sqlite3.connect(Path(sys.argv[1]).resolve().as_uri() + '?mode=ro', uri=True
    if (!$result) { Start-Sleep -Milliseconds 200 }
  }
  if (!$result -or !$result.StartsWith("completed|$ExpectedVerification|") -or $result -notmatch $ExpectedSummary) { throw "Typed workflow did not complete as expected: $result" }
- [ordered]@{schema_version=1;workload='typed_assistant_question';prompt=$Prompt;duration_ms=$timer.ElapsedMilliseconds;result=$result;executable_sha256=(Get-FileHash $info.FileName).Hash} | ConvertTo-Json | Set-Content -LiteralPath $reportPath -Encoding UTF8
+ $elapsed=$execution.ElapsedMilliseconds
+ $evidence=$null
+ if ($FileFixture -ne 'none') {
+   if ((Test-Path -LiteralPath $source) -ne $expectedSource) { throw 'Unexpected source state.' }
+   if ($expectedSource -and (Get-FileHash -LiteralPath $source).Hash -ne $expectedHash) { throw 'Source changed.' }
+   if ($FileFixture -eq 'create') {
+     if (!(Test-Path -LiteralPath $destination -PathType Container)) { throw 'Missing folder.' }
+     $evidence='Created directory exists'
+   } else {
+     if ($FileFixture -in @('zip','zip-folder')) {
+       $check=Join-Path $dir.FullName 'check'
+       Expand-Archive -LiteralPath $destination -DestinationPath $check
+       $destination=Join-Path $check 'report.csv'
+       if ($FileFixture -eq 'zip-folder') { $destination=Join-Path $check 'month/report.csv' }
+     }
+     $evidence=(Get-FileHash -LiteralPath $destination).Hash
+     if ($evidence -ne $expectedHash) { throw 'Output digest mismatch.' }
+   }
+   $result='completed|verified'
+ }
+ [ordered]@{schema_version=2;workload='typed_assistant_question';fixture=$FileFixture;prompt=$Prompt;duration_ms=$elapsed;result=$result;independent_evidence=$evidence;peak_working_set_bytes=$appProcess.PeakWorkingSet64;executable_sha256=(Get-FileHash $info.FileName).Hash} | ConvertTo-Json | Set-Content -LiteralPath $reportPath -Encoding UTF8
 } finally {
  if (!$appProcess.HasExited -and $appProcess.CloseMainWindow()) { $null=$appProcess.WaitForExit(7000) }
  if (!$appProcess.HasExited) { $appProcess.Kill(); $appProcess.WaitForExit() }

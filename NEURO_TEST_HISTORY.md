@@ -56,3 +56,8 @@ The updated harness proceeded through all eight checks and observed zero workers
 ## Installed streaming and workflow qualification (2026-12-27)
 
 The installed NSIS build completed 8 of 8 independent live checks. Workspace validation and all 12 selected tests passed. Result file C:/Users/shiva/Downloads/NeuroV6Disposable/round2_live_results_20261227_090007_6120.json. Trace directory C:/Users/shiva/Downloads/NeuroV6Disposable/round2_traces_20261227_090007_6120.
+
+
+## 2026-12-28 qualification from 89a326f
+
+Windows debug build on main with local changes. The Rust reruns yielded 1,173 passed, one incompatible legacy assertion and 30 ignored. Ten typed file operations had independent filesystem evidence. The mixed seed benchmark scored 90/93. See the [qualification report](qa/qualification/REPORT.md) and [inventory](qa/qualification/matrix.csv).

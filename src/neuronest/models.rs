@@ -32,8 +32,8 @@ pub const DEFAULT_OLLAMA_BASE_URL: &str = "http://127.0.0.1:11434";
 /// and harsh repetition-penalty degradation while keeping JSON/batch outputs crisp).
 pub const VLM_REPEAT_PENALTY: f64 = 1.05;
 pub const VLM_FREQUENCY_PENALTY: f64 = 0.0;
-pub const VLM_MAX_TOKENS: u32 = 220;
-pub const TEXT_TOOL_MAX_TOKENS: u32 = 192;
+pub const VLM_MAX_TOKENS: u32 = 320;
+pub const TEXT_TOOL_MAX_TOKENS: u32 = 256;
 pub const LONG_FORM_MAX_TOKENS: u32 = 1024;
 pub const LLAMA_LOG_MAX_BYTES: u64 = 2 * 1024 * 1024;
 

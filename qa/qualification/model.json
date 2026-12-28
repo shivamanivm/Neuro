@@ -1,0 +1,48 @@
+{
+  "generated_at": "2026-12-28T01:04:38.689247500+00:00",
+  "gpu_total_mib": 4096,
+  "has_vulkan_dll": true,
+  "models": [
+    {
+      "blue_button_latency_ms": 1591,
+      "blue_button_ok": true,
+      "blue_button_response": "{\"x\":743,\"y\":362}",
+      "blue_triangle_latency_ms": 1533,
+      "blue_triangle_ok": true,
+      "blue_triangle_response": "{\"x\":762,\"y\":685}",
+      "error": null,
+      "load_ms": 9154,
+      "load_ok": true,
+      "model_id": "holo2-4b-q4_k_s",
+      "ocr_latency_ms": 1806,
+      "ocr_probe_ok": true,
+      "ocr_response": "KX47R",
+      "orphan_processes_after_unload": 0,
+      "summary_ok": true,
+      "summary_response": "Project Aurora released version 3.4 on Friday at 14:00 UTC, featuring offline encryption and no cloud telemetry.",
+      "supports_vision": true,
+      "tiny_save_icon_latency_ms": 1516,
+      "tiny_save_icon_ok": true,
+      "tiny_save_icon_response": "{\"x\":596,\"y\":87}",
+      "vram_after_unload_mib": 0,
+      "vram_before_mib": 0,
+      "vram_peak_mib": 3366,
+      "warm_text_latencies_ms": [
+        415,
+        401,
+        428,
+        413,
+        408,
+        405,
+        400,
+        409,
+        402,
+        406
+      ],
+      "warm_text_p50_ms": 406,
+      "warm_text_p95_ms": 428
+    }
+  ],
+  "runtime_bytes": 10240,
+  "runtime_sha256": "d142c81ab6d8f7799d039d3e3f36f29b83ea3a00d81e33dd0397c5ec02d6ffc5"
+}

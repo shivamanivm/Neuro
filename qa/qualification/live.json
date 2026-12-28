@@ -1,0 +1,78 @@
+{
+  "cases": [
+    {
+      "category": "live_warm_capture_p50_p95_p99",
+      "evidence": "30 warm native GDI frames: p50=15.53ms p95=16.16ms p99=24.26ms",
+      "mocked": false,
+      "reason": "",
+      "seed": 8000,
+      "status": "PASS",
+      "test_id": "V4-D-LIVE-8000"
+    },
+    {
+      "category": "live_uia_focused_and_tree",
+      "evidence": "15 live Win32+COM UIA trials: focused_p50=0.019ms uia_tree_p50=144.97ms uia_tree_p95=194.06ms",
+      "mocked": false,
+      "reason": "",
+      "seed": 8001,
+      "status": "PASS",
+      "test_id": "V4-D-LIVE-8001"
+    },
+    {
+      "category": "live_emergency_stop_latency",
+      "evidence": "Preemptive emergency stop completed in 0.138 ms (gate <= 50 ms)",
+      "mocked": false,
+      "reason": "",
+      "seed": 8002,
+      "status": "PASS",
+      "test_id": "V4-D-LIVE-8002"
+    },
+    {
+      "category": "live_nvidia_stream_and_pool",
+      "evidence": "",
+      "mocked": false,
+      "reason": "NVIDIA cloud provider is not opted-in or NetworkAccess is disabled",
+      "seed": 8003,
+      "status": "BLOCKED",
+      "test_id": "V4-D-LIVE-8003"
+    },
+    {
+      "category": "live_whisper_local_corpus",
+      "evidence": "",
+      "mocked": false,
+      "reason": "No usable local corpus latency measurement",
+      "seed": 8004,
+      "status": "BLOCKED",
+      "test_id": "V4-D-LIVE-8004"
+    },
+    {
+      "category": "live_release_binary_smoke_and_orphans",
+      "evidence": "",
+      "mocked": false,
+      "reason": "Release path or expected digest missing",
+      "seed": 8005,
+      "status": "BLOCKED",
+      "test_id": "V4-D-LIVE-8005"
+    }
+  ],
+  "executable_sha256": null,
+  "git_commit": "89a326f+working-tree",
+  "manifest_sha256": "",
+  "metrics": {
+    "corpus_warm_latency_p50_ms": null,
+    "emergency_stop_ms": 0.138,
+    "focused_control_p50_ms": 0.019,
+    "human_voice_validation_completed": false,
+    "orphan_processes": 0,
+    "release_executable_verified": false,
+    "semantic_ui_update_p50_ms": 144.965,
+    "semantic_ui_update_p95_ms": 194.06,
+    "stable_partial_speech_recognition_ms": null,
+    "warm_cloud_first_actionable_response_ms": null,
+    "warm_frame_processing_p50_ms": 15.533,
+    "warm_frame_processing_p95_ms": 16.162,
+    "warm_frame_processing_p99_ms": 24.258
+  },
+  "recorded_at": "2026-12-28T01:04:48.327716900+00:00",
+  "suite": "D_live"
+}

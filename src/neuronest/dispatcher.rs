@@ -231,6 +231,10 @@ pub enum TypedAction {
         src: PathBuf,
         dst: PathBuf,
     },
+    FolderCopy {
+        src: PathBuf,
+        dst: PathBuf,
+    },
     FileCopy {
         src: PathBuf,
         dst: PathBuf,
@@ -290,6 +294,7 @@ impl TypedAction {
                 | TypedAction::FileOpenApproved { .. }
                 | TypedAction::FileMove { .. }
                 | TypedAction::FileCopy { .. }
+                | TypedAction::FolderCopy { .. }
                 | TypedAction::FileDeleteTrash { .. }
                 | TypedAction::FileExtractZip { .. }
                 | TypedAction::FileCompressZip { .. }
@@ -308,6 +313,7 @@ impl TypedAction {
                 | TypedAction::FileWriteApproved { .. }
                 | TypedAction::FileMove { .. }
                 | TypedAction::FileCopy { .. }
+                | TypedAction::FolderCopy { .. }
                 | TypedAction::FileDeleteTrash { .. }
                 | TypedAction::FileExtractZip { .. }
                 | TypedAction::FileCompressZip { .. }
@@ -1289,6 +1295,22 @@ impl ActionDispatcher {
             };
         }
 
+        // A once-only click must not be replayed. Distinct controls remain
+        // available for preparation, and a held commit consumes no click.
+        if proposal.constraints.contains(&ExclusionConstraint::OnceOnly)
+            && !proposal.is_typing && !proposal.is_submit && !proposal.is_external_commit
+        {
+            let key = (proposal.run_id.clone(), proposal.goal_revision);
+            let effect = format!("dom-click:{}:{}:{}", proposal.tab_id, proposal.origin, proposal.dom_id);
+            let mut journal = self.journal.lock().unwrap_or_else(|e| e.into_inner());
+            if !journal.committed_keys.entry(key).or_default().insert(effect) {
+                return BrowserDomAuthorization::Rejected {
+                    code: RejectionCode::DuplicateEffectPrevented,
+                    reason: "OnceOnly DOM control already authorized".to_string(),
+                };
+            }
+        }
+
         // 7. OnceOnly idempotency check (gate commits/submits/writes, NEVER harmless input focus clicks
         // and NEVER burn the one-shot budget before user confirmation actually executes the commit!)
         let is_once_only_mutating =
@@ -1308,50 +1330,29 @@ impl ActionDispatcher {
             }
         }
 
-        // 8. External commit / high-risk confirmation gate:
-        // Execute directly when the user explicitly commanded the send/submit/order/delete action
-        // in Execute mode with no DraftOnly/NoSend/NoSubmit exclusion; hold unrequested commits!
+        // The instruction describes intent. Only the bound approval flow may commit it.
         if proposal.is_external_commit {
-            let user_explicitly_commanded_commit = session
-                .active_goal_snapshot()
-                .is_some_and(|g| {
-                    let gl = g.current_instruction.to_lowercase();
-                    g.run_id == proposal.run_id
-                        && g.effective_mode == OperationMode::Execute
-                        && !g.hold_final_commit_for_confirmation
-                        && !g.has_exclusion(&ExclusionConstraint::NoSend)
-                        && !g.has_exclusion(&ExclusionConstraint::DraftOnly)
-                        && !g.has_exclusion(&ExclusionConstraint::NoSubmit)
-                        && [
-                            "send ", "message ", "reply ", "submit", "post ", "publish",
-                            "delete ", "remove ", "buy ", "order ", "checkout", "confirm",
-                        ]
-                        .iter()
-                        .any(|kw| gl.contains(kw))
-                });
-            if !user_explicitly_commanded_commit {
-                let desc = format!(
-                    "browser_dom:D{}:{}:{}",
-                    proposal.dom_id, proposal.origin, proposal.label
-                );
-                let cfm = session.issue_bound_confirmation(
-                    &proposal.run_id,
-                    proposal.goal_revision,
-                    &desc,
-                    &proposal.origin,
-                    &desc,
-                    RiskLevel::High,
-                    &format!("Confirm '{}' in {}", proposal.label, proposal.origin),
-                    "External browser commitments (Send, Submit, Purchase, Delete, Borrow) require explicit local approval.",
-                );
-                return BrowserDomAuthorization::NeedsConfirmation {
-                    confirmation: cfm,
-                    reason: format!(
-                        "Explicit user confirmation required before clicking '{}'",
-                        proposal.label
-                    ),
-                };
-            }
+            let desc = format!(
+                "browser_dom:D{}:{}:{}",
+                proposal.dom_id, proposal.origin, proposal.label
+            );
+            let cfm = session.issue_bound_confirmation(
+                &proposal.run_id,
+                proposal.goal_revision,
+                &desc,
+                &proposal.origin,
+                &desc,
+                RiskLevel::High,
+                &format!("Confirm '{}' in {}", proposal.label, proposal.origin),
+                "External browser commitments (Send, Submit, Purchase, Delete, Borrow) require explicit local approval.",
+            );
+            return BrowserDomAuthorization::NeedsConfirmation {
+                confirmation: cfm,
+                reason: format!(
+                    "Explicit user confirmation required before clicking '{}'",
+                    proposal.label
+                ),
+            };
         }
 
         *self.last_dispatch_at.lock().unwrap_or_else(|e| e.into_inner()) = Some(Instant::now());
@@ -1599,23 +1600,6 @@ impl ActionDispatcher {
                     ..
                 }
             );
-            let user_explicitly_commanded_commit = session
-                .active_goal_snapshot()
-                .is_some_and(|g| {
-                    let gl = g.current_instruction.to_lowercase();
-                    g.run_id == env.run_id
-                        && g.effective_mode == OperationMode::Execute
-                        && !g.hold_final_commit_for_confirmation
-                        && !g.has_exclusion(&ExclusionConstraint::NoSend)
-                        && !g.has_exclusion(&ExclusionConstraint::DraftOnly)
-                        && !g.has_exclusion(&ExclusionConstraint::NoSubmit)
-                        && [
-                            "send ", "message ", "reply ", "submit", "post ", "publish",
-                            "delete ", "remove ", "buy ", "order ", "checkout", "confirm",
-                        ]
-                        .iter()
-                        .any(|kw| gl.contains(kw))
-                });
             let is_benign_lookup_enter = matches!(env.action, TypedAction::CommitSubmit { .. })
                 && {
                     let ctrl_low = live_before
@@ -1655,10 +1639,9 @@ impl ActionDispatcher {
                             .iter()
                             .any(| c | gl.contains(c))
                     });
-                    ctrl_is_search_or_nav || goal_is_lookup_only
+                    ctrl_is_search_or_nav && goal_is_lookup_only
                 };
-            if !user_explicitly_commanded_commit
-                && !is_benign_lookup_enter
+            if !is_benign_lookup_enter
                 && (matches!(risk, RiskLevel::High | RiskLevel::Critical)
                     || is_commit_click
                     || matches!(env.action, TypedAction::CommitSubmit { .. }))
@@ -3065,8 +3048,13 @@ impl ActionDispatcher {
                     },
                 }
             }
-            TypedAction::FileCopy { src, dst } => {
-                match files::copy_file_safe(src, dst, approved_roots, store) {
+            action @ (TypedAction::FileCopy { src, dst } | TypedAction::FolderCopy { src, dst }) => {
+                let result = if matches!(action, TypedAction::FolderCopy { .. }) {
+                    files::copy_folder_safe(src, dst, approved_roots, store)
+                } else {
+                    files::copy_file_safe(src, dst, approved_roots, store)
+                };
+                match result {
                     Ok(uid) => {
                         let summary = format!("Copied {} -> {}", src.display(), dst.display());
                         DispatchOutcome::Executed {

@@ -7,7 +7,7 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-pub const MAX_BATCH_ACTIONS: usize = 6;
+pub const MAX_BATCH_ACTIONS: usize = 4;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "action", rename_all = "snake_case")]
@@ -456,7 +456,7 @@ Output ONE minimal JSON object (omit `thought` to maximize speed!). Tools:\n\
 - {\"action\":\"double_click\",\"x\":<0..1000>,\"y\":<0..1000>} | {\"action\":\"right_click\",\"x\":<0..1000>,\"y\":<0..1000>}\n\
 - {\"action\":\"drag\",\"x1\":<0..1000>,\"y1\":<0..1000>,\"x2\":<0..1000>,\"y2\":<0..1000>}\n\
 - {\"action\":\"type\",\"text\":\"<non-empty>\",\"replace\":true|false,\"submit\":true|false,\"repeat_lines\":<optional 1..5000>}\n\
-- {\"action\":\"batch\",\"actions\":[<2..6 low-risk actions>]}\n\
+- {\"action\":\"batch\",\"actions\":[<2..4 low-risk actions without submit or Enter>]}\n\
 - {\"action\":\"press\",\"keys\":\"<key/combo|brightness_down|brightness_up|brightness:40>\"} | {\"action\":\"scroll\",\"x\":<0..1000>,\"y\":<0..1000>,\"direction\":\"down|up|left|right\",\"amount\":<1..10>}\n\
 - {\"action\":\"launch_app\",\"name\":\"<app>\",\"finish\":true|false} | {\"action\":\"open_url\",\"url\":\"https://...\",\"browser\":\"chrome|edge|default\",\"finish\":true|false}\n\
 - {\"action\":\"focus_window\",\"title_or_app\":\"<title>\"} | {\"action\":\"window_control\",\"op\":\"minimize|maximize|restore|close|snap_left|snap_right|center|resize:<W>x<H>|move:<X>,<Y>\"}\n\
@@ -1317,7 +1317,13 @@ fn parse_json_step(json_slice: &str) -> Result<AgentStepDecision, String> {
                 if matches!(sub.action, HumanAction::Batch { .. }) {
                     return Err("Nested batch actions are not permitted".to_string());
                 }
-                // Allow fast continuous UI/DOM sequences on the active target (focus/click -> type -> press/submit)
+                // Submissions need fresh grounding and a separate authorization.
+                if matches!(&sub.action, HumanAction::Press { keys }
+                    if keys.split('+').any(|k| matches!(k.trim().to_ascii_lowercase().as_str(), "enter" | "return" | "numpadenter")))
+                {
+                    return Err("Submit keys require individual validation".into());
+                }
+                // Allow continuous UI/DOM sequences on the active target
                 // while rejecting app/window switches or terminal/clarification actions inside a batch.
                 if !matches!(
                     &sub.action,
@@ -1325,8 +1331,8 @@ fn parse_json_step(json_slice: &str) -> Result<AgentStepDecision, String> {
                         | HumanAction::ClickDom { .. }
                         | HumanAction::Click { .. }
                         | HumanAction::DoubleClick { .. }
-                        | HumanAction::Type { .. }
-                        | HumanAction::TypeDom { .. }
+                        | HumanAction::Type { submit: false, .. }
+                        | HumanAction::TypeDom { submit: false, .. }
                         | HumanAction::SelectDom { .. }
                         | HumanAction::HoverDom { .. }
                         | HumanAction::SetDomSlider { .. }
@@ -1335,7 +1341,6 @@ fn parse_json_step(json_slice: &str) -> Result<AgentStepDecision, String> {
                         | HumanAction::SelectRange { .. }
                         | HumanAction::Scroll { .. }
                         | HumanAction::Wait { .. }
-                        | HumanAction::CommitSubmit { .. }
                 ) {
                     return Err("batch contains an action that requires individual validation".to_string());
                 }
